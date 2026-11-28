@@ -23,17 +23,12 @@ import json
 import os
 import subprocess
 import sys
-import time
-from contextlib import contextmanager
 from pathlib import Path
-from urllib.error import URLError
-from urllib.request import urlopen
 
 import numpy as np
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SERVER_URL = "http://127.0.0.1:4189"
 TENSOR_SIZE = 3 * 224 * 224
 
 # This implementation deliberately matches the current Python evaluation script.
@@ -200,8 +195,9 @@ def main():
     # resized images may differ because Canvas and PIL resampling is different.
     identity_pass = all(row["mean_abs_error"] <= 0.00001
                         for row in results if not row["resized"])
+    # None means "not evaluated against a threshold", not "passed".
     resized_pass = (
-        args.max_resized_mae is None or all(
+        None if args.max_resized_mae is None else all(
             row["mean_abs_error"] <= args.max_resized_mae
             for row in results if row["resized"]
         )
@@ -230,7 +226,7 @@ def main():
               ("NOT GATED (diagnostic only)" if args.max_resized_mae is None
                else "PASS" if resized_pass else "FAIL"))
         print("This test does not establish model-output or field-accuracy parity.")
-    return 0 if identity_pass and resized_pass else 1
+    return 0 if identity_pass and resized_pass is not False else 1
 
 
 if __name__ == "__main__":
