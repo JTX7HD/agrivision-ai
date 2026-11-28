@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Compare the *actual Vite-served browser preprocessing module* against the
+Compare the *actual browser TypeScript preprocessing module*, transpiled locally, against the
 Pillow/Numpy reference used by scripts/evaluate_benchmark.py.
 
-Requires: npm dependencies, Python pillow/numpy/playwright, and Playwright Chromium.
+Requires: npm dependencies (TypeScript), Python pillow/numpy/playwright, and Playwright Chromium.
 Uses only deterministic synthetic PNGs: NEVER samples or tunes on final benchmark.
 Does not load or run ONNX model weights and does not alter production code.
 
@@ -83,93 +83,51 @@ def png_data_url(image):
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode("ascii")
 
 
-def server_available(url):
+def production_module_data_url():
+    """
+    Transpile the actual src/services/onnx/imagePreprocessor.ts using the
+    repo's TypeScript compiler. Run the resulting ESM directly in Chromium
+    without Vite server or localhost network navigation.
+    """
+    node_code = """
+const fs = require('node:fs');
+const ts = require('typescript');
+const source = fs.readFileSync('src/services/onnx/imagePreprocessor.ts', 'utf8');
+const result = ts.transpileModule(source, {
+  compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}
+});
+process.stdout.write(result.outputText);
+"""
     try:
-        with urlopen(url, timeout=2) as response:
-            return 200 <= response.status < 400
-    except (OSError, URLError):
-        return False
-
-
-@contextmanager
-def vite_server(url, start):
-    if not start:
-        if not server_available(url):
-            raise RuntimeError("Vite server is not running at " + url)
-        yield
-        return
-    # Strict port avoids accidentally testing another Vite instance or app.
-    if server_available(url):
-        raise RuntimeError(
-            "Port already in use: " + url +
-            ". Stop that server or use --no-start-server to test an intentional instance."
+        compiled = subprocess.check_output(
+            ["node", "-e", node_code], cwd=REPO_ROOT, text=True,
+            stderr=subprocess.PIPE, timeout=30
         )
-    from urllib.parse import urlparse
-    parsed = urlparse(url)
-    if parsed.hostname not in ("127.0.0.1", "localhost") or parsed.port is None:
-        raise RuntimeError("Auto-start mode requires localhost URL with an explicit port")
-    command = ["npm", "run", "dev", "--", "--host", parsed.hostname,
-               "--port", str(parsed.port), "--strictPort"]
-    process = subprocess.Popen(
-        command, cwd=REPO_ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT
-    )
-    try:
-        for _ in range(120):
-            if process.poll() is not None:
-                raise RuntimeError("Vite exited during startup; run 'npm ci' and check npm run dev")
-            if server_available(url):
-                break
-            time.sleep(0.25)
-        else:
-            raise RuntimeError("Vite did not start within 30 seconds")
-        yield
-    finally:
-        process.terminate()
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait(timeout=5)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError(
+            "Unable to transpile the real production TypeScript module. Run npm ci."
+        ) from exc
+    if "preprocessImageToTensor" not in compiled or "export" not in compiled:
+        raise RuntimeError("Production browser preprocessing export missing")
+    return ("data:text/javascript;base64,"
+            + base64.b64encode(compiled.encode("utf-8")).decode("ascii"))
 
 
-@contextmanager
-def lightweight_parity_page():
-    """
-    Create a temporary minimal Vite HTML entry page so browser parity testing
-    does not wait for the application's heavy React/ONNX imports to finish.
-    The page is removed even if Chromium/Vite fails.
-    """
-    filename = f"__agrivision_parity_harness_{os.getpid()}.html"
-    temporary_path = REPO_ROOT / filename
-    if temporary_path.exists():
-        raise RuntimeError(f"Refusing to replace existing parity page: {temporary_path}")
-    temporary_path.write_text(
-        "<!doctype html><html lang='en'><head><meta charset='UTF-8'>"
-        "<title>AgriVision preprocessing parity harness</title></head>"
-        "<body><main>Browser preprocessing parity harness</main></body></html>",
-        encoding="utf-8",
-    )
-    try:
-        yield filename
-    finally:
-        temporary_path.unlink(missing_ok=True)
-
-
-# This imports the production TypeScript module through Vite. The evaluated
-# tensor is from actual Chromium Canvas, NOT a JS reimplementation in this test.
-BROWSER_PREPROCESS = """async ({ dataUrl, normalization }) => {
-  const module = await import('/src/services/onnx/imagePreprocessor.ts');
+# Chromium executes the actual transpiled production TypeScript ESM, not a mock.
+BROWSER_PREPROCESS = """async ({ dataUrl, normalization, moduleUrl }) => {
+  const module = await import(moduleUrl);
   const tensor = await module.preprocessImageToTensor(dataUrl, 224, 224, normalization);
   return Array.from(tensor);
 }"""
 
 
-def compare(browser_page, case, width, height, normalization, checker=False):
+def compare(browser_page, case, width, height, normalization, module_url, checker=False):
     img = synthetic_image(width, height, checker=checker)
     python_tensor = reference_tensor(img, normalization)
     browser_values = browser_page.evaluate(
         BROWSER_PREPROCESS,
-        {"dataUrl": png_data_url(img), "normalization": normalization},
+        {"dataUrl": png_data_url(img), "normalization": normalization,
+         "moduleUrl": module_url},
     )
     browser_tensor = np.asarray(browser_values, dtype=np.float32)
     if browser_tensor.shape != (TENSOR_SIZE,):
@@ -193,9 +151,6 @@ def compare(browser_page, case, width, height, normalization, checker=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server-url", default=DEFAULT_SERVER_URL)
-    parser.add_argument("--no-start-server", action="store_true",
-                        help="Connect to an existing trusted Vite dev server")
     parser.add_argument("--chromium-path", default=os.environ.get("CHROMIUM_EXECUTABLE_PATH"),
                         help="Optional system Chromium path (otherwise Playwright's browser)")
     parser.add_argument("--max-resized-mae", type=float,
@@ -223,25 +178,23 @@ def main():
         ("odd-portrait", 300, 401, "imagenet", False),
         ("fine-texture-stress", 640, 480, "imagenet", True),
     ]
-    with lightweight_parity_page() as page_name:
-        with vite_server(args.server_url, start=not args.no_start_server):
-            with sync_playwright() as playwright:
-                kwargs = {"headless": True}
-                if args.chromium_path:
-                    kwargs["executable_path"] = args.chromium_path
-                browser = playwright.chromium.launch(**kwargs)
-                try:
-                    page = browser.new_page()
-                    # Navigate to an empty Vite-served page rather than the React
-                    # application, which may block on unrelated imports/loaders.
-                    parity_url = args.server_url.rstrip("/") + "/" + page_name
-                    page.goto(parity_url, wait_until="domcontentloaded", timeout=30000)
-                    results = [
-                        compare(page, name, width, height, normalization, checker)
-                        for name, width, height, normalization, checker in cases
-                    ]
-                finally:
-                    browser.close()
+    production_module_url = production_module_data_url()
+    with sync_playwright() as playwright:
+        kwargs = {"headless": True}
+        if args.chromium_path:
+            kwargs["executable_path"] = args.chromium_path
+        browser = playwright.chromium.launch(**kwargs)
+        try:
+            page = browser.new_page()
+            # about:blank provides DOM, Canvas and Image without local network.
+            page.goto("about:blank")
+            results = [
+                compare(page, name, width, height, normalization,
+                        production_module_url, checker)
+                for name, width, height, normalization, checker in cases
+            ]
+        finally:
+            browser.close()
 
     # Direct 224x224 images should agree apart from tiny Float32 rounding;
     # resized images may differ because Canvas and PIL resampling is different.
@@ -266,7 +219,7 @@ def main():
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print("AgriVision AI browser/Python preprocessing parity (synthetic PNGs)")
+        print("AgriVision AI browser/Python preprocessing parity (synthetic PNGs; offline ESM)")
         for row in results:
             print(
                 f"  {row['case']:28s} mean_abs={row['mean_abs_error']:.6f} "
