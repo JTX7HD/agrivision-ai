@@ -40,6 +40,8 @@ The **no-resize check passed**. No numerical acceptance limit was set for resize
 
 The workflow now also runs `scripts/check_tomato_preprocess_sensitivity.py` to feed both tensor variants into **the same** production ONNX model using Python ONNX Runtime CPU, measuring probability differences and top-1 disagreements. This is **not cross-runtime inference parity** (the ONNX runtime remains Python for both versions) and **not real-world accuracy**.
 
+A full follow-up [GitHub Actions run](https://github.com/JTX7HD/agrivision-ai/actions/runs/46141899901) **passed** the synthetic ONNX sensitivity task on the existing production tomato ONNX model SHA-256 `c1b55ccfa1dba3212649880a303d30019d4a4b1fa33fc4b822264297a06c5ab5`. Across six synthetic images, **0/6 pairs changed top-1 class** when switched between the browser and Pillow input tensors, but the largest single class probability difference was **0.1643971 (16.44 percentage points)** for the fine-texture sample. That test runs inference through **Python ONNX Runtime for both tensor variants**, so it isolates input preprocessing differences rather than testing browser/Python inference-provider agreement. None of the synthetic images have disease ground truth, so these numbers **do not validate field accuracy** or justify changing the production preprocessing algorithm without real-image validation.
+
 ## Reproduce locally
 
 From the repository root:
