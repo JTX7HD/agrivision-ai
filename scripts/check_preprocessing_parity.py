@@ -132,6 +132,29 @@ def vite_server(url, start):
             process.wait(timeout=5)
 
 
+@contextmanager
+def lightweight_parity_page():
+    """
+    Create a temporary minimal Vite HTML entry page so browser parity testing
+    does not wait for the application's heavy React/ONNX imports to finish.
+    The page is removed even if Chromium/Vite fails.
+    """
+    filename = f"__agrivision_parity_harness_{os.getpid()}.html"
+    temporary_path = REPO_ROOT / filename
+    if temporary_path.exists():
+        raise RuntimeError(f"Refusing to replace existing parity page: {temporary_path}")
+    temporary_path.write_text(
+        "<!doctype html><html lang='en'><head><meta charset='UTF-8'>"
+        "<title>AgriVision preprocessing parity harness</title></head>"
+        "<body><main>Browser preprocessing parity harness</main></body></html>",
+        encoding="utf-8",
+    )
+    try:
+        yield filename
+    finally:
+        temporary_path.unlink(missing_ok=True)
+
+
 # This imports the production TypeScript module through Vite. The evaluated
 # tensor is from actual Chromium Canvas, NOT a JS reimplementation in this test.
 BROWSER_PREPROCESS = """async ({ dataUrl, normalization }) => {
@@ -200,21 +223,25 @@ def main():
         ("odd-portrait", 300, 401, "imagenet", False),
         ("fine-texture-stress", 640, 480, "imagenet", True),
     ]
-    with vite_server(args.server_url, start=not args.no_start_server):
-        with sync_playwright() as playwright:
-            kwargs = {"headless": True}
-            if args.chromium_path:
-                kwargs["executable_path"] = args.chromium_path
-            browser = playwright.chromium.launch(**kwargs)
-            try:
-                page = browser.new_page()
-                page.goto(args.server_url, wait_until="domcontentloaded", timeout=30000)
-                results = [
-                    compare(page, name, width, height, normalization, checker)
-                    for name, width, height, normalization, checker in cases
-                ]
-            finally:
-                browser.close()
+    with lightweight_parity_page() as page_name:
+        with vite_server(args.server_url, start=not args.no_start_server):
+            with sync_playwright() as playwright:
+                kwargs = {"headless": True}
+                if args.chromium_path:
+                    kwargs["executable_path"] = args.chromium_path
+                browser = playwright.chromium.launch(**kwargs)
+                try:
+                    page = browser.new_page()
+                    # Navigate to an empty Vite-served page rather than the React
+                    # application, which may block on unrelated imports/loaders.
+                    parity_url = args.server_url.rstrip("/") + "/" + page_name
+                    page.goto(parity_url, wait_until="domcontentloaded", timeout=30000)
+                    results = [
+                        compare(page, name, width, height, normalization, checker)
+                        for name, width, height, normalization, checker in cases
+                    ]
+                finally:
+                    browser.close()
 
     # Direct 224x224 images should agree apart from tiny Float32 rounding;
     # resized images may differ because Canvas and PIL resampling is different.
