@@ -6,6 +6,7 @@ on:
       - 'src/services/onnx/**'
       - 'src/services/pipeline/cropAdapters.ts'
       - 'scripts/check_preprocessing_parity.py'
+      - 'scripts/check_tomato_preprocess_sensitivity.py'
       - 'scripts/check_tomato_class_contract.py'
       - 'scripts/tests/test_tomato_class_contract.py'
       - 'data/benchmark/results/benchmark_summary.json'
@@ -41,7 +42,7 @@ jobs:
       - name: Install Python parity dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pillow playwright
+          python -m pip install numpy pillow playwright onnxruntime
           python -m playwright install --with-deps chromium
 
       - name: Check static tomato class index contract
@@ -52,6 +53,18 @@ jobs:
       - name: Compare actual browser Canvas preprocessing to Python Pillow
         run: python scripts/check_preprocessing_parity.py --json > preprocessing_parity_result.json
 
+      - name: Measure ONNX sensitivity to preprocessing on synthetic images
+        run: python scripts/check_tomato_preprocess_sensitivity.py --json > tomato_preprocess_sensitivity.json
+
+      - name: Display synthetic ONNX sensitivity
+        if: always()
+        run: |
+          if [ -f tomato_preprocess_sensitivity.json ]; then
+            cat tomato_preprocess_sensitivity.json
+          else
+            echo "No ONNX sensitivity report generated."
+          fi
+
       - name: Display measured differences
         if: always()
         run: |
@@ -61,10 +74,12 @@ jobs:
             echo "No parity report generated."
           fi
 
-      - name: Preserve measured parity report
+      - name: Preserve measured parity and sensitivity reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: preprocessing-parity-report
-          path: preprocessing_parity_result.json
+          name: tomato-preprocessing-parity-reports
+          path: |
+            preprocessing_parity_result.json
+            tomato_preprocess_sensitivity.json
           if-no-files-found: ignore
