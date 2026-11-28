@@ -1,0 +1,58 @@
+# Phase 2A — Tomato preprocessing and class-index parity
+
+**Purpose:** Establish a reproducible **browser-vs-Python INPUT TENSOR** check before trying to fix the tomato model's poor outdoor classification.
+
+## Grounded baseline
+
+The saved 2026-10-22 benchmark (`data/benchmark/results/benchmark_summary.json`) reports:
+
+- PlantVillage sample: 100/100 (100%) tomato top-1.
+- PlantDoc field sample: 29/63 (46.03%) tomato top-1.
+- Healthy field images: 0/8 correct.
+- Class coverage on PlantDoc: 8 of 10 tomato classes; Spider Mites and Target Spot have zero PlantDoc test support.
+- Uncertainty rule missed 17 of 34 incorrect PlantDoc predictions.
+
+These results were **not re-evaluated** or improved by this change.
+
+## What this PR provides
+
+1. `scripts/check_tomato_class_contract.py`: asserts ordered exact label agreement among browser `src/services/onnx/classMapper.ts`, saved benchmark metadata, and the validated domain-adaptation protocol (including per-class index breakdown).
+2. `scripts/tests/test_tomato_class_contract.py`: tests that swapped indices/labels cause failures.
+3. `scripts/check_preprocessing_parity.py`: launches the real Vite app in Chromium and calls the actual `preprocessImageToTensor()` TypeScript module. Independently generates the same input tensors through Python Pillow/Numpy, using the Python evaluator's center crop, bilinear resize, and ImageNet normalization. Compares 224×224, landscape, portrait, odd-dimension, and fine-texture synthetic images.
+4. `.github/workflows/tomato-parity.yml`: runs class contract tests and browser-vs-Python preprocessing comparisons for relevant pull requests and on manual dispatch. Publishes machine-readable differences as a CI artifact.
+
+**Important:** This is an input-tensor parity check, **not** a cross-runtime ONNX output comparison. Browser Canvas and Pillow resampling need not produce byte-identical results when the image is resized. For no-resize 224×224 synthetic images, the test enforces 1e-5 mean absolute error; resized samples are measured but intentionally **not gated** until we have reviewed their observed numerical differences and associated validation impact. An optional explicit threshold can be passed by the operator.
+
+## Reproduce locally
+
+From the repository root:
+
+```bash
+npm ci
+python -m pip install numpy pillow playwright
+python -m playwright install chromium
+python scripts/check_tomato_class_contract.py
+python -m unittest discover -s scripts/tests -p test_tomato_class_contract.py
+python scripts/check_preprocessing_parity.py --json
+```
+
+In an environment with a system Chromium installation instead of Playwright's managed browser:
+
+```bash
+python scripts/check_preprocessing_parity.py --chromium-path /usr/bin/chromium --json
+```
+
+For a controlled explicit resized-input threshold, use for example `--max-resized-mae 0.03` **only after** reviewing CI results; a tighter threshold is not automatically scientific evidence of disease accuracy.
+
+## Interpreting results
+
+- **Class contract fails:** Block classifier changes; repair index and label consistency before any experiments.
+- **No-resize parity fails:** Investigate PNG handling, RGB/CHW channel order, tensor creation, or normalization differences.
+- **Resized MAE is material:** Investigate Canvas/Pillow interpolation and crop quantization differences. Compare model-output impact using independent *training validation* images, not the held-out benchmark.
+- **Parities look good:** Major outdoor accuracy problems are less likely to come from label alignment or simple normalization. Investigate *domain shift*, quality of field labels, insufficient outdoor examples, and uncertainty calibration.
+
+## Next safe step
+
+Run full inference-parity on a separate **internal validation** set with matching ONNX model weights, then test controlled tomato domain adaptation using the existing audited 977-train / 255-validation protocol. Do not use the held-out 163 benchmark images for model selection, threshold tuning, or repeated experimentation. A frozen candidate can be evaluated on held-out data after it is finalized.
+
+This PR changes **no runtime classifiers, model files, crop routing, production thresholds, or benchmark images**.
