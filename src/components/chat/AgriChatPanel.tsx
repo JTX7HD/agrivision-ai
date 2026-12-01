@@ -55,7 +55,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
 
   useEffect(() => {
     if (latestScan) setAttachScan(true);
-  }, [latestScan?.scanId]);
+  }, [latestScan]);
 
   useEffect(() => {
     if (initialPrompt && initialPrompt.trim()) {
@@ -70,7 +70,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
 
   const scanContext = attachScan ? buildScanContextFromResult(latestScan) : null;
 
-  const handleSend = async (overrideText?: string) => {
+  const handleSend = async (overrideText?: string, isRetry = false) => {
     const text = (overrideText ?? input).trim();
     if (!text || isLoading) return;
 
@@ -78,15 +78,17 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
     setLastFailedPrompt(null);
     if (!overrideText) setInput('');
 
-    const userMsg: AgriChatMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      content: text,
-      timestamp: new Date().toISOString()
-    };
-
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
+    let nextMessages = messages;
+    if (!isRetry) {
+      const userMsg: AgriChatMessage = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        content: text,
+        timestamp: new Date().toISOString()
+      };
+      nextMessages = [...messages, userMsg];
+      setMessages(nextMessages);
+    }
     setIsLoading(true);
 
     try {
@@ -263,7 +265,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
           {lastFailedPrompt && (
             <button
               type="button"
-              onClick={() => handleSend(lastFailedPrompt)}
+              onClick={() => handleSend(lastFailedPrompt, true)}
               className="px-3 py-1 rounded-lg bg-red-800 text-white font-semibold flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" /> {strings.retryLabel}

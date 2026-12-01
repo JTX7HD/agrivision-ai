@@ -13,6 +13,7 @@ interface PlantDiaryPanelProps {
   entries: DiaryEntry[];
   latestScan?: FullAnalysisResult | null;
   selectedPlantId?: string | null;
+  storageError?: string | null;
   onSelectPlant: (plantId: string) => void;
   onCreateProfile: (data: { name: string; cropId: CropId; location: string; notes: string }) => PlantProfile;
   onCreateFromScan: (result: FullAnalysisResult, existingPlantId?: string) => void;
@@ -27,6 +28,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   entries,
   latestScan,
   selectedPlantId,
+  storageError,
   onSelectPlant,
   onCreateProfile,
   onCreateFromScan,
@@ -52,22 +54,42 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   const plantPlans = carePlans.filter((cp) => cp.plantId === activePlantId);
   const plantEntries = entries.filter((e) => e.plantId === activePlantId);
 
+  const entryIdsKey = plantEntries.map((e) => e.id).join(',');
   useEffect(() => {
-    if (plantEntries.length >= 2) {
-      setCompareLeftId((prev) => (plantEntries.some((e) => e.id === prev) ? prev : plantEntries[plantEntries.length - 1].id));
-      setCompareRightId((prev) => (plantEntries.some((e) => e.id === prev) ? prev : plantEntries[0].id));
+    const ids = entryIdsKey ? entryIdsKey.split(',') : [];
+    if (ids.length >= 2) {
+      setCompareLeftId((prev) => (ids.includes(prev) ? prev : ids[ids.length - 1]));
+      setCompareRightId((prev) => (ids.includes(prev) ? prev : ids[0]));
     } else {
       setCompareLeftId('');
       setCompareRightId('');
     }
-  }, [activePlantId, plantEntries.length]);
+  }, [activePlantId, entryIdsKey]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onloadend = () => {
-      if (typeof reader.result === 'string') setFollowUpPhoto(reader.result);
+      if (typeof reader.result !== 'string') return;
+      const rawDataUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 640;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          setFollowUpPhoto(canvas.toDataURL('image/jpeg', 0.78));
+        } else {
+          setFollowUpPhoto(rawDataUrl);
+        }
+      };
+      img.onerror = () => setFollowUpPhoto(rawDataUrl);
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
   };
@@ -133,6 +155,14 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Storage Warning */}
+      {storageError && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{storageError}</span>
+        </div>
+      )}
 
       {/* Create Plant Profile Form */}
       {showNewForm && (

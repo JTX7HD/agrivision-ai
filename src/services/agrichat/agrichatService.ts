@@ -161,14 +161,14 @@ export async function sendAgriChatMessage(params: {
     }
 
     const contentType = res.headers.get('content-type') || '';
-    if (!res.ok || !contentType.includes('application/json')) {
-      // Static/local Vite server without Vercel API routes -> transparent offline KB fallback
+    // Static/local Vite server returns 404/405 or HTML index.html for /api/agrichat -> transparent offline KB fallback
+    if (res.status === 404 || res.status === 405 || !contentType.includes('application/json')) {
       return generateLocalOfflineReply(lastUser, params.scanContext);
     }
 
     const data = await res.json();
-    if (!data?.success || typeof data.reply !== 'string') {
-      throw new Error(data?.error || 'AgriChat backend returned an invalid response.');
+    if (!res.ok || !data?.success || typeof data.reply !== 'string') {
+      throw new Error(data?.error || `AgriChat backend error (HTTP ${res.status}).`);
     }
 
     return {
@@ -178,7 +178,12 @@ export async function sendAgriChatMessage(params: {
       providerConfigured: Boolean(data.providerConfigured)
     };
   } catch (err) {
-    if (err instanceof Error && err.message.includes('Rate limit')) {
+    if (
+      err instanceof Error &&
+      (err.message.includes('Rate limit') ||
+        err.message.includes('Message must be') ||
+        err.message.includes('AgriChat backend error'))
+    ) {
       throw err;
     }
     // Network/offline fallback

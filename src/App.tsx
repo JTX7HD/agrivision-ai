@@ -1165,6 +1165,7 @@ function AgriVisionAppContent() {
           entries={diary.entries}
           latestScan={activeResult}
           selectedPlantId={selectedPlantId}
+          storageError={diary.storageError}
           onSelectPlant={setSelectedPlantId}
           onCreateProfile={diary.createProfile}
           onCreateFromScan={(res, plantId) => {

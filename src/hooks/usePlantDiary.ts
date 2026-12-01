@@ -12,31 +12,35 @@ const PROFILES_KEY = 'agrivision_plant_profiles_v1';
 const CARE_PLANS_KEY = 'agrivision_care_plans_v1';
 const DIARY_ENTRIES_KEY = 'agrivision_diary_entries_v1';
 
-function loadJson<T>(key: string, fallback: T): T {
+function loadJsonArray<T>(key: string): T[] {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
   } catch {
-    return fallback;
+    return [];
   }
 }
 
 export function usePlantDiary() {
-  const [profiles, setProfiles] = useState<PlantProfile[]>(() => loadJson(PROFILES_KEY, []));
-  const [carePlans, setCarePlans] = useState<CarePlan[]>(() => loadJson(CARE_PLANS_KEY, []));
-  const [entries, setEntries] = useState<DiaryEntry[]>(() => loadJson(DIARY_ENTRIES_KEY, []));
+  const [profiles, setProfiles] = useState<PlantProfile[]>(() => loadJsonArray<PlantProfile>(PROFILES_KEY));
+  const [carePlans, setCarePlans] = useState<CarePlan[]>(() => loadJsonArray<CarePlan>(CARE_PLANS_KEY));
+  const [entries, setEntries] = useState<DiaryEntry[]>(() => loadJsonArray<DiaryEntry>(DIARY_ENTRIES_KEY));
+  const [storageError, setStorageError] = useState<string | null>(null);
 
-  useEffect(() => {
-    try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch { /* ignore */ }
-  }, [profiles]);
+  const persist = (key: string, value: unknown) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      setStorageError(null);
+    } catch {
+      setStorageError('Browser storage limit reached. Consider removing older photos before saving new entries.');
+    }
+  };
 
-  useEffect(() => {
-    try { localStorage.setItem(CARE_PLANS_KEY, JSON.stringify(carePlans)); } catch { /* ignore */ }
-  }, [carePlans]);
-
-  useEffect(() => {
-    try { localStorage.setItem(DIARY_ENTRIES_KEY, JSON.stringify(entries)); } catch { /* ignore */ }
-  }, [entries]);
+  useEffect(() => { persist(PROFILES_KEY, profiles); }, [profiles]);
+  useEffect(() => { persist(CARE_PLANS_KEY, carePlans); }, [carePlans]);
+  useEffect(() => { persist(DIARY_ENTRIES_KEY, entries); }, [entries]);
 
   const createProfile = (data: { name: string; cropId: CropId; location: string; notes: string }): PlantProfile => {
     const profile: PlantProfile = {
@@ -131,6 +135,7 @@ export function usePlantDiary() {
     profiles,
     carePlans,
     entries,
+    storageError,
     createProfile,
     createFromScan,
     toggleCareTask,
