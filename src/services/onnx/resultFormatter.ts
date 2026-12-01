@@ -200,19 +200,19 @@ export function formatInferenceResult(
     options
   );
 
-  // Confidence Level Determination
+  // Confidence Level Determination (explicitly labeled as AI assessment, not confirmed diagnosis)
   let confidenceLevel: ConfidenceLevel = 'High';
-  let confidenceLabel = 'High-confidence model prediction';
+  let confidenceLabel = 'High-confidence AI assessment (not a confirmed diagnosis)';
 
   if (topConfidence >= 80.0 && !uncertainty.isAmbiguous) {
     confidenceLevel = 'High';
-    confidenceLabel = 'High-confidence model prediction';
+    confidenceLabel = 'High-confidence AI assessment (not a confirmed diagnosis)';
   } else if (topConfidence >= 60.0 && !uncertainty.isAmbiguous) {
     confidenceLevel = 'Moderate';
-    confidenceLabel = 'Moderate-confidence model prediction';
+    confidenceLabel = 'Moderate-confidence AI assessment (not a confirmed diagnosis)';
   } else {
     confidenceLevel = 'Low';
-    confidenceLabel = 'Low-confidence model prediction';
+    confidenceLabel = 'Low-confidence AI assessment (not a confirmed diagnosis)';
   }
 
   const secondPrediction: SecondClassPrediction | undefined = secondEntry

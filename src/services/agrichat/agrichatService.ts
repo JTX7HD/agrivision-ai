@@ -1,0 +1,189 @@
+import type { FullAnalysisResult } from '../../models/types';
+import type { Locale } from '../../i18n/types';
+import {
+  retrieveCuratedKnowledge,
+  type AgriChatCitation,
+  type AgriChatScanContext
+} from './knowledgeBase';
+
+export interface AgriChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: string;
+  mode?: 'live-api' | 'offline-kb';
+  citations?: AgriChatCitation[];
+  error?: boolean;
+}
+
+export interface AgriChatResponse {
+  mode: 'live-api' | 'offline-kb';
+  reply: string;
+  citations: AgriChatCitation[];
+  providerConfigured: boolean;
+}
+
+export interface AgriChatUiStrings {
+  title: string;
+  subtitle: string;
+  offlineBadge: string;
+  liveBadge: string;
+  attachScanLabel: string;
+  placeholder: string;
+  sendLabel: string;
+  retryLabel: string;
+  clearLabel: string;
+  disclaimer: string;
+}
+
+const EN_STRINGS: AgriChatUiStrings = {
+  title: 'AgriChat AI',
+  subtitle: 'Curated crop pathology & IPM guidance grounded in the AgriVision knowledge base.',
+  offlineBadge: 'Offline KB Demo Mode (No live LLM key configured)',
+  liveBadge: 'Live AI + Curated KB',
+  attachScanLabel: 'Include latest scan context',
+  placeholder: 'Ask about symptoms, management steps, or your latest scan...',
+  sendLabel: 'Send',
+  retryLabel: 'Retry',
+  clearLabel: 'Clear history',
+  disclaimer:
+    'AgriChat AI provides educational decision support only — no chemical dosages or confirmed diagnoses. Consult a local agricultural extension officer for treatment approvals.'
+};
+
+/**
+ * Extensible localization adapter for AgriChat UI strings.
+ * Defaults to English ('en') until verified agricultural translations are added per locale.
+ */
+const VERIFIED_LOCALE_OVERRIDES: Partial<Record<Locale, Partial<AgriChatUiStrings>>> = {};
+
+export function getAgriChatUiStrings(locale: Locale): AgriChatUiStrings {
+  return {
+    ...EN_STRINGS,
+    ...(VERIFIED_LOCALE_OVERRIDES[locale] || {})
+  };
+}
+
+export function buildScanContextFromResult(result: FullAnalysisResult | null | undefined): AgriChatScanContext | null {
+  if (!result) return null;
+  return {
+    cropId: result.crop.id,
+    cropName: result.crop.name,
+    diseaseId: result.disease.id,
+    diseaseName: result.disease.name,
+    scientificName: result.disease.scientificName,
+    confidence: result.confidence,
+    confidenceLevel: result.confidenceLevel,
+    isUncertain: Boolean(result.uncertainty?.isUncertain),
+    topMargin: result.topMargin,
+    secondCandidateName: result.secondPrediction?.displayName
+  };
+}
+
+export function generateLocalOfflineReply(
+  query: string,
+  scanContext: AgriChatScanContext | null
+): AgriChatResponse {
+  const { entries, citations } = retrieveCuratedKnowledge(query, scanContext, 2);
+  const parts: string[] = [];
+
+  parts.push(
+    'Offline KB Demo Mode — Live AI credentials are not configured, so this answer is retrieved directly from the curated AgriVision AI knowledge base.'
+  );
+
+  if (scanContext) {
+    parts.push(
+      `Attached Scan: ${scanContext.cropName} | AI Assessment: ${scanContext.diseaseName} (${scanContext.confidence.toFixed(1)}% confidence${scanContext.isUncertain ? ', Uncertain' : ''}).`
+    );
+    if (scanContext.isUncertain) {
+      parts.push(
+        `Uncertainty Notice: This scan was flagged uncertain${scanContext.secondCandidateName ? ` (runner-up: ${scanContext.secondCandidateName})` : ''}. Retake a sharp single-leaf photo in natural daylight or consult an agricultural extension officer.`
+      );
+    }
+  }
+
+  if (entries.length === 0) {
+    parts.push(
+      'No matching entry found in the curated KB. Mention your crop (Tomato, Potato, or Chilli) and symptoms (spots, blight, mold, curl, mites) or attach a scan.'
+    );
+  } else {
+    const e = entries[0];
+    parts.push(`${e.name} (${e.scientificName}): ${e.description}`);
+    if (e.commonSymptoms.length > 0) {
+      parts.push(`Key Symptoms: ${e.commonSymptoms.slice(0, 3).join('; ')}.`);
+    }
+    if (e.generalManagement.length > 0) {
+      parts.push(`General Management: ${e.generalManagement.slice(0, 3).join('; ')}.`);
+    }
+    if (e.preventativeMeasures.length > 0) {
+      parts.push(`Prevention: ${e.preventativeMeasures.slice(0, 2).join('; ')}.`);
+    }
+  }
+
+  parts.push(
+    'Safety Reminder: This is not a confirmed diagnosis or chemical prescription. Verify locally with an agronomist.'
+  );
+
+  return {
+    mode: 'offline-kb',
+    reply: parts.join('\n\n'),
+    citations,
+    providerConfigured: false
+  };
+}
+
+export async function sendAgriChatMessage(params: {
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  scanContext: AgriChatScanContext | null;
+  locale?: Locale;
+}): Promise<AgriChatResponse> {
+  const lastUser = [...params.messages].reverse().find((m) => m.role === 'user')?.content?.trim() || '';
+  if (!lastUser) {
+    throw new Error('Please enter a non-empty question.');
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+
+  try {
+    const res = await fetch('/api/agrichat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        messages: params.messages.slice(-8),
+        scanContext: params.scanContext,
+        locale: params.locale || 'en'
+      })
+    });
+
+    if (res.status === 429) {
+      throw new Error('Rate limit reached. Please wait a minute before sending another message.');
+    }
+
+    const contentType = res.headers.get('content-type') || '';
+    if (!res.ok || !contentType.includes('application/json')) {
+      // Static/local Vite server without Vercel API routes -> transparent offline KB fallback
+      return generateLocalOfflineReply(lastUser, params.scanContext);
+    }
+
+    const data = await res.json();
+    if (!data?.success || typeof data.reply !== 'string') {
+      throw new Error(data?.error || 'AgriChat backend returned an invalid response.');
+    }
+
+    return {
+      mode: data.mode === 'live-api' ? 'live-api' : 'offline-kb',
+      reply: data.reply,
+      citations: Array.isArray(data.citations) ? data.citations : [],
+      providerConfigured: Boolean(data.providerConfigured)
+    };
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('Rate limit')) {
+      throw err;
+    }
+    // Network/offline fallback
+    return generateLocalOfflineReply(lastUser, params.scanContext);
+  } finally {
+    clearTimeout(timeout);
+  }
+}

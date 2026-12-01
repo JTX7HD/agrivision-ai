@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import type { FullAnalysisResult, LimeExplanation, LeafSegmentation } from '../../models/types';
 import {
   CheckCircle2, AlertTriangle, Sparkles, ArrowRight, ShieldAlert,
-  BookOpen, Sprout, Edit3, Database, Download, Eye, Layers, Loader2
+  BookOpen, Sprout, Edit3, Database, Download, Eye, Layers, Loader2,
+  MessageSquare, CalendarPlus
 } from 'lucide-react';
 import { ONNXDebugPanel } from './ONNXDebugPanel';
 import { CorrectionModal } from './CorrectionModal';
@@ -16,12 +17,16 @@ interface DiseaseResultCardProps {
   result: FullAnalysisResult;
   onScanAnother: () => void;
   onGoToDashboard: () => void;
+  onAskAgriChat?: (result: FullAnalysisResult) => void;
+  onCreateCarePlan?: (result: FullAnalysisResult) => void;
 }
 
 export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
   result,
   onScanAnother,
-  onGoToDashboard
+  onGoToDashboard,
+  onAskAgriChat,
+  onCreateCarePlan
 }) => {
   const { t } = useTranslation();
   const {
@@ -332,10 +337,10 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             {uncertainty?.isUncertain ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-amber-400">{t.results.uncertainCondition}</span>
+                <span className="text-amber-400">AI Assessment — {t.results.uncertainCondition}</span>
               </>
             ) : (
-              <span className="text-emerald-400">{t.results.diseaseClassification}</span>
+              <span className="text-emerald-400">AI Assessment — {t.results.diseaseClassification}</span>
             )}
           </span>
           <span className="text-[11px] font-mono text-slate-400">
@@ -384,6 +389,17 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             <div className="text-xs font-semibold">
               <span>{t.results.confidenceLevel} <strong>{confidenceLevel}</strong></span>
               <p className="text-[11px] opacity-90 mt-0.5">{confidenceLabel}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Healthy Assessment Field Verification Notice */}
+        {disease.id.includes('healthy') && (
+          <div className="p-3.5 rounded-2xl bg-sky-950/40 border border-sky-500/40 text-sky-200 text-xs flex items-start gap-2.5">
+            <ShieldAlert className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-sky-100">Field Verification Recommended:</strong>{' '}
+              AI healthy assessments can miss early lesions, abaxial mites, or viral mottling under outdoor lighting. Inspect leaf undersides and neighboring plants, and log a follow-up photo in 2–3 days before skipping management.
             </div>
           </div>
         )}
@@ -723,6 +739,32 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
         <span>{t.results.aiDisclaimer}</span>
       </div>
+
+      {/* Smart Farming Quick Actions (AgriChat AI & Care Plan) */}
+      {(onAskAgriChat || onCreateCarePlan) && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {onAskAgriChat && (
+            <button
+              type="button"
+              onClick={() => onAskAgriChat(result)}
+              className="py-3.5 px-4 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-200 font-semibold text-sm border border-emerald-700/50 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4 text-emerald-400" />
+              <span>Ask AgriChat AI About This Scan</span>
+            </button>
+          )}
+          {onCreateCarePlan && (
+            <button
+              type="button"
+              onClick={() => onCreateCarePlan(result)}
+              className="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <CalendarPlus className="w-4 h-4 text-amber-400" />
+              <span>Create Care Plan &amp; Diary Entry</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Navigation Buttons */}
       <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">

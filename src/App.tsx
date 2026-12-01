@@ -3,17 +3,20 @@ import {
   Leaf, Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
   Info, ChevronRight, ArrowRight, Menu, X,
   FlaskConical, ClipboardCheck, RotateCcw,
-  FileText, Download, ExternalLink
+  FileText, Download, ExternalLink, MessageSquare, Sprout
 } from "lucide-react";
 import type { CropId, FullAnalysisResult, ScanItem, PipelineStageStatus } from "./models/types";
 import { CROPS_DATA, getCropById } from "./data/cropsData";
 import { analyzeLeafPipeline } from "./services/aiService";
 import { clearModelSessionCache } from "./services/onnx/modelLoader";
 import { useScanHistory } from "./hooks/useScanHistory";
+import { usePlantDiary } from "./hooks/usePlantDiary";
 import { useCameraStream } from "./hooks/useCameraStream";
 import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
+import { AgriChatPanel } from "./components/chat/AgriChatPanel";
+import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import type { TranslationDictionary } from "./i18n/types";
@@ -98,6 +101,8 @@ function getNavItems(t: TranslationDictionary) {
     { id: "home", label: t.nav.home, icon: Home },
     { id: "dashboard", label: t.nav.dashboard, icon: LayoutGrid },
     { id: "scan", label: t.nav.scan, icon: ScanLine },
+    { id: "agrichat", label: "AgriChat", icon: MessageSquare },
+    { id: "diary", label: "Plant Diary", icon: Sprout },
     { id: "history", label: t.nav.history, icon: HistoryIcon },
     { id: "about", label: t.nav.about, icon: Info },
   ];
@@ -829,10 +834,14 @@ function AnalysisView({
 --------------------------------------------------------- */
 function ResultsView({
   result,
-  setView
+  setView,
+  onAskAgriChat,
+  onCreateCarePlan
 }: {
   result: FullAnalysisResult | null;
   setView: (v: string) => void;
+  onAskAgriChat?: (result: FullAnalysisResult) => void;
+  onCreateCarePlan?: (result: FullAnalysisResult) => void;
 }) {
   const { t } = useTranslation();
 
@@ -857,6 +866,8 @@ function ResultsView({
         result={result}
         onScanAnother={() => setView('scan')}
         onGoToDashboard={() => setView('dashboard')}
+        onAskAgriChat={onAskAgriChat}
+        onCreateCarePlan={onCreateCarePlan}
       />
     </div>
   );
@@ -1049,6 +1060,9 @@ function AgriVisionAppContent() {
   const [activeResult, setActiveResult] = useState<FullAnalysisResult | null>(null);
 
   const { scans, addScanFromResult } = useScanHistory();
+  const diary = usePlantDiary();
+  const [selectedPlantId, setSelectedPlantId] = useState<string | null>(null);
+  const [chatInitialPrompt, setChatInitialPrompt] = useState<string | null>(null);
 
   const handleStartAnalysis = () => {
     if (!selectedImage) return;
@@ -1122,7 +1136,46 @@ function AgriVisionAppContent() {
           onError={() => setView("scan")}
         />
       )}
-      {view === "results" && <ResultsView result={activeResult} setView={setView} />}
+      {view === "results" && (
+        <ResultsView
+          result={activeResult}
+          setView={setView}
+          onAskAgriChat={(res) => {
+            setChatInitialPrompt(`What should I check and do for ${res.disease.name} on ${res.crop.name}?`);
+            setView("agrichat");
+          }}
+          onCreateCarePlan={(res) => {
+            const { profile } = diary.createFromScan(res, selectedPlantId || undefined);
+            setSelectedPlantId(profile.id);
+            setView("diary");
+          }}
+        />
+      )}
+      {view === "agrichat" && (
+        <AgriChatPanel
+          latestScan={activeResult}
+          initialPrompt={chatInitialPrompt}
+          onClearInitialPrompt={() => setChatInitialPrompt(null)}
+        />
+      )}
+      {view === "diary" && (
+        <PlantDiaryPanel
+          profiles={diary.profiles}
+          carePlans={diary.carePlans}
+          entries={diary.entries}
+          latestScan={activeResult}
+          selectedPlantId={selectedPlantId}
+          onSelectPlant={setSelectedPlantId}
+          onCreateProfile={diary.createProfile}
+          onCreateFromScan={(res, plantId) => {
+            const { profile } = diary.createFromScan(res, plantId);
+            setSelectedPlantId(profile.id);
+          }}
+          onToggleTask={diary.toggleCareTask}
+          onUpdateReminder={diary.updateReminderInterval}
+          onAddDiaryEntry={diary.addDiaryEntry}
+        />
+      )}
       {view === "history" && <HistoryView scans={scans} onSelectScan={handleSelectScan} />}
       {view === "about" && <AboutView />}
 
