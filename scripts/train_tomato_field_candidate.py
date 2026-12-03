@@ -253,6 +253,9 @@ class SplitDataset(Dataset):
     def __getitem__(self, i):
         it = self.items[i]
         im = load_rgb(os.path.join(REPO, it['path']))
+        if it.get('crop_bottom'):  # remove camera date stamps printed along the bottom edge
+            w, h = im.size
+            im = im.crop((0, 0, w, int(h * (1 - it['crop_bottom']))))
         x = self.train_tf(im, it['domain']) if self.train_tf else EVAL_TF(im)
         return x, it['class_index'], i
 
@@ -336,7 +339,14 @@ def main():
     ap.add_argument('--patience', type=int, default=6)
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--batch', type=int, default=24)
+    ap.add_argument('--with-pakistan', action='store_true',
+                    help='add the 323 usable Pakistan phone photos (external_pakistan_results.json) as extra field TRAINING photos')
+    ap.add_argument('--pakistan-skip-classes', default='',
+                    help='comma-separated class indices of Pakistan photos to leave out, e.g. 3 (Leaf Mold, doubtful labels)')
+    ap.add_argument('--out', default='', help='sub-folder of the experiment folder for checkpoint and logs')
     args = ap.parse_args()
+    out_dir = os.path.join(EXP, args.out) if args.out else EXP
+    os.makedirs(out_dir, exist_ok=True)
 
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     torch.set_num_threads(max(1, (os.cpu_count() or 4) - args.workers))
@@ -349,6 +359,15 @@ def main():
     assert not any('benchmark' in it['path'] for it in items)
     train = [it for it in items if it['split'] == 'train']
     val = [it for it in items if it['split'] == 'val']
+    bank_paths = [it['path'] for it in train if it['domain'] == 'field']
+    if args.with_pakistan:
+        # These photos had every exact / near (dHash <= 5) copy of any splits.json photo removed, so none of them
+        # duplicates a validation or test photo. Labels are the dataset authors' (not expert-checked).
+        pak = json.load(open(os.path.join(EXP, 'external_pakistan_results.json'), encoding='utf-8'))['items']
+        skip = {int(c) for c in args.pakistan_skip_classes.split(',') if c.strip()}
+        pak = [p for p in pak if p['class_index'] not in skip]
+        train = train + [{'path': 'data/external_field/tomato_pakistan_v2/raw/' + p['path'], 'domain': 'field',
+                          'class_index': p['class_index'], 'crop_bottom': 0.1, 'source': 'pakistan'} for p in pak]
     print(f'train {len(train)} | val {len(val)} | test items are not loaded by this script')
 
     # Balanced sampling: field 60% / lab 40% of draws, equal per class within a domain, Healthy x1.5.
@@ -366,7 +385,7 @@ def main():
     sampler = WeightedRandomSampler(weights, num_samples=len(train), replacement=True,
                                     generator=torch.Generator().manual_seed(SEED))
 
-    bank = BackgroundBank([it['path'] for it in train if it['domain'] == 'field'], random.Random(SEED))
+    bank = BackgroundBank(bank_paths, random.Random(SEED))
     train_ds = SplitDataset(train, TrainTransform(bank, SEED))
     train_dl = DataLoader(train_ds, batch_size=args.batch, sampler=sampler, num_workers=args.workers,
                           worker_init_fn=worker_init if args.workers else None, persistent_workers=args.workers > 0)
@@ -379,7 +398,7 @@ def main():
     print('baseline on validation:', json.dumps(base_m))
     logs = [{'epoch': 0, 'stage': 'baseline', 'val': base_m}]
     best = {'score': -1.0, 'epoch': None}
-    best_path = os.path.join(EXP, 'candidate_best.pth')
+    best_path = os.path.join(out_dir, 'candidate_best.pth')
 
     def run_epoch(opt, sched, stage, ep):
         model.train()
@@ -407,7 +426,7 @@ def main():
         print(f"ep {ep:2d} [{stage}] loss {rec['train_loss']:.3f} | field acc {m['field']['acc']:.3f} F1 {m['field']['macro_f1']:.3f} "
               f"healthy {m['field']['healthy_recall']:.3f} | lab acc {m['lab']['acc']:.3f} | score {score:.4f}{' *' if improved else ''} "
               f"| {rec['seconds']}s", flush=True)
-        with open(os.path.join(EXP, 'training_log.json'), 'w', encoding='utf-8') as fh:
+        with open(os.path.join(out_dir, 'training_log.json'), 'w', encoding='utf-8') as fh:
             json.dump(logs, fh, indent=1)
         return improved
 
@@ -442,7 +461,7 @@ def main():
                'baseline_sha256': BASELINE_SHA, 'production_onnx_sha256_unchanged': prod_hash,
                'selection_rule': '0.7 * field macro-F1 + 0.3 * field healthy recall on VALIDATION, only if lab validation accuracy >= 95%',
                'args': vars(args)}
-    with open(os.path.join(EXP, 'training_summary.json'), 'w', encoding='utf-8') as fh:
+    with open(os.path.join(out_dir, 'training_summary.json'), 'w', encoding='utf-8') as fh:
         json.dump(summary, fh, indent=1)
     print('DONE', json.dumps(summary))
 

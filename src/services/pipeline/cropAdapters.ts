@@ -113,8 +113,9 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
 }
 
 /**
- * Verified KrishokTech Potato Pathology Classifier (YOLO26s-cls)
- * Authoritative 3 classes strictly matching potato_class_names.json:
+ * AgriVision potato field model (MobileNetV3-Large, trained 2026-12-03 on Tanzania farm photos + PlantDoc photos;
+ * see docs/eval/potato_tanzania_check.md). Replaces the third-party YOLO26s-cls model, whose file
+ * (potato_disease.onnx) is kept but no longer used. Same 3 classes, same order:
  * 0 Potato__Early_Blight
  * 1 Potato__Healthy_Leaf
  * 2 Potato__Late_Blight
@@ -126,14 +127,14 @@ export const POTATO_DISEASE_CLASSES: ClassMappingEntry[] = [
 ];
 
 export const POTATO_MODEL_METADATA: ClassifierModelInfo = {
-  modelName: 'YOLO26s Potato Pathology Classifier',
-  version: '1.0-krishoktech',
-  checkpoint: 'potato_disease.onnx',
+  modelName: 'AgriVision Potato Field Model (MobileNetV3)',
+  version: '2.0-field-mixed',
+  checkpoint: 'potato_field_mixed.onnx',
   plantVillageAccuracy: null,
-  plantDocAccuracy: null,
+  plantDocAccuracy: 67.3,
   evaluationStatus: 'experimental',
-  evaluationNote: 'Third-party model with no documented independent test. In a 30-photo local check (docs/AUDIT_MOBILE_CHATBOT_MODELS_2026-12-03.md) it labelled all 10 healthy leaves as Late Blight.',
-  description: 'Verified KrishokTech YOLO26s-cls potato pathology classifier for Early Blight, Late Blight, and Healthy foliage.',
+  evaluationNote: 'Trained on Tanzania farm photos and PlantDoc photos. Measured in the browser on photos kept out of training: 35 of 52 PlantDoc blight photos (67%, a small test) and 224 of 230 Tanzania photos (97%). Early and late blight can still be confused, and healthy leaves were only tested on Tanzania photos, so confirm with an expert (docs/eval/potato_tanzania_check.md).',
+  description: 'AgriVision MobileNetV3 potato classifier for Early Blight, Late Blight and Healthy leaves, trained on real farm photos.',
   executionProvider: 'ONNX Runtime WebAssembly (WASM)',
   inputShape: [1, 3, 224, 224],
   outputShape: [1, 3]
@@ -143,7 +144,7 @@ export class PotatoClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'potato';
   public readonly cropName = 'Potato (Solanum tuberosum)';
   public readonly supportedClasses = POTATO_DISEASE_CLASSES;
-  public readonly expectedModelPath = '/models/potato_disease.onnx';
+  public readonly expectedModelPath = '/models/potato_field_mixed.onnx';
   public readonly modelInfo: ClassifierModelInfo = POTATO_MODEL_METADATA;
 
   public async classify(
@@ -154,9 +155,9 @@ export class PotatoClassifierAdapter implements ICropClassifierAdapter {
       return await runONNXInference(imageDataUrl, this.expectedModelPath, {
         ...uncertaintyConfig,
         modelName: `${this.modelInfo.modelName} (${this.expectedModelPath})`,
-        normalization: 'unit',
+        normalization: 'imagenet',
         expectedClassCount: 3,
-        hasSoftmax: true,
+        hasSoftmax: false,
         supportedClasses: this.supportedClasses,
         mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
       });

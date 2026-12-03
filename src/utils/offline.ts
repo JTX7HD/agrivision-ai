@@ -8,7 +8,7 @@ import type { CropId } from '../models/types';
 /** Models a scan needs (classifier + YOLO leaf check). Must match the paths used by the pipeline. */
 const SCAN_MODELS: Partial<Record<CropId, string[]>> = {
   tomato: ['/models/tomato_mobilenetv3_v2.onnx', '/models/tomato_field_healthy_check.onnx', '/models/yolo11n_leaf_v1_best.onnx'],
-  potato: ['/models/potato_disease.onnx', '/models/yolo11n_leaf_v1_best.onnx'],
+  potato: ['/models/potato_field_mixed.onnx', '/models/yolo11n_leaf_v1_best.onnx'],
   chilli: ['/models/chilli_disease.onnx', '/models/yolo11n_leaf_v1_best.onnx'],
 };
 
