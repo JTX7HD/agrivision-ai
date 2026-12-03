@@ -46,7 +46,7 @@ function buildOfflineGroundedReply(
   const lines: string[] = [];
 
   lines.push(
-    '**Offline Knowledge-Base Mode** *(Live LLM API credentials are not configured on the server; this response is retrieved directly from the curated AgriVision AI knowledge base.)*'
+    '*Answer from the AgriVision guide (live AI is not connected).*'
   );
 
   if (scanContext) {
@@ -81,7 +81,7 @@ function buildOfflineGroundedReply(
   }
 
   lines.push(
-    '\n*Safety Note: AgriVision AI does not prescribe chemical dosages or confirm diagnoses. Consult a certified agronomist or local agricultural extension office for region-specific treatment approvals.*'
+    '\n*Safety: this is not a confirmed diagnosis or a chemical prescription. Ask your local agriculture officer (KVK) before using any product.*'
   );
 
   return { reply: lines.join('\n'), citations };

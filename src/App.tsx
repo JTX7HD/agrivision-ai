@@ -1,14 +1,16 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
-  Leaf, Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
-  Info, ChevronRight, ArrowRight, Menu, X,
-  FlaskConical, ClipboardCheck, RotateCcw,
-  FileText, Download, ExternalLink, MessageSquare, Sprout
+  Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
+  Info, ChevronRight, ArrowRight, Menu, X, RotateCcw, FileText, Download,
+  ExternalLink, MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
+  CalendarClock, Cpu, Languages, ShieldCheck, Trash2, AlertTriangle, ArrowLeft,
 } from "lucide-react";
 import type { CropId, FullAnalysisResult, ScanItem, PipelineStageStatus } from "./models/types";
 import { CROPS_DATA, getCropById } from "./data/cropsData";
+import { DISEASES_KNOWLEDGE_BASE } from "./data/diseasesData";
 import { analyzeLeafPipeline } from "./services/aiService";
 import { clearModelSessionCache } from "./services/onnx/modelLoader";
+import { getReminderStatus } from "./services/diary/plantDiaryService";
 import { useScanHistory } from "./hooks/useScanHistory";
 import { usePlantDiary } from "./hooks/usePlantDiary";
 import { useCameraStream } from "./hooks/useCameraStream";
@@ -20,354 +22,405 @@ import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import type { TranslationDictionary } from "./i18n/types";
+import {
+  Button, Card, Disclosure, Eyebrow, LeafMark, Notice, PageHeader, Pill, SectionTitle, Thumb,
+} from "./components/ui/primitives";
+import { buttonClasses, cn } from "./components/ui/styles";
+import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/assessmentStatus";
 
 /* ---------------------------------------------------------
-   DESIGN TOKENS
-   forest   – deep agricultural green, primary actions
-   leaf     – lighter working green, secondary accents
-   cream    – page background
-   sand     – card / surface background
-   brown    – earthy accent, moderate-severity, dividers
-   rust     – severe-severity only
-   olive    – muted supporting tone
-   ink      – body text
+   ROUTING (hash based, so the browser Back button works)
 --------------------------------------------------------- */
-const C = {
-  forest: "#28421F",
-  forestDark: "#1C2F16",
-  leaf: "#5C7A3F",
-  leafLight: "#7C9A5A",
-  cream: "#FAF7EF",
-  sand: "#F0E9D8",
-  sandDark: "#E4DABF",
-  brown: "#8A6A45",
-  rust: "#A6503A",
-  olive: "#84815A",
-  ink: "#28271F",
-  inkSoft: "#5A5647",
-};
+const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "about"] as const;
+type View = (typeof VIEWS)[number];
+type SetView = (v: View) => void;
 
-const FONT_IMPORT = `@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap');`;
-
-/* ---------------------------------------------------------
-   SIGNATURE ELEMENTS
---------------------------------------------------------- */
-function VeinDivider({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 400 24"
-      className="w-full h-6"
-      style={{ transform: flip ? "scaleX(-1)" : "none" }}
-      preserveAspectRatio="none"
-    >
-      <path
-        d="M0 12 Q 40 2, 80 12 T 160 12 T 240 12 T 320 12 T 400 12"
-        fill="none"
-        stroke={C.leafLight}
-        strokeWidth="1.5"
-        opacity="0.5"
-      />
-      {[40, 120, 200, 280, 360].map((x, i) => (
-        <path
-          key={i}
-          d={`M${x} 12 L${x - 8} 6 M${x} 12 L${x + 8} 18`}
-          stroke={C.leafLight}
-          strokeWidth="1"
-          opacity="0.4"
-        />
-      ))}
-    </svg>
-  );
+function readHashView(): View {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  return (VIEWS as readonly string[]).includes(raw) ? (raw as View) : "home";
 }
 
-function LeafMark({ size = 28, color = C.forest }: { size?: number; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
-      <path
-        d="M6 26C6 14 14 6 26 6C26 18 18 26 6 26Z"
-        fill={color}
-      />
-      <path d="M8 24C13 18 17 14 24 8" stroke={C.cream} strokeWidth="1.3" opacity="0.7" />
-    </svg>
-  );
+function useHashView(): [View, SetView] {
+  const [view, setViewState] = useState<View>(readHashView);
+
+  useEffect(() => {
+    const onHash = () => setViewState(readHashView());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+  }, [view]);
+
+  const setView = useCallback<SetView>((v) => {
+    if (readHashView() === v) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    window.location.hash = `/${v}`;
+  }, []);
+
+  return [view, setView];
 }
 
+const REPORT_PDF = "/AgriVision_AI_Project_Report.pdf";
 
+type NavItem = { id: View; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }> };
 
-const LanguageSwitcher = LanguageSelector;
-
-function getNavItems(t: TranslationDictionary) {
+function getNavItems(t: TranslationDictionary): NavItem[] {
   return [
     { id: "home", label: t.nav.home, icon: Home },
     { id: "dashboard", label: t.nav.dashboard, icon: LayoutGrid },
     { id: "scan", label: t.nav.scan, icon: ScanLine },
     { id: "agrichat", label: "AgriChat", icon: MessageSquare },
-    { id: "diary", label: "Plant Diary", icon: Sprout },
+    { id: "diary", label: "Diary", icon: Sprout },
     { id: "history", label: t.nav.history, icon: HistoryIcon },
     { id: "about", label: t.nav.about, icon: Info },
   ];
 }
 
+const isActive = (view: View, id: View) => view === id || (id === "scan" && (view === "results" || view === "analysis"));
+
 /* ---------------------------------------------------------
    NAVIGATION
 --------------------------------------------------------- */
-function TopNav({ view, setView }: { view: string; setView: (v: string) => void }) {
+function Brand({ onClick }: { onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="flex items-center gap-2.5 shrink-0" aria-label="AgriVision AI home">
+      <LeafMark size={30} />
+      <span className="font-display font-bold text-[17px] tracking-tight text-ink whitespace-nowrap">
+        AgriVision<span className="text-brand"> AI</span>
+      </span>
+    </button>
+  );
+}
+
+function TopNav({ view, setView }: { view: View; setView: SetView }) {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
-  const navItems = getNavItems(t);
+  const navItems = getNavItems(t).filter((i) => i.id !== "scan");
+
+  useEffect(() => setOpen(false), [view]);
 
   return (
-    <header
-      className="sticky top-0 z-30 border-b"
-      style={{ background: C.cream, borderColor: C.sandDark }}
-    >
-      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-        <button
-          className="flex items-center gap-2 cursor-pointer"
-          onClick={() => setView("home")}
-        >
-          <LeafMark size={24} />
-          <span className="font-bold text-lg tracking-tight" style={{ color: C.ink, fontFamily: "Manrope" }}>
-            AgriVision <span style={{ color: C.leaf }}>AI</span>
-          </span>
-        </button>
+    <header className="sticky top-0 z-40 bg-canvas/80 backdrop-blur-xl border-b border-line/70 supports-[backdrop-filter]:bg-canvas/70">
+      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+        <Brand onClick={() => setView("home")} />
 
-        <div className="hidden md:flex items-center gap-4">
-          <nav className="flex items-center gap-1">
-            {navItems.map((item) => (
+        <nav className="hidden lg:flex items-center gap-0.5 p-1 rounded-full bg-surface border border-line" aria-label="Main">
+          {navItems.map((item) => {
+            const active = isActive(view, item.id);
+            return (
               <button
                 key={item.id}
                 onClick={() => setView(item.id)}
-                className="px-4 py-2 rounded-full text-sm font-medium transition-colors cursor-pointer"
-                style={{
-                  color: view === item.id ? C.cream : C.inkSoft,
-                  background: view === item.id ? C.forest : "transparent",
-                }}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "h-8 px-3.5 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap",
+                  active ? "bg-ink text-white" : "text-ink-2 hover:text-ink hover:bg-subtle"
+                )}
               >
                 {item.label}
               </button>
-            ))}
-          </nav>
-          <a
-            href="/AgriVision_AI_Project_Report.pdf"
-            download="AgriVision_AI_Project_Report.pdf"
-            title="Download Official 56-Page Capstone Project Report (PDF)"
-            className="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border shadow-sm hover:opacity-90"
-            style={{ background: C.sand, borderColor: C.sandDark, color: C.forest }}
-          >
-            <Download size={13} />
-            <span>Report PDF</span>
-          </a>
-          <LanguageSwitcher />
-        </div>
+            );
+          })}
+        </nav>
 
-        <div className="md:hidden flex items-center gap-2">
-          <LanguageSwitcher />
+        <div className="flex items-center gap-2">
+          <LanguageSelector compact />
+          <Button size="sm" className="hidden lg:inline-flex" onClick={() => setView("scan")}>
+            <Camera size={15} /> {t.nav.scan}
+          </Button>
           <button
-            className="p-2 cursor-pointer"
-            onClick={() => setOpen(!open)}
-            aria-label="Menu"
+            className="lg:hidden w-10 h-10 -mr-2 rounded-xl flex items-center justify-center text-ink hover:bg-subtle"
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
           >
-            {open ? <X size={22} color={C.ink} /> : <Menu size={22} color={C.ink} />}
+            {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="md:hidden border-t px-5 py-3 flex flex-col gap-1" style={{ borderColor: C.sandDark }}>
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => { setView(item.id); setOpen(false); }}
-              className="text-left px-3 py-2.5 rounded-lg text-sm font-medium"
-              style={{
-                color: view === item.id ? C.forest : C.inkSoft,
-                background: view === item.id ? C.sand : "transparent",
-              }}
+        <div className="lg:hidden border-t border-line bg-canvas animate-fade-up">
+          <div className="max-w-6xl mx-auto px-5 py-3 grid grid-cols-2 gap-1.5">
+            {getNavItems(t).map((item) => {
+              const Icon = item.icon;
+              const active = isActive(view, item.id);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setView(item.id)}
+                  className={cn(
+                    "flex items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-medium text-left",
+                    active ? "bg-surface border border-line text-ink" : "text-ink-2 hover:bg-subtle"
+                  )}
+                >
+                  <Icon size={18} className={active ? "text-brand" : "text-ink-3"} />
+                  {item.label}
+                </button>
+              );
+            })}
+            <a
+              href={REPORT_PDF}
+              download="AgriVision_AI_Project_Report.pdf"
+              className="col-span-2 flex items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-medium text-ink-2 hover:bg-subtle"
             >
-              {item.label}
-            </button>
-          ))}
-          <a
-            href="/AgriVision_AI_Project_Report.pdf"
-            download="AgriVision_AI_Project_Report.pdf"
-            className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold mt-1"
-            style={{ background: C.forest, color: C.cream }}
-            onClick={() => setOpen(false)}
-          >
-            <Download size={15} />
-            <span>Download Project Report (PDF)</span>
-          </a>
+              <Download size={18} className="text-ink-3" /> Project report (PDF)
+            </a>
+          </div>
         </div>
       )}
     </header>
   );
 }
 
-function BottomNav({ view, setView }: { view: string; setView: (v: string) => void }) {
+function BottomNav({ view, setView }: { view: View; setView: SetView }) {
   const { t } = useTranslation();
-  const navItems = getNavItems(t);
+  const all = getNavItems(t);
+  const pick = (id: View) => all.find((i) => i.id === id)!;
+  const left = [pick("home"), pick("dashboard")];
+  const right = [pick("agrichat"), pick("diary")];
+
+  const Item = ({ item }: { item: NavItem }) => {
+    const Icon = item.icon;
+    const active = isActive(view, item.id);
+    return (
+      <button
+        onClick={() => setView(item.id)}
+        aria-current={active ? "page" : undefined}
+        className="flex-1 flex flex-col items-center justify-center gap-1 h-full min-w-0"
+      >
+        <Icon size={21} strokeWidth={active ? 2.3 : 1.8} className={active ? "text-ink" : "text-ink-3"} />
+        <span className={cn("text-[10.5px] font-medium truncate max-w-full px-1", active ? "text-ink" : "text-ink-3")}>
+          {item.label}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-30 border-t flex justify-around py-2"
-      style={{ background: C.cream, borderColor: C.sandDark }}
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas/90 backdrop-blur-xl border-t border-line/80"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      aria-label="Quick navigation"
     >
-      {navItems.map((item) => {
-        const Icon = item.icon;
-        const active = view === item.id;
-        return (
+      <div className="max-w-md mx-auto h-16 flex items-stretch px-2">
+        {left.map((i) => <Item key={i.id} item={i} />)}
+        <div className="flex-1 flex items-center justify-center">
           <button
-            key={item.id}
-            onClick={() => setView(item.id)}
-            className="flex flex-col items-center gap-0.5 px-3 py-1 cursor-pointer"
+            onClick={() => setView("scan")}
+            aria-label={t.nav.scan}
+            className={cn(
+              "w-14 h-14 -mt-6 rounded-2xl flex items-center justify-center text-white shadow-lift ring-4 ring-canvas transition-transform active:scale-95",
+              isActive(view, "scan") ? "bg-brand-strong" : "bg-brand"
+            )}
           >
-            <Icon size={20} color={active ? C.forest : C.olive} strokeWidth={active ? 2.4 : 2} />
-            <span className="text-[10px] font-medium" style={{ color: active ? C.forest : C.olive }}>
-              {item.label}
-            </span>
+            <Camera size={24} />
           </button>
-        );
-      })}
+        </div>
+        {right.map((i) => <Item key={i.id} item={i} />)}
+      </div>
     </nav>
+  );
+}
+
+function Footer({ setView }: { setView: SetView }) {
+  return (
+    <footer className="hidden lg:block border-t border-line mt-8">
+      <div className="max-w-6xl mx-auto px-5 py-8 flex items-center justify-between gap-6 text-sm text-ink-3">
+        <div className="flex items-center gap-2.5">
+          <LeafMark size={22} />
+          <span>AgriVision AI — decision support for farmers. Not a substitute for an agronomist.</span>
+        </div>
+        <div className="flex items-center gap-5">
+          <button onClick={() => setView("about")} className="hover:text-ink">About</button>
+          <a href={REPORT_PDF} download className="hover:text-ink">Project report</a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ---------------------------------------------------------
+   SHARED PIECES
+--------------------------------------------------------- */
+const cropLabel = (t: TranslationDictionary, id: string, fallback: string) =>
+  t.crops[id as keyof typeof t.crops] || fallback;
+
+function ScanRow({ scan, onClick }: { scan: ScanItem; onClick: () => void }) {
+  const status = statusFromScan(scan);
+  const date = new Date(scan.timestamp);
+  return (
+    <button
+      onClick={onClick}
+      className="w-full flex items-center gap-4 px-4 sm:px-5 py-3.5 text-left hover:bg-subtle/60 transition-colors group"
+    >
+      <Thumb src={scan.imageUrl} alt={scan.diseaseName} className="w-12 h-12 rounded-xl shrink-0" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold text-ink truncate">{shortDiseaseName(scan.diseaseName, scan.cropName)}</p>
+        <p className="text-[13px] text-ink-3 truncate">
+          {scan.cropName} · {date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          {" · "}
+          {confidenceWords(scan.confidence, scan.fullResult?.uncertainty?.isUncertain)}
+        </p>
+      </div>
+      <Pill tone={status.tone} dot className="hidden sm:inline-flex">{status.label}</Pill>
+      <span className={cn("sm:hidden w-2 h-2 rounded-full shrink-0", {
+        "bg-brand": status.tone === "brand", "bg-warn": status.tone === "warn", "bg-danger": status.tone === "danger",
+      })} aria-label={status.label} />
+      <ChevronRight size={18} className="text-ink-3 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+    </button>
+  );
+}
+
+function EmptyState({
+  icon: Icon, title, body, action,
+}: { icon: React.ComponentType<{ size?: number; className?: string }>; title: string; body: string; action?: React.ReactNode }) {
+  return (
+    <Card className="px-6 py-12 text-center">
+      <div className="w-12 h-12 mx-auto rounded-2xl bg-subtle flex items-center justify-center mb-4">
+        <Icon size={22} className="text-ink-3" />
+      </div>
+      <p className="font-semibold text-ink">{title}</p>
+      <p className="text-sm text-ink-2 mt-1 max-w-sm mx-auto">{body}</p>
+      {action && <div className="mt-5">{action}</div>}
+    </Card>
   );
 }
 
 /* ---------------------------------------------------------
    HOME / LANDING
 --------------------------------------------------------- */
-function HomeView({ setView }: { setView: (v: string) => void }) {
+function HomeView({ setView, onPickCrop }: { setView: SetView; onPickCrop: (id: CropId) => void }) {
   const { t } = useTranslation();
+  const howRef = useRef<HTMLElement>(null);
+
+  const steps = [
+    { n: "1", t: t.home.step1Title, d: t.home.step1Desc, icon: Camera },
+    { n: "2", t: t.home.step2Title, d: t.home.step2Desc, icon: Focus },
+    { n: "3", t: t.home.step3Title, d: t.home.step3Desc, icon: Leaf },
+    { n: "4", t: t.home.step4Title, d: t.home.step4Desc, icon: ShieldCheck },
+  ];
 
   return (
-    <div>
+    <div className="animate-fade-up">
       {/* Hero */}
-      <section className="max-w-6xl mx-auto px-5 pt-14 pb-10 grid md:grid-cols-2 gap-10 items-center">
+      <section className="max-w-6xl mx-auto px-5 pt-10 sm:pt-16 pb-14 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
         <div>
-          <p className="text-xs font-semibold tracking-widest uppercase mb-4" style={{ color: C.leaf }}>
-            {t.home.badge}
-          </p>
-          <h1
-            className="text-4xl md:text-5xl font-bold leading-tight mb-5"
-            style={{ color: C.ink, fontFamily: "Manrope" }}
-          >
+          <Pill tone="brand" dot className="mb-6">{t.home.badge}</Pill>
+          <h1 className="text-[40px] sm:text-[56px] leading-[1.02] font-extrabold text-ink tracking-[-0.03em]">
             {t.home.heroTitle}
           </h1>
-          <p className="text-base leading-relaxed mb-8 max-w-md" style={{ color: C.inkSoft }}>
-            {t.home.heroDesc}
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => setView("scan")}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-lg font-semibold text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-              style={{ background: C.forest, color: C.cream }}
-            >
-              <Camera size={17} /> {t.home.scanCropBtn}
-            </button>
-            <button
-              onClick={() => setView("about")}
-              className="flex items-center gap-2 px-6 py-3.5 rounded-lg font-semibold text-sm border hover:bg-slate-100/50 cursor-pointer"
-              style={{ borderColor: C.olive, color: C.ink }}
-            >
+          <p className="mt-6 text-[17px] leading-relaxed text-ink-2 max-w-lg">{t.home.heroDesc}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button size="lg" onClick={() => setView("scan")}>
+              <Camera size={18} /> {t.home.scanCropBtn}
+            </Button>
+            <Button size="lg" variant="secondary" onClick={() => howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
               {t.home.howItWorksBtn}
-            </button>
+            </Button>
           </div>
+          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[13px] text-ink-2">
+            <li className="flex items-center gap-2"><ShieldCheck size={15} className="text-brand" /> Photos are analysed on your phone</li>
+            <li className="flex items-center gap-2"><Languages size={15} className="text-brand" /> 23 languages</li>
+            <li className="flex items-center gap-2"><Sprout size={15} className="text-brand" /> Care plans & follow-ups</li>
+          </ul>
         </div>
 
-        {/* Original illustration */}
-        <div className="relative rounded-2xl overflow-hidden shadow-xl" style={{ background: C.forest, minHeight: 320 }}>
-          <svg viewBox="0 0 400 340" className="w-full h-full absolute inset-0">
-            <rect width="400" height="340" fill={C.forest} />
-            <path d="M0 260 Q100 230 200 260 T400 260 V340 H0 Z" fill={C.forestDark} />
-            {[70, 150, 230, 310].map((x, i) => (
-              <g key={i} transform={`translate(${x} ${255 - (i % 2) * 8})`}>
-                <path d="M0 0 C -14 -40 -6 -80 0 -110 C 6 -80 14 -40 0 0 Z" fill={C.leafLight} opacity="0.9" />
-                <path d="M0 -10 L0 -95" stroke={C.forest} strokeWidth="1.2" opacity="0.5" />
-              </g>
-            ))}
-            <circle cx="330" cy="55" r="34" fill={C.leafLight} opacity="0.25" />
-          </svg>
-          <div className="absolute bottom-5 left-5 right-5 bg-black/30 backdrop-blur-md border border-white/20 rounded-lg px-4 py-3 shadow-lg">
-            <p className="text-xs font-semibold flex items-center justify-between" style={{ color: C.cream }}>
-              <span>{t.home.sampleDetected}</span>
-              <span className="font-bold text-emerald-300">{t.home.sampleConfidence}</span>
-            </p>
-          </div>
+        {/* Product preview */}
+        <div className="relative">
+          <div className="absolute -inset-6 bg-[radial-gradient(60%_60%_at_60%_40%,var(--color-brand-soft),transparent)] -z-10" />
+          <Card className="p-3 shadow-lift">
+            <div className="relative aspect-[4/3.4] rounded-2xl overflow-hidden bg-subtle">
+              <img src="/samples/tomato_sample.jpg" alt="Tomato leaf with early blight spots" className="w-full h-full object-cover" />
+              <div className="absolute inset-x-0 h-0.5 bg-lime shadow-[0_0_16px_4px_rgb(185_224_122/0.6)] animate-scan" />
+              <div className="absolute top-3 left-3"><Pill className="bg-white/90 text-ink backdrop-blur">🍅 Tomato</Pill></div>
+            </div>
+            <div className="p-4 pt-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <Eyebrow>{t.home.sampleConfidence}</Eyebrow>
+                  <p className="font-display text-lg leading-snug font-bold text-ink mt-1">{t.home.sampleDetected}</p>
+                </div>
+                <Pill tone="danger" dot>Needs attention</Pill>
+              </div>
+              <div className="mt-4 space-y-2.5">
+                {["Remove infected lower leaves", "Keep foliage dry, water at the base", "Check again in 3 days"].map((s, i) => (
+                  <div key={s} className="flex items-center gap-3 text-sm text-ink-2">
+                    <span className="w-5 h-5 rounded-full bg-brand-soft text-brand-ink text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
+                    {s}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Card>
         </div>
       </section>
 
-      <div className="max-w-6xl mx-auto px-5"><VeinDivider /></div>
-
       {/* How it works */}
-      <section className="max-w-6xl mx-auto px-5 py-14">
-        <h2 className="text-2xl font-bold mb-2" style={{ color: C.ink, fontFamily: "Manrope" }}>{t.home.howItWorksTitle}</h2>
-        <p className="text-sm mb-8" style={{ color: C.inkSoft }}>{t.home.howItWorksSubtitle}</p>
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-5">
-          {[
-            { n: "01", t: t.home.step1Title, d: t.home.step1Desc, icon: Camera },
-            { n: "02", t: t.home.step2Title, d: t.home.step2Desc, icon: ScanLine },
-            { n: "03", t: t.home.step3Title, d: t.home.step3Desc, icon: FlaskConical },
-            { n: "04", t: t.home.step4Title, d: t.home.step4Desc, icon: ClipboardCheck },
-          ].map((s) => (
-            <div key={s.n} className="p-5 rounded-xl border border-amber-950/10 shadow-sm" style={{ background: C.sand }}>
-              <div className="flex items-center justify-between mb-4">
-                <s.icon size={20} color={C.forest} />
-                <span className="text-xs font-semibold" style={{ color: C.olive }}>{s.n}</span>
+      <section ref={howRef} className="max-w-6xl mx-auto px-5 py-16 scroll-mt-20">
+        <div className="max-w-xl mb-10">
+          <Eyebrow className="mb-2">{t.home.howItWorksTitle}</Eyebrow>
+          <h2 className="text-3xl font-bold text-ink">{t.home.howItWorksSubtitle}</h2>
+        </div>
+        <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-line rounded-3xl overflow-hidden border border-line">
+          {steps.map((s) => (
+            <li key={s.n} className="bg-surface p-6 sm:p-7">
+              <div className="flex items-center justify-between mb-10">
+                <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center">
+                  <s.icon size={19} />
+                </span>
+                <span className="font-display text-sm font-bold text-ink-3">0{s.n}</span>
               </div>
-              <h3 className="font-semibold mb-1" style={{ color: C.ink }}>{s.t}</h3>
-              <p className="text-sm leading-relaxed" style={{ color: C.inkSoft }}>{s.d}</p>
-            </div>
+              <h3 className="text-[17px] font-bold text-ink">{s.t}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{s.d}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Supported crops */}
+      <section className="max-w-6xl mx-auto px-5 py-10">
+        <SectionTitle title={t.home.supportedCropsTitle} subtitle={t.home.supportedCropsSubtitle} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {CROPS_DATA.map((c) => (
+            <button
+              key={c.id}
+              disabled={!c.supported}
+              onClick={() => onPickCrop(c.id)}
+              className={cn(
+                "group relative flex items-center gap-3 p-3.5 rounded-2xl border text-left transition-all",
+                c.supported
+                  ? "bg-surface border-line hover:border-ink/30 hover:shadow-soft"
+                  : "border-dashed border-line-strong/70 bg-transparent opacity-60 cursor-not-allowed"
+              )}
+            >
+              <span className="w-10 h-10 rounded-xl bg-subtle flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
+                {c.icon}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink leading-tight">{cropLabel(t, c.id, c.name).replace(/\s*\(.*\)/, "")}</span>
+                <span className="block text-[11.5px] text-ink-3">{c.supported ? `${c.commonDiseasesCount} conditions` : "Coming soon"}</span>
+              </span>
+            </button>
           ))}
         </div>
       </section>
 
-      {/* Supported crops */}
-      <section className="max-w-6xl mx-auto px-5 py-14">
-        <h2 className="text-2xl font-bold mb-2" style={{ color: C.ink, fontFamily: "Manrope" }}>{t.home.supportedCropsTitle}</h2>
-        <p className="text-sm mb-8" style={{ color: C.inkSoft }}>{t.home.supportedCropsSubtitle}</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-          {CROPS_DATA.map((c) => {
-            const isSupported = c.supported;
-            return (
-              <button
-                key={c.id}
-                disabled={!isSupported}
-                onClick={() => isSupported && setView("scan")}
-                className={`relative flex flex-col items-center gap-2 p-4 rounded-xl border transition-all text-center group ${
-                  isSupported ? "hover:border-emerald-700 cursor-pointer" : "opacity-60 cursor-not-allowed border-dashed"
-                }`}
-                style={{ borderColor: isSupported ? C.sandDark : "#cbd5e1", background: isSupported ? C.cream : "#f8fafc" }}
-              >
-                {!isSupported && (
-                  <span className="absolute top-2 right-2 px-1.5 py-0.5 bg-amber-100 border border-amber-300 text-[8px] font-bold text-amber-800 rounded-full uppercase tracking-tight">
-                    Soon
-                  </span>
-                )}
-                <div className="w-12 h-12 rounded-full flex items-center justify-center text-2xl group-hover:scale-110 transition-transform" style={{ background: C.sand }}>
-                  {c.icon}
-                </div>
-                <span className="text-sm font-semibold" style={{ color: C.ink }}>
-                  {t.crops[c.id as keyof typeof t.crops] || c.name}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="px-5 pb-16">
-        <div className="max-w-4xl mx-auto rounded-2xl px-8 py-10 text-center shadow-lg" style={{ background: C.forest }}>
-          <h2 className="text-2xl font-bold mb-2" style={{ color: C.cream, fontFamily: "Manrope" }}>
-            {t.home.readyTitle}
-          </h2>
-          <p className="text-sm mb-6" style={{ color: "#D8E0CC" }}>{t.home.readySubtitle}</p>
-          <button
-            onClick={() => setView("scan")}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm shadow-md transition-transform active:scale-95 cursor-pointer"
-            style={{ background: C.cream, color: C.forest }}
-          >
-            {t.home.scanCropBtn} <ArrowRight size={16} />
-          </button>
+      {/* CTA */}
+      <section className="max-w-6xl mx-auto px-5 pt-10 pb-16">
+        <div className="relative overflow-hidden rounded-3xl bg-ink px-8 py-12 sm:px-12 sm:py-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-brand/40 blur-3xl" />
+          <div className="relative">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white">{t.home.readyTitle}</h2>
+            <p className="mt-2 text-white/65">{t.home.readySubtitle}</p>
+          </div>
+          <Button size="lg" className="relative bg-white text-ink hover:bg-white/90 shadow-none" onClick={() => setView("scan")}>
+            {t.home.scanCropBtn} <ArrowRight size={17} />
+          </Button>
         </div>
       </section>
     </div>
@@ -378,96 +431,102 @@ function HomeView({ setView }: { setView: (v: string) => void }) {
    DASHBOARD
 --------------------------------------------------------- */
 function DashboardView({
-  setView,
-  scans,
-  onSelectScan
+  setView, scans, onSelectScan, onPickCrop, plantCount, dueCount,
 }: {
-  setView: (v: string) => void;
+  setView: SetView;
   scans: ScanItem[];
   onSelectScan: (scan: ScanItem) => void;
+  onPickCrop: (id: CropId) => void;
+  plantCount: number;
+  dueCount: number;
 }) {
   const { t } = useTranslation();
+  const needsAttention = scans.filter((s) => statusFromScan(s).kind !== "healthy").length;
 
   return (
-    <div className="max-w-5xl mx-auto px-5 py-10 pb-24 md:pb-10">
-      <h1 className="text-2xl font-bold mb-1" style={{ color: C.ink, fontFamily: "Manrope" }}>{t.dashboard.title}</h1>
-      <p className="text-sm mb-8" style={{ color: C.inkSoft }}>{t.dashboard.subtitle}</p>
+    <div className="max-w-5xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
+      <PageHeader title={t.dashboard.title} subtitle={t.dashboard.subtitle} />
 
-      <button
-        onClick={() => setView("scan")}
-        className="w-full flex items-center justify-between p-6 rounded-2xl mb-8 text-left shadow-md transition-all active:scale-[0.99] cursor-pointer"
-        style={{ background: C.forest }}
-      >
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full flex items-center justify-center" style={{ background: "#3A5730" }}>
-            <Camera size={22} color={C.cream} />
-          </div>
-          <div>
-            <p className="font-semibold" style={{ color: C.cream }}>{t.dashboard.scanLeaf}</p>
-            <p className="text-xs" style={{ color: "#C9D3B8" }}>{t.dashboard.scanLeafSub}</p>
-          </div>
+      <div className="grid md:grid-cols-[1.4fr_1fr] gap-4 mb-10">
+        <button
+          onClick={() => setView("scan")}
+          className="group relative overflow-hidden text-left rounded-3xl bg-brand p-6 sm:p-7 min-h-[180px] flex flex-col justify-between text-white transition-transform active:scale-[0.99]"
+        >
+          <div className="absolute -right-10 -bottom-16 w-56 h-56 rounded-full bg-lime/25 blur-2xl" />
+          <span className="relative w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center">
+            <Camera size={22} />
+          </span>
+          <span className="relative flex items-end justify-between gap-4">
+            <span>
+              <span className="block font-display text-2xl font-bold">{t.dashboard.scanLeaf}</span>
+              <span className="block text-sm text-white/75 mt-1">{t.dashboard.scanLeafSub}</span>
+            </span>
+            <span className="w-10 h-10 rounded-full bg-white text-brand flex items-center justify-center group-hover:translate-x-1 transition-transform">
+              <ArrowRight size={18} />
+            </span>
+          </span>
+        </button>
+
+        <div className="grid grid-cols-2 md:grid-cols-1 gap-4">
+          <button onClick={() => setView("diary")} className="text-left">
+            <Card className="h-full p-5 hover:border-ink/25 transition-colors">
+              <div className="flex items-center justify-between">
+                <CalendarClock size={20} className="text-ink-2" />
+                {dueCount > 0 && <Pill tone="warn" dot>{dueCount} due</Pill>}
+              </div>
+              <p className="mt-6 font-display text-2xl font-bold text-ink">{plantCount}</p>
+              <p className="text-[13px] text-ink-2">{plantCount === 1 ? "plant tracked" : "plants tracked"}</p>
+            </Card>
+          </button>
+          <button onClick={() => setView("agrichat")} className="text-left">
+            <Card className="h-full p-5 hover:border-ink/25 transition-colors">
+              <MessageSquare size={20} className="text-ink-2" />
+              <p className="mt-6 font-semibold text-ink">Ask AgriChat</p>
+              <p className="text-[13px] text-ink-2">Questions about symptoms & care</p>
+            </Card>
+          </button>
         </div>
-        <ChevronRight size={20} color={C.cream} />
-      </button>
+      </div>
 
-      <div className="mb-8">
-        <h2 className="font-semibold mb-3" style={{ color: C.ink }}>{t.dashboard.selectCropToScan}</h2>
-        <div className="flex gap-3 overflow-x-auto pb-1">
-          {CROPS_DATA.map((c) => (
+      <section className="mb-10">
+        <SectionTitle title={t.dashboard.selectCropToScan} />
+        <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1">
+          {CROPS_DATA.filter((c) => c.supported).map((c) => (
             <button
               key={c.id}
-              onClick={() => setView("scan")}
-              className="shrink-0 flex flex-col items-center gap-2 px-5 py-4 rounded-xl border border-sandDark hover:border-emerald-700 transition-colors cursor-pointer"
-              style={{ background: C.sand }}
+              onClick={() => onPickCrop(c.id)}
+              className="shrink-0 flex items-center gap-2.5 h-12 pl-2 pr-4 rounded-full bg-surface border border-line hover:border-ink/30 transition-colors"
             >
-              <span className="text-2xl">{c.icon}</span>
-              <span className="text-xs font-semibold" style={{ color: C.ink }}>
-                {t.crops[c.id as keyof typeof t.crops] || c.name}
-              </span>
+              <span className="w-8 h-8 rounded-full bg-subtle flex items-center justify-center text-lg">{c.icon}</span>
+              <span className="text-sm font-semibold text-ink">{cropLabel(t, c.id, c.name)}</span>
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold" style={{ color: C.ink }}>{t.dashboard.recentChecks}</h2>
-          <button onClick={() => setView("history")} className="text-sm font-medium cursor-pointer" style={{ color: C.leaf }}>
-            {t.dashboard.seeAll}
-          </button>
-        </div>
-        <div className="rounded-xl border divide-y shadow-sm overflow-hidden" style={{ borderColor: C.sandDark, background: C.cream }}>
-          {scans.slice(0, 5).map((s) => (
-            <div
-              key={s.id}
-              onClick={() => onSelectScan(s)}
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-slate-100/60 cursor-pointer transition-colors"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <img
-                  src={s.imageUrl}
-                  alt={s.diseaseName}
-                  className="w-10 h-10 rounded-lg object-cover border border-sandDark shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium truncate" style={{ color: C.ink }}>{s.cropName} · {s.diseaseName}</p>
-                  <p className="text-xs" style={{ color: C.inkSoft }}>
-                    {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} • {s.confidence}% {t.dashboard.match}
-                  </p>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
-                {s.confidenceLevel || 'High'} {t.dashboard.confidence}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Direct Correction Learning & Training Control */}
-      <div className="mt-10">
-        <TrainingControlPanel />
-      </div>
+      <section>
+        <SectionTitle
+          title={t.dashboard.recentChecks}
+          subtitle={scans.length > 0 ? `${scans.length} total · ${needsAttention} needing a look` : undefined}
+          action={scans.length > 0 ? (
+            <Button variant="ghost" size="sm" onClick={() => setView("history")}>
+              {t.dashboard.seeAll} <ChevronRight size={15} />
+            </Button>
+          ) : undefined}
+        />
+        {scans.length === 0 ? (
+          <EmptyState
+            icon={Leaf}
+            title={t.history.noHistory}
+            body="Your leaf checks will appear here so you can track how each plant is doing."
+            action={<Button onClick={() => setView("scan")}><Camera size={16} /> {t.dashboard.scanLeaf}</Button>}
+          />
+        ) : (
+          <Card className="divide-y divide-line overflow-hidden">
+            {scans.slice(0, 5).map((s) => <ScanRow key={s.id} scan={s} onClick={() => onSelectScan(s)} />)}
+          </Card>
+        )}
+      </section>
     </div>
   );
 }
@@ -475,12 +534,10 @@ function DashboardView({
 /* ---------------------------------------------------------
    SCAN VIEW
 --------------------------------------------------------- */
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
 function ScanView({
-  selectedCropId,
-  onSelectCrop,
-  selectedImage,
-  onImageSelected,
-  onStartAnalysis
+  selectedCropId, onSelectCrop, selectedImage, onImageSelected, onStartAnalysis,
 }: {
   selectedCropId: CropId;
   onSelectCrop: (cropId: CropId) => void;
@@ -490,202 +547,226 @@ function ScanView({
 }) {
   const { t } = useTranslation();
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const { videoRef, isCameraActive, cameraError, startCamera, stopCamera, capturePhoto } = useCameraStream();
 
-  const {
-    videoRef,
-    isCameraActive,
-    cameraError,
-    startCamera,
-    stopCamera,
-    capturePhoto
-  } = useCameraStream();
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        if (evt.target?.result) {
-          onImageSelected(evt.target.result as string);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
+  const readFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return setFileError(t.scan.invalidFormat);
+    if (file.size > MAX_UPLOAD_BYTES) return setFileError(t.scan.fileTooLarge);
+    setFileError(null);
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      if (evt.target?.result) onImageSelected(evt.target.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleCapture = () => {
     const photo = capturePhoto();
     if (photo) {
       onImageSelected(photo);
+      stopCamera();
     }
   };
 
-  return (
-    <div className="max-w-2xl mx-auto px-5 py-10 pb-24 md:pb-10 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-1" style={{ color: C.ink, fontFamily: "Manrope" }}>{t.scan.title}</h1>
-        <p className="text-sm" style={{ color: C.inkSoft }}>
-          {t.scan.subtitle}
-        </p>
-      </div>
+  const samples = [
+    { name: "Tomato", note: "Early blight", crop: "tomato" as CropId, url: "/samples/tomato_sample.jpg" },
+    { name: "Potato", note: "Early blight", crop: "potato" as CropId, url: "/samples/potato_sample.jpg" },
+    { name: "Chilli", note: "Bacterial spot", crop: "chilli" as CropId, url: "/samples/chilli_sample.jpg" },
+  ];
 
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.inkSoft }}>
-          {t.scan.step1}
-        </label>
+  const tips = [
+    { icon: Leaf, text: "One leaf, filling the frame" },
+    { icon: Sun, text: "Daylight, no harsh shadow" },
+    { icon: Focus, text: "Hold steady, keep it sharp" },
+  ];
+
+  return (
+    <div className="max-w-2xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
+      <PageHeader title={t.scan.title} subtitle={t.scan.subtitle} />
+
+      {/* Step 1 */}
+      <section className="mb-8">
+        <StepLabel n={1} label={t.scan.step1} />
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {CROPS_DATA.map((c) => {
-            const isSelected = selectedCropId === c.id;
-            const isSupported = c.supported;
+            const selected = selectedCropId === c.id;
             return (
               <button
                 key={c.id}
                 type="button"
-                disabled={!isSupported}
-                onClick={() => isSupported && onSelectCrop(c.id)}
-                className={`relative p-2.5 rounded-xl border flex flex-col items-center gap-1 transition-all ${
-                  !isSupported
-                    ? "opacity-50 cursor-not-allowed border-dashed"
-                    : isSelected
-                    ? "border-2 shadow-sm font-bold cursor-pointer"
-                    : "opacity-80 cursor-pointer"
-                }`}
-                style={{
-                  borderColor: isSelected ? C.forest : isSupported ? C.sandDark : "#cbd5e1",
-                  background: isSelected ? C.sand : isSupported ? C.cream : "#f8fafc"
-                }}
-              >
-                {!isSupported && (
-                  <span className="absolute -top-1.5 px-1 py-0.2 bg-amber-100 border border-amber-300 text-[8px] font-bold text-amber-800 rounded-full uppercase tracking-tight">
-                    Soon
-                  </span>
+                disabled={!c.supported}
+                onClick={() => onSelectCrop(c.id)}
+                aria-pressed={selected}
+                className={cn(
+                  "relative flex flex-col items-center gap-1.5 py-3 px-1 rounded-2xl border text-center transition-all",
+                  !c.supported && "border-dashed border-line-strong/70 opacity-45 cursor-not-allowed",
+                  c.supported && !selected && "bg-surface border-line hover:border-ink/30",
+                  selected && "bg-ink border-ink text-white shadow-soft"
                 )}
-                <span className="text-xl">{c.icon}</span>
-                <span className="text-xs" style={{ color: C.ink }}>
-                  {t.crops[c.id as keyof typeof t.crops] || c.name}
+              >
+                <span className="text-2xl leading-none">{c.icon}</span>
+                <span className={cn("text-[12px] font-semibold truncate max-w-full px-1", selected ? "text-white" : "text-ink")}>
+                  {cropLabel(t, c.id, c.name).replace(/\s*\(.*\)/, "")}
                 </span>
+                {!c.supported && <span className="text-[9.5px] font-semibold text-ink-3 -mt-1">Soon</span>}
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider mb-2" style={{ color: C.inkSoft }}>
-          {t.scan.step2}
-        </label>
+      {/* Step 2 */}
+      <section className="mb-6">
+        <StepLabel n={2} label={t.scan.step2} />
 
         {isCameraActive ? (
-          <div className="relative rounded-2xl overflow-hidden bg-black border-2 border-emerald-700 max-h-72 flex items-center justify-center shadow-lg">
-            <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover max-h-72" />
-            <div className="absolute bottom-3 inset-x-0 flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={handleCapture}
-                className="w-14 h-14 rounded-full bg-white border-4 border-emerald-600 shadow-xl flex items-center justify-center active:scale-95 cursor-pointer"
-              >
-                <div className="w-10 h-10 rounded-full bg-emerald-600" />
-              </button>
+          <div className="relative rounded-3xl overflow-hidden bg-ink aspect-[4/3]">
+            <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
+            <div className="absolute inset-6 border-2 border-white/50 rounded-3xl pointer-events-none" />
+            <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-5">
               <button
                 type="button"
                 onClick={stopCamera}
-                className="p-2.5 rounded-full bg-slate-900/80 text-white backdrop-blur-md cursor-pointer"
+                className="w-11 h-11 rounded-full bg-black/50 text-white backdrop-blur flex items-center justify-center"
+                aria-label="Close camera"
               >
                 <X size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={handleCapture}
+                className="w-[68px] h-[68px] rounded-full bg-white/30 backdrop-blur flex items-center justify-center active:scale-95 transition-transform"
+                aria-label="Take photo"
+              >
+                <span className="w-14 h-14 rounded-full bg-white" />
+              </button>
+              <span className="w-11 h-11" />
+            </div>
+          </div>
+        ) : selectedImage ? (
+          <div className="relative rounded-3xl overflow-hidden bg-subtle border border-line">
+            <img src={selectedImage} alt="Selected leaf" className="w-full max-h-[380px] object-contain mx-auto" />
+            <div className="absolute top-3 right-3 flex gap-2">
+              <Button size="sm" variant="secondary" className="bg-white/90 backdrop-blur" onClick={() => fileRef.current?.click()}>
+                <RotateCcw size={14} /> Change
+              </Button>
+              <button
+                type="button"
+                onClick={() => onImageSelected(null)}
+                className="w-9 h-9 rounded-xl bg-white/90 backdrop-blur border border-line text-ink flex items-center justify-center hover:text-danger"
+                aria-label="Remove photo"
+              >
+                <X size={16} />
               </button>
             </div>
           </div>
         ) : (
           <div
-            className="rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center p-6 mb-2 overflow-hidden shadow-inner"
-            style={{ borderColor: C.sandDark, background: C.sand, minHeight: 240 }}
-          >
-            {selectedImage ? (
-              <div className="relative w-full flex items-center justify-center">
-                <img src={selectedImage} alt="Selected leaf" className="max-h-60 rounded-lg object-contain shadow-md" />
-                <button
-                  type="button"
-                  onClick={() => onImageSelected(null)}
-                  className="absolute top-2 right-2 p-1.5 rounded-full bg-slate-900/70 text-white hover:bg-red-600 cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3 shadow-sm" style={{ background: C.cream }}>
-                  <Leaf size={22} color={C.leaf} />
-                </div>
-                <p className="text-sm font-semibold mb-1" style={{ color: C.ink }}>{t.scan.noPhoto}</p>
-                <p className="text-xs max-w-xs" style={{ color: C.inkSoft }}>{t.scan.photoAdvice}</p>
-              </>
+            role="button"
+            tabIndex={0}
+            onClick={() => fileRef.current?.click()}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => { e.preventDefault(); setDragging(false); readFile(e.dataTransfer.files?.[0]); }}
+            className={cn(
+              "rounded-3xl border-2 border-dashed flex flex-col items-center justify-center text-center px-6 py-12 transition-colors",
+              dragging ? "border-brand bg-brand-soft/60" : "border-line-strong bg-surface hover:border-ink/30"
             )}
+          >
+            <span className="w-14 h-14 rounded-2xl bg-brand-soft text-brand flex items-center justify-center mb-4">
+              <ImagePlus size={24} />
+            </span>
+            <p className="font-semibold text-ink">{dragging ? t.scan.dropNotice : t.scan.noPhoto}</p>
+            <p className="text-sm text-ink-2 mt-1 max-w-xs">{t.scan.photoAdvice}</p>
           </div>
         )}
-      </div>
 
-      <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />
+        {!isCameraActive && (
+          <div className="grid grid-cols-2 gap-2.5 mt-3">
+            <Button variant="secondary" size="lg" onClick={startCamera}>
+              <Camera size={18} /> {t.scan.openCamera}
+            </Button>
+            <Button variant="secondary" size="lg" onClick={() => fileRef.current?.click()}>
+              <Upload size={18} /> {t.scan.uploadPhoto}
+            </Button>
+          </div>
+        )}
 
-      {cameraError && (
-        <div className="p-3 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-xs">
-          {cameraError}
-        </div>
-      )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ""; }}
+        />
 
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={startCamera}
-          className="flex items-center justify-center gap-2 py-3.5 rounded-lg font-semibold text-sm shadow-md transition-all active:scale-95 cursor-pointer"
-          style={{ background: C.forest, color: C.cream }}
-        >
-          <Camera size={17} /> {t.scan.openCamera}
-        </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="flex items-center justify-center gap-2 py-3.5 rounded-lg font-semibold text-sm border hover:bg-slate-100 cursor-pointer"
-          style={{ borderColor: C.olive, color: C.ink }}
-        >
-          <Upload size={17} /> {t.scan.uploadPhoto}
-        </button>
-      </div>
+        {(cameraError || fileError) && (
+          <Notice tone="warn" icon={AlertTriangle} className="mt-3">{fileError || cameraError}</Notice>
+        )}
 
-      <div className="pt-2">
-        <span className="text-xs font-bold uppercase tracking-wider block mb-2" style={{ color: C.inkSoft }}>
-          {t.scan.orSelectDemo}
-        </span>
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { name: "Tomato Blight", crop: "tomato", url: "/samples/tomato_sample.jpg" },
-            { name: "Potato Early Blight", crop: "potato", url: "/samples/potato_sample.jpg" },
-            { name: "Chilli Bacterial Spot", crop: "chilli", url: "/samples/chilli_sample.jpg" }
-          ].map((sample, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => {
-                onSelectCrop(sample.crop as CropId);
-                onImageSelected(sample.url);
-              }}
-              className="p-2 rounded-xl border flex flex-col items-center gap-1 bg-white hover:border-emerald-600 transition-colors shadow-sm cursor-pointer"
-              style={{ borderColor: C.sandDark }}
-            >
-              <img src={sample.url} alt={sample.name} className="w-10 h-10 rounded-md object-cover" />
-              <span className="text-[10px] font-semibold" style={{ color: C.ink }}>{sample.name}</span>
-            </button>
+        <ul className="mt-4 grid grid-cols-3 gap-2">
+          {tips.map((tip) => (
+            <li key={tip.text} className="flex flex-col sm:flex-row items-center sm:items-start gap-1.5 sm:gap-2 text-center sm:text-left text-[12px] leading-snug text-ink-2">
+              <tip.icon size={15} className="text-brand shrink-0 sm:mt-px" />
+              {tip.text}
+            </li>
           ))}
-        </div>
-      </div>
+        </ul>
+      </section>
 
-      <button
-        disabled={!selectedImage}
-        onClick={onStartAnalysis}
-        className="w-full py-3.5 rounded-lg font-semibold text-sm shadow-md disabled:opacity-40 transition-all active:scale-98 cursor-pointer"
-        style={{ background: C.ink, color: C.cream }}
-      >
-        {t.scan.checkLeafBtn}
-      </button>
+      {/* Demo samples */}
+      <section className="mb-8">
+        <Eyebrow className="mb-3">{t.scan.orSelectDemo}</Eyebrow>
+        <div className="grid grid-cols-3 gap-2.5">
+          {samples.map((s) => {
+            const selected = selectedImage === s.url;
+            return (
+              <button
+                key={s.url}
+                type="button"
+                onClick={() => { onSelectCrop(s.crop); onImageSelected(s.url); setFileError(null); }}
+                className={cn(
+                  "flex items-center gap-2.5 p-2 rounded-2xl border text-left transition-colors",
+                  selected ? "border-ink bg-surface" : "border-line bg-surface hover:border-ink/30"
+                )}
+              >
+                <img src={s.url} alt={`${s.name} sample`} className="w-11 h-11 rounded-xl object-cover shrink-0" />
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-semibold text-ink truncate">{s.name}</span>
+                  <span className="block text-[11px] text-ink-3 truncate">{s.note}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:static z-10">
+        <Button
+          size="lg"
+          variant="dark"
+          className="w-full shadow-lift lg:shadow-none disabled:opacity-100 disabled:bg-subtle disabled:text-ink-3 disabled:shadow-none disabled:border disabled:border-line"
+          disabled={!selectedImage}
+          onClick={onStartAnalysis}
+        >
+          <ScanLine size={18} /> {t.scan.checkLeafBtn}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function StepLabel({ n, label }: { n: number; label: string }) {
+  const text = label.replace(/^(Step\s*\d+\s*:\s*)/i, "");
+  return (
+    <div className="flex items-center gap-2.5 mb-3">
+      <span className="w-6 h-6 rounded-full bg-ink text-white text-[11px] font-bold flex items-center justify-center">{n}</span>
+      <span className="text-sm font-semibold text-ink">{text}</span>
     </div>
   );
 }
@@ -693,137 +774,89 @@ function ScanView({
 /* ---------------------------------------------------------
    ANALYSIS VIEW
 --------------------------------------------------------- */
+const INITIAL_STAGES: PipelineStageStatus[] = [
+  { id: "quality", name: "1. Image Quality Inspection", modelName: "Quality Check", description: "Verifying lighting, focus, and leaf contrast...", status: "idle", durationMs: 120 },
+  { id: "detection", name: "2. YOLO Leaf Detection & ROI", modelName: "YOLO-Ready Detector", description: "Scanning image frame to detect leaf bounding box geometry...", status: "idle", durationMs: 80 },
+  { id: "segmentation", name: "3. SAM Leaf Segmentation", modelName: "SAM-Ready Segmenter", description: "Isolating leaf margins and suppressing background soil/shadows...", status: "idle", durationMs: 90 },
+  { id: "onnx", name: "4. MobileNetV3 Disease Classification", modelName: "best_tomato_mobilenetv3_v2.pth", description: "Evaluating Float32 tensor [1, 3, 224, 224] via client-side WASM runtime...", status: "idle", durationMs: 450 },
+  { id: "lime", name: "5. LIME Visual Explainability", modelName: "LIME Attribution Engine", description: "Computing superpixel feature importance heatmaps...", status: "idle", durationMs: 110 },
+];
+
 function AnalysisView({
-  selectedImage,
-  cropId,
-  onDone,
-  onError
+  selectedImage, cropId, onDone, onCancel,
 }: {
   selectedImage: string;
   cropId: CropId;
   onDone: (result: FullAnalysisResult) => void;
-  onError: () => void;
+  onCancel: () => void;
 }) {
   const crop = getCropById(cropId);
-  const [stages, setStages] = useState<PipelineStageStatus[]>([
-    {
-      id: 'quality',
-      name: '1. Image Quality Inspection',
-      modelName: 'Quality Check',
-      description: 'Verifying lighting, focus, and leaf contrast...',
-      status: 'idle',
-      durationMs: 120
-    },
-    {
-      id: 'detection',
-      name: '2. YOLO Leaf Detection & ROI',
-      modelName: 'YOLO-Ready Detector',
-      description: 'Scanning image frame to detect leaf bounding box geometry...',
-      status: 'idle',
-      durationMs: 80
-    },
-    {
-      id: 'segmentation',
-      name: '3. SAM Leaf Segmentation',
-      modelName: 'SAM-Ready Segmenter',
-      description: 'Isolating leaf margins and suppressing background soil/shadows...',
-      status: 'idle',
-      durationMs: 90
-    },
-    {
-      id: 'onnx',
-      name: '4. MobileNetV3 Disease Classification',
-      modelName: 'best_tomato_mobilenetv3_v2.pth',
-      description: 'Evaluating Float32 tensor [1, 3, 224, 224] via client-side WASM runtime...',
-      status: 'idle',
-      durationMs: 450
-    },
-    {
-      id: 'lime',
-      name: '5. LIME Visual Explainability',
-      modelName: 'LIME Attribution Engine',
-      description: 'Computing superpixel feature importance heatmaps...',
-      status: 'idle',
-      durationMs: 110
-    }
-  ]);
+  const [stages, setStages] = useState<PipelineStageStatus[]>(INITIAL_STAGES);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
+  // Keep the latest callback without re-running the pipeline when the parent re-renders.
+  const onDoneRef = useRef(onDone);
+  useEffect(() => { onDoneRef.current = onDone; }, [onDone]);
+
   useEffect(() => {
     let isSubscribed = true;
+    let doneTimer: ReturnType<typeof setTimeout> | undefined;
+    setStages(INITIAL_STAGES);
 
-    const executePipeline = async () => {
-      try {
-        const result = await analyzeLeafPipeline(selectedImage, cropId, (updatedStage) => {
-          if (!isSubscribed) return;
-          setStages((prevStages) => {
-            const index = prevStages.findIndex((s) => s.id === updatedStage.id);
-            if (index !== -1) {
-              const updated = [...prevStages];
-              updated[index] = { ...updatedStage };
-              return updated;
-            }
-            return [...prevStages, updatedStage];
-          });
-        });
-
-        if (isSubscribed) {
-          setTimeout(() => {
-            onDone(result);
-          }, 400);
-        }
-      } catch (err) {
+    analyzeLeafPipeline(selectedImage, cropId, (updatedStage) => {
+      if (!isSubscribed) return;
+      setStages((prev) => {
+        const index = prev.findIndex((s) => s.id === updatedStage.id);
+        if (index === -1) return [...prev, updatedStage];
+        const next = [...prev];
+        next[index] = { ...updatedStage };
+        return next;
+      });
+    })
+      .then((result) => {
+        if (isSubscribed) doneTimer = setTimeout(() => onDoneRef.current(result), 400);
+      })
+      .catch((err) => {
         if (!isSubscribed) return;
-        const errMsg = err instanceof Error ? err.message : 'Analysis failed. Please select a clearer leaf photo.';
-        setAnalysisError(errMsg);
-      }
-    };
-
-    executePipeline();
+        setAnalysisError(err instanceof Error ? err.message : "Analysis failed. Please select a clearer leaf photo.");
+      });
 
     return () => {
       isSubscribed = false;
+      if (doneTimer) clearTimeout(doneTimer);
     };
-  }, [selectedImage, cropId, onDone, retryCount]);
+  }, [selectedImage, cropId, retryCount]);
 
   if (analysisError) {
     return (
-      <div className="max-w-md mx-auto px-5 py-16 text-center space-y-5">
-        <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
-          <FlaskConical size={32} />
+      <div className="max-w-md mx-auto px-5 pt-16 text-center animate-fade-up">
+        <div className="w-14 h-14 rounded-2xl bg-warn-soft text-warn flex items-center justify-center mx-auto mb-5">
+          <AlertTriangle size={26} />
         </div>
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white" style={{ fontFamily: "Manrope" }}>
-          Analysis Warning
-        </h3>
-        <p className="text-sm text-slate-400 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 leading-relaxed">
-          {analysisError}
-        </p>
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button
+        <h2 className="text-2xl font-bold text-ink">We couldn't check this photo</h2>
+        <p className="mt-3 text-[15px] text-ink-2 leading-relaxed">{analysisError}</p>
+        <div className="mt-8 flex flex-col sm:flex-row gap-2.5 justify-center">
+          <Button
             onClick={() => {
               clearModelSessionCache();
               setAnalysisError(null);
               setRetryCount((c) => c + 1);
             }}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl font-bold text-sm bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
           >
-            <RotateCcw size={16} />
-            <span>Retry Analysis</span>
-          </button>
-          <button
-            onClick={onError}
-            className="w-full sm:w-auto px-6 py-3 rounded-2xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all border border-slate-700"
-          >
-            Select Another Image
-          </button>
+            <RotateCcw size={16} /> Try again
+          </Button>
+          <Button variant="secondary" onClick={onCancel}>Use another photo</Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="max-w-4xl mx-auto px-5 pt-6 sm:pt-10">
+      <button onClick={onCancel} className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-ink-2 hover:text-ink">
+        <ArrowLeft size={16} /> Cancel
+      </button>
       <PipelineVisualizer crop={crop} imageUrl={selectedImage} stages={stages} />
     </div>
   );
@@ -833,13 +866,10 @@ function AnalysisView({
    RESULTS VIEW
 --------------------------------------------------------- */
 function ResultsView({
-  result,
-  setView,
-  onAskAgriChat,
-  onCreateCarePlan
+  result, setView, onAskAgriChat, onCreateCarePlan,
 }: {
   result: FullAnalysisResult | null;
-  setView: (v: string) => void;
+  setView: SetView;
   onAskAgriChat?: (result: FullAnalysisResult) => void;
   onCreateCarePlan?: (result: FullAnalysisResult) => void;
 }) {
@@ -847,25 +877,23 @@ function ResultsView({
 
   if (!result) {
     return (
-      <div className="max-w-2xl mx-auto px-5 py-16 text-center space-y-4">
-        <p className="text-sm" style={{ color: C.inkSoft }}>{t.history.noHistory}</p>
-        <button
-          onClick={() => setView("scan")}
-          className="px-5 py-2.5 rounded-lg font-semibold text-sm cursor-pointer"
-          style={{ background: C.forest, color: C.cream }}
-        >
-          {t.nav.scan}
-        </button>
+      <div className="max-w-xl mx-auto px-5 pt-16">
+        <EmptyState
+          icon={ScanLine}
+          title="No result to show"
+          body="Check a leaf to see the AI assessment and what to do next."
+          action={<Button onClick={() => setView("scan")}><Camera size={16} /> {t.nav.scan}</Button>}
+        />
       </div>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-5 pt-6 sm:pt-10">
       <DiseaseResultCard
         result={result}
-        onScanAnother={() => setView('scan')}
-        onGoToDashboard={() => setView('dashboard')}
+        onScanAnother={() => setView("scan")}
+        onGoToDashboard={() => setView("dashboard")}
         onAskAgriChat={onAskAgriChat}
         onCreateCarePlan={onCreateCarePlan}
       />
@@ -877,43 +905,84 @@ function ResultsView({
    HISTORY VIEW
 --------------------------------------------------------- */
 function HistoryView({
-  scans,
-  onSelectScan
+  scans, onSelectScan, onClear, setView,
 }: {
   scans: ScanItem[];
   onSelectScan: (scan: ScanItem) => void;
+  onClear: () => void;
+  setView: SetView;
 }) {
   const { t } = useTranslation();
+  const [filter, setFilter] = useState<"all" | "attention" | "healthy">("all");
+
+  const filtered = scans.filter((s) => {
+    const kind = statusFromScan(s).kind;
+    if (filter === "healthy") return kind === "healthy";
+    if (filter === "attention") return kind !== "healthy";
+    return true;
+  });
+
+  // Group by calendar day
+  const groups = filtered.reduce<Record<string, ScanItem[]>>((acc, s) => {
+    const key = new Date(s.timestamp).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    (acc[key] ||= []).push(s);
+    return acc;
+  }, {});
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-10 pb-24 md:pb-10">
-      <h1 className="text-2xl font-bold mb-1" style={{ color: C.ink, fontFamily: "Manrope" }}>{t.history.title}</h1>
-      <p className="text-sm mb-6" style={{ color: C.inkSoft }}>{t.history.subtitle}</p>
+    <div className="max-w-3xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
+      <PageHeader
+        title={t.history.title}
+        subtitle={t.history.subtitle}
+        actions={scans.length > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => window.confirm("Delete all saved scans from this device? This cannot be undone.") && onClear()}
+          >
+            <Trash2 size={14} /> Clear
+          </Button>
+        ) : undefined}
+      />
+
       {scans.length === 0 ? (
-        <div className="p-8 text-center rounded-xl border border-sandDark bg-white/50 text-sm" style={{ color: C.inkSoft }}>
-          {t.history.noHistory}
-        </div>
+        <EmptyState
+          icon={HistoryIcon}
+          title={t.history.noHistory}
+          body="Every leaf you check is saved on this device."
+          action={<Button onClick={() => setView("scan")}><Camera size={16} /> {t.nav.scan}</Button>}
+        />
       ) : (
-        <div className="rounded-xl border divide-y overflow-hidden shadow-sm" style={{ borderColor: C.sandDark, background: C.cream }}>
-          {scans.map((s) => (
-            <div
-              key={s.id}
-              onClick={() => onSelectScan(s)}
-              className="flex items-center justify-between px-4 py-4 hover:bg-slate-100/60 cursor-pointer transition-colors"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <img src={s.imageUrl} alt={s.diseaseName} className="w-11 h-11 rounded-lg object-cover border border-sandDark shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold truncate" style={{ color: C.ink }}>{s.cropName}</p>
-                  <p className="text-xs" style={{ color: C.inkSoft }}>{s.diseaseName} · {new Date(s.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</p>
-                </div>
-              </div>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
-                {s.confidenceLevel || 'High'} {t.dashboard.confidence}
-              </span>
+        <>
+          <div className="inline-flex p-1 rounded-full bg-surface border border-line mb-6">
+            {([["all", "All"], ["attention", "Needs a look"], ["healthy", "Healthy"]] as const).map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => setFilter(id)}
+                className={cn(
+                  "h-8 px-4 rounded-full text-[13px] font-medium transition-colors",
+                  filter === id ? "bg-ink text-white" : "text-ink-2 hover:text-ink"
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {filtered.length === 0 ? (
+            <p className="text-sm text-ink-3 py-8 text-center">Nothing here yet.</p>
+          ) : (
+            <div className="space-y-6">
+              {Object.entries(groups).map(([day, items]) => (
+                <section key={day}>
+                  <Eyebrow className="mb-2 px-1">{day}</Eyebrow>
+                  <Card className="divide-y divide-line overflow-hidden">
+                    {items.map((s) => <ScanRow key={s.id} scan={s} onClick={() => onSelectScan(s)} />)}
+                  </Card>
+                </section>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+        </>
       )}
     </div>
   );
@@ -924,128 +993,99 @@ function HistoryView({
 --------------------------------------------------------- */
 function AboutView() {
   const { t } = useTranslation();
-  const pipeline = ["Farmer Image", "Leaf Detection", "Leaf Segmentation", "Disease Classification", "Farmer Guidance"];
+  const pipeline = ["Your photo", "Find the leaf", "Separate leaf", "Check for disease", "Guidance"];
+  const methods = [
+    { t: "YOLO11", d: "Locates the leaf within the photo." },
+    { t: "MobileSAM", d: "Separates the leaf from its background." },
+    { t: "MobileNetV3", d: "Identifies the likely condition, on-device." },
+    { t: "LIME", d: "Shows which parts of the leaf drove the result." },
+  ];
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10 pb-24 md:pb-10">
-      <h1 className="text-2xl font-bold mb-2" style={{ color: C.ink, fontFamily: "Manrope" }}>{t.about.title}</h1>
-      <p className="text-sm leading-relaxed mb-10" style={{ color: C.inkSoft }}>
-        {t.about.desc}
-      </p>
+    <div className="max-w-4xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
+      <PageHeader title={t.about.title} subtitle={t.about.desc} />
 
-      <h2 className="font-semibold mb-3" style={{ color: C.ink }}>Crop Coverage & Roadmap</h2>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-10">
-        {CROPS_DATA.map((crop) => {
-          const isSupported = crop.supported;
-          return (
-            <div
-              key={crop.id}
-              className={`p-3.5 rounded-xl border flex flex-col justify-between ${
-                isSupported ? "shadow-sm" : "border-dashed opacity-75"
-              }`}
-              style={{
-                borderColor: isSupported ? C.sandDark : "#cbd5e1",
-                background: isSupported ? C.cream : "#f8fafc"
-              }}
-            >
-              <div>
-                <div className="text-2xl mb-1">{crop.icon}</div>
-                <p className="text-sm font-bold" style={{ color: C.ink }}>
-                  {t.crops[crop.id as keyof typeof t.crops] || crop.name}
-                </p>
-                <p className="text-[11px] italic" style={{ color: C.olive }}>
-                  {crop.scientificName}
-                </p>
+      <section className="mb-12">
+        <SectionTitle title={t.about.howScanWorks} />
+        <ol className="flex flex-wrap items-center gap-2">
+          {pipeline.map((p, i) => (
+            <React.Fragment key={p}>
+              <li className="h-10 pl-1.5 pr-4 rounded-full bg-surface border border-line flex items-center gap-2 text-sm font-medium text-ink">
+                <span className="w-7 h-7 rounded-full bg-subtle text-ink-2 text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                {p}
+              </li>
+              {i < pipeline.length - 1 && <ChevronRight size={16} className="text-ink-3" aria-hidden />}
+            </React.Fragment>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mb-12">
+        <SectionTitle title="Crop coverage" subtitle="Supported today and on the roadmap." />
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {CROPS_DATA.map((crop) => (
+            <Card key={crop.id} className={cn("p-4", !crop.supported && "bg-transparent border-dashed")}>
+              <div className="flex items-start justify-between">
+                <span className="text-2xl">{crop.icon}</span>
+                {crop.supported
+                  ? <Pill tone="brand">{crop.commonDiseasesCount} conditions</Pill>
+                  : <Pill>Coming soon</Pill>}
               </div>
+              <p className="mt-4 font-semibold text-ink">{cropLabel(t, crop.id, crop.name)}</p>
+              <p className="text-xs italic text-ink-3">{crop.scientificName}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
 
-              <div className="mt-3 pt-2 border-t flex items-center justify-between" style={{ borderColor: isSupported ? C.sandDark : "#e2e8f0" }}>
-                {isSupported ? (
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: C.sand, color: C.forest }}>
-                    {crop.commonDiseasesCount} Diseases Active
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                    Coming Soon
-                  </span>
-                )}
+      <section className="mb-12">
+        <SectionTitle title={t.about.methodology} />
+        <div className="grid sm:grid-cols-2 gap-px bg-line border border-line rounded-3xl overflow-hidden">
+          {methods.map((m) => (
+            <div key={m.t} className="bg-surface p-5">
+              <p className="font-mono text-[13px] font-semibold text-brand">{m.t}</p>
+              <p className="text-sm text-ink-2 mt-1">{m.d}</p>
+            </div>
+          ))}
+        </div>
+        <Notice tone="neutral" className="mt-4" title={t.about.researchBasis}>{t.about.researchDesc}</Notice>
+      </section>
+
+      <section className="mb-12">
+        <Card className="p-6 sm:p-8">
+          <div className="flex items-start gap-4">
+            <span className="w-11 h-11 rounded-2xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
+              <FileText size={20} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-ink">Project report & technical specification</h2>
+              <p className="text-sm text-ink-2 mt-1 leading-relaxed">
+                The complete 56-page B.Tech capstone report (APJ Abdul Kalam Technological University) covering requirements,
+                architecture, MobileNetV3 / YOLO models, image-quality gating and LIME explainability.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-5">
+                <a href={REPORT_PDF} download="AgriVision_AI_Project_Report.pdf" className={buttonClasses("primary", "sm")}>
+                  <Download size={14} /> Report PDF · 3.8 MB
+                </a>
+                <a href="/project_report.html" target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "sm")}>
+                  <ExternalLink size={14} /> Read online
+                </a>
+                <a href="/AgriVision_AI_Implementation_Report.md" download="AgriVision_AI_Implementation_Report.md" className={buttonClasses("ghost", "sm")}>
+                  <FileText size={14} /> Technical spec (.md)
+                </a>
               </div>
             </div>
-          );
-        })}
-      </div>
-
-      <h2 className="font-semibold mb-4" style={{ color: C.ink }}>{t.about.howScanWorks}</h2>
-      <div className="flex flex-wrap items-center gap-2 mb-10">
-        {pipeline.map((p, i) => (
-          <React.Fragment key={p}>
-            <span className="px-3 py-2 rounded-lg text-xs font-semibold shadow-sm border border-sandDark" style={{ background: C.sand, color: C.ink }}>{p}</span>
-            {i < pipeline.length - 1 && <ChevronRight size={14} color={C.olive} />}
-          </React.Fragment>
-        ))}
-      </div>
-
-      <h2 className="font-semibold mb-3" style={{ color: C.ink }}>{t.about.methodology}</h2>
-      <div className="grid sm:grid-cols-2 gap-4 mb-10">
-        {[
-          { t: "YOLO11", d: "Locates the leaf within the photo." },
-          { t: "SAM", d: "Segments the leaf from its background." },
-          { t: "Disease Classifier", d: "Identifies the likely condition." },
-          { t: "LIME", d: "Explains which regions drove the result." },
-        ].map((m) => (
-          <div key={m.t} className="p-4 rounded-xl border shadow-sm" style={{ borderColor: C.sandDark, background: C.cream }}>
-            <p className="text-sm font-semibold mb-1" style={{ color: C.forest }}>{m.t}</p>
-            <p className="text-xs" style={{ color: C.inkSoft }}>{m.d}</p>
           </div>
-        ))}
-      </div>
+        </Card>
+      </section>
 
-      <div className="p-5 rounded-xl border border-sandDark mb-6" style={{ background: C.sand }}>
-        <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: C.olive }}>{t.about.researchBasis}</p>
-        <p className="text-sm leading-relaxed" style={{ color: C.inkSoft }}>
-          {t.about.researchDesc}
-        </p>
-      </div>
-
-      <div className="p-6 rounded-2xl border shadow-sm" style={{ background: C.cream, borderColor: C.sandDark }}>
-        <div className="flex items-center gap-2 mb-2">
-          <FileText size={20} color={C.forest} />
-          <h2 className="font-bold text-base" style={{ color: C.ink }}>Official Project Report & Technical Specifications</h2>
-        </div>
-        <p className="text-xs leading-relaxed mb-4" style={{ color: C.inkSoft }}>
-          The complete 56-page B.Tech Capstone Academic Project Report submitted to APJ Abdul Kalam Technological University (KTU), detailing requirements, literature survey, 3-tier architecture, MobileNetV3/YOLO26 models, optical quality gating, and LIME explainability.
-        </p>
-
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="/AgriVision_AI_Project_Report.pdf"
-            download="AgriVision_AI_Project_Report.pdf"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all hover:opacity-90"
-            style={{ background: C.forest, color: C.cream }}
-          >
-            <Download size={15} />
-            Download Capstone Report (PDF, 3.76 MB)
-          </a>
-          <a
-            href="/project_report.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all hover:bg-amber-100/50"
-            style={{ borderColor: C.sandDark, color: C.ink, background: C.sand }}
-          >
-            <ExternalLink size={15} />
-            View Interactive A4 Report
-          </a>
-          <a
-            href="/AgriVision_AI_Implementation_Report.md"
-            download="AgriVision_AI_Implementation_Report.md"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold border transition-all hover:bg-stone-100"
-            style={{ borderColor: C.sandDark, color: C.inkSoft, background: "transparent" }}
-          >
-            <FileText size={15} />
-            Technical Spec (Markdown)
-          </a>
-        </div>
-      </div>
+      <Disclosure
+        icon={Cpu}
+        title="Model training console"
+        subtitle="For researchers: dataset corrections, retraining and model registry"
+      >
+        <TrainingControlPanel />
+      </Disclosure>
     </div>
   );
 }
@@ -1053,134 +1093,160 @@ function AboutView() {
 /* ---------------------------------------------------------
    ROOT APPLICATION
 --------------------------------------------------------- */
+function legacyResultFromScan(scan: ScanItem): FullAnalysisResult {
+  const known = Object.values(DISEASES_KNOWLEDGE_BASE).find(
+    (d) => d.cropId === scan.cropId && d.name.toLowerCase() === scan.diseaseName.toLowerCase()
+  );
+  return {
+    scanId: scan.id,
+    timestamp: scan.timestamp,
+    crop: getCropById(scan.cropId),
+    predictedClassIndex: -1,
+    predictedClassName: scan.diseaseName,
+    disease: known ?? {
+      id: /healthy/i.test(scan.diseaseName) ? `${scan.cropId}-healthy` : `${scan.cropId}-saved-scan`,
+      cropId: scan.cropId,
+      name: scan.diseaseName,
+      scientificName: scan.scientificName,
+      description: scan.summary,
+      commonSymptoms: [],
+      generalManagement: [],
+      preventativeMeasures: [],
+    },
+    imageUrl: scan.imageUrl,
+    pipelineStages: [],
+    confidence: scan.confidence,
+    confidenceLevel: scan.confidenceLevel || "Moderate",
+    confidenceLabel: "Saved scan",
+    classProbabilities: [],
+    rawLogits: [],
+    imageQuality: { isSuitable: true },
+    isMockPrediction: false,
+  };
+}
+
 function AgriVisionAppContent() {
-  const [view, setView] = useState("home");
+  const [view, setView] = useHashView();
   const [selectedCropId, setSelectedCropId] = useState<CropId>("tomato");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [activeResult, setActiveResult] = useState<FullAnalysisResult | null>(null);
 
-  const { scans, addScanFromResult } = useScanHistory();
+  const { scans, addScanFromResult, clearHistory } = useScanHistory();
   const diary = usePlantDiary();
   const [selectedPlantId, setSelectedPlantId] = useState<string | null>(null);
   const [chatInitialPrompt, setChatInitialPrompt] = useState<string | null>(null);
 
-  const handleStartAnalysis = () => {
-    if (!selectedImage) return;
-    setActiveResult(null);
-    setView("analysis");
+  // A refreshed /#/analysis has no image to analyse — send the user back to the scan step.
+  useEffect(() => {
+    if (view === "analysis" && !selectedImage) setView("scan");
+  }, [view, selectedImage, setView]);
+
+  const pickCrop = (id: CropId) => {
+    setSelectedCropId(id);
+    setView("scan");
   };
 
-  const handleAnalysisDone = (result: FullAnalysisResult) => {
+  const handleAnalysisDone = useCallback((result: FullAnalysisResult) => {
     setActiveResult(result);
     addScanFromResult(result);
-    setView("results");
-  };
+    window.location.replace(`#/results`);
+  }, [addScanFromResult]);
 
   const handleSelectScan = (scan: ScanItem) => {
-    if (scan.fullResult) {
-      setActiveResult(scan.fullResult);
-    } else {
-      setActiveResult({
-        scanId: scan.id,
-        timestamp: scan.timestamp,
-        crop: getCropById(scan.cropId),
-        predictedClassIndex: 1,
-        predictedClassName: 'Tomato___Early_blight',
-        disease: {
-          id: 'tomato-early-blight',
-          cropId: scan.cropId,
-          name: scan.diseaseName,
-          scientificName: scan.scientificName,
-          description: scan.summary,
-          commonSymptoms: [scan.summary],
-          generalManagement: ['Maintain regular watering and good ventilation.'],
-          preventativeMeasures: ['Practice 2-year crop rotation.']
-        },
-        imageUrl: scan.imageUrl,
-        pipelineStages: [],
-        confidence: scan.confidence,
-        confidenceLevel: scan.confidenceLevel || 'High',
-        confidenceLabel: 'High-confidence model prediction',
-        classProbabilities: [
-          { classIndex: 1, className: 'Tomato___Early_blight', displayName: scan.diseaseName, probability: scan.confidence }
-        ],
-        rawLogits: [0, 2.5, 0, 0, 0, 0, 0, 0, 0, 0],
-        imageQuality: { isSuitable: true },
-        isMockPrediction: false
-      });
-    }
+    setActiveResult(scan.fullResult ?? legacyResultFromScan(scan));
     setView("results");
   };
 
+  const latestResult = activeResult ?? scans[0]?.fullResult ?? null;
+  const dueCount = diary.carePlans.filter((cp) => getReminderStatus(cp.nextCheckAt).isDue).length;
+  const showChrome = view !== "analysis";
+
   return (
-    <div style={{ background: C.cream, minHeight: "100vh", fontFamily: "'Source Sans 3', sans-serif" }}>
-      <style>{FONT_IMPORT}</style>
-      {view !== "analysis" && <TopNav view={view} setView={setView} />}
+    <div className="min-h-screen flex flex-col bg-canvas">
+      {showChrome && <TopNav view={view} setView={setView} />}
 
-      {view === "home" && <HomeView setView={setView} />}
-      {view === "dashboard" && <DashboardView setView={setView} scans={scans} onSelectScan={handleSelectScan} />}
-      {view === "scan" && (
-        <ScanView
-          selectedCropId={selectedCropId}
-          onSelectCrop={setSelectedCropId}
-          selectedImage={selectedImage}
-          onImageSelected={setSelectedImage}
-          onStartAnalysis={handleStartAnalysis}
-        />
-      )}
-      {view === "analysis" && selectedImage && (
-        <AnalysisView
-          selectedImage={selectedImage}
-          cropId={selectedCropId}
-          onDone={handleAnalysisDone}
-          onError={() => setView("scan")}
-        />
-      )}
-      {view === "results" && (
-        <ResultsView
-          result={activeResult}
-          setView={setView}
-          onAskAgriChat={(res) => {
-            setChatInitialPrompt(`What should I check and do for ${res.disease.name} on ${res.crop.name}?`);
-            setView("agrichat");
-          }}
-          onCreateCarePlan={(res) => {
-            const { profile } = diary.createFromScan(res, selectedPlantId || undefined);
-            setSelectedPlantId(profile.id);
-            setView("diary");
-          }}
-        />
-      )}
-      {view === "agrichat" && (
-        <AgriChatPanel
-          latestScan={activeResult}
-          initialPrompt={chatInitialPrompt}
-          onClearInitialPrompt={() => setChatInitialPrompt(null)}
-        />
-      )}
-      {view === "diary" && (
-        <PlantDiaryPanel
-          profiles={diary.profiles}
-          carePlans={diary.carePlans}
-          entries={diary.entries}
-          latestScan={activeResult}
-          selectedPlantId={selectedPlantId}
-          storageError={diary.storageError}
-          onSelectPlant={setSelectedPlantId}
-          onCreateProfile={diary.createProfile}
-          onCreateFromScan={(res, plantId) => {
-            const { profile } = diary.createFromScan(res, plantId);
-            setSelectedPlantId(profile.id);
-          }}
-          onToggleTask={diary.toggleCareTask}
-          onUpdateReminder={diary.updateReminderInterval}
-          onAddDiaryEntry={diary.addDiaryEntry}
-        />
-      )}
-      {view === "history" && <HistoryView scans={scans} onSelectScan={handleSelectScan} />}
-      {view === "about" && <AboutView />}
+      <main className={cn("flex-1", showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
+        {view === "home" && <HomeView setView={setView} onPickCrop={pickCrop} />}
+        {view === "dashboard" && (
+          <DashboardView
+            setView={setView}
+            scans={scans}
+            onSelectScan={handleSelectScan}
+            onPickCrop={pickCrop}
+            plantCount={diary.profiles.length}
+            dueCount={dueCount}
+          />
+        )}
+        {view === "scan" && (
+          <ScanView
+            selectedCropId={selectedCropId}
+            onSelectCrop={setSelectedCropId}
+            selectedImage={selectedImage}
+            onImageSelected={setSelectedImage}
+            onStartAnalysis={() => {
+              if (!selectedImage) return;
+              setActiveResult(null);
+              setView("analysis");
+            }}
+          />
+        )}
+        {view === "analysis" && selectedImage && (
+          <AnalysisView
+            selectedImage={selectedImage}
+            cropId={selectedCropId}
+            onDone={handleAnalysisDone}
+            onCancel={() => window.location.replace("#/scan")}
+          />
+        )}
+        {view === "results" && (
+          <ResultsView
+            result={latestResult}
+            setView={setView}
+            onAskAgriChat={(res) => {
+              setChatInitialPrompt(`What should I check and do for ${res.disease.name} on ${res.crop.name}?`);
+              setView("agrichat");
+            }}
+            onCreateCarePlan={(res) => {
+              const { profile } = diary.createFromScan(res, selectedPlantId || undefined);
+              setSelectedPlantId(profile.id);
+              setView("diary");
+            }}
+          />
+        )}
+        {view === "agrichat" && (
+          <AgriChatPanel
+            latestScan={latestResult}
+            initialPrompt={chatInitialPrompt}
+            onClearInitialPrompt={() => setChatInitialPrompt(null)}
+          />
+        )}
+        {view === "diary" && (
+          <PlantDiaryPanel
+            profiles={diary.profiles}
+            carePlans={diary.carePlans}
+            entries={diary.entries}
+            latestScan={latestResult}
+            selectedPlantId={selectedPlantId}
+            storageError={diary.storageError}
+            onSelectPlant={setSelectedPlantId}
+            onCreateProfile={diary.createProfile}
+            onCreateFromScan={(res, plantId) => {
+              const { profile } = diary.createFromScan(res, plantId);
+              setSelectedPlantId(profile.id);
+            }}
+            onToggleTask={diary.toggleCareTask}
+            onUpdateReminder={diary.updateReminderInterval}
+            onAddDiaryEntry={diary.addDiaryEntry}
+          />
+        )}
+        {view === "history" && (
+          <HistoryView scans={scans} onSelectScan={handleSelectScan} onClear={clearHistory} setView={setView} />
+        )}
+        {view === "about" && <AboutView />}
+      </main>
 
-      {view !== "analysis" && <BottomNav view={view} setView={setView} />}
+      {showChrome && <Footer setView={setView} />}
+      {showChrome && <BottomNav view={view} setView={setView} />}
     </div>
   );
 }

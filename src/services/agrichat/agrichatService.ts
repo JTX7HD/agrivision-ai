@@ -39,7 +39,7 @@ export interface AgriChatUiStrings {
 const EN_STRINGS: AgriChatUiStrings = {
   title: 'AgriChat AI',
   subtitle: 'Curated crop pathology & IPM guidance grounded in the AgriVision knowledge base.',
-  offlineBadge: 'Offline KB Demo Mode (No live LLM key configured)',
+  offlineBadge: 'Guide mode · answers from the AgriVision guide',
   liveBadge: 'Live AI + Curated KB',
   attachScanLabel: 'Include latest scan context',
   placeholder: 'Ask about symptoms, management steps, or your latest scan...',
@@ -87,12 +87,12 @@ export function generateLocalOfflineReply(
   const parts: string[] = [];
 
   parts.push(
-    'Offline KB Demo Mode — Live AI credentials are not configured, so this answer is retrieved directly from the curated AgriVision AI knowledge base.'
+    '*Answer from the AgriVision guide (live AI is not connected).*'
   );
 
   if (scanContext) {
     parts.push(
-      `Attached Scan: ${scanContext.cropName} | AI Assessment: ${scanContext.diseaseName} (${scanContext.confidence.toFixed(1)}% confidence${scanContext.isUncertain ? ', Uncertain' : ''}).`
+      `**Your scan:** ${scanContext.cropName}, AI assessment **${scanContext.diseaseName}** (${scanContext.confidence.toFixed(1)}% confidence${scanContext.isUncertain ? ', uncertain' : ''}). This is not a confirmed diagnosis.`
     );
     if (scanContext.isUncertain) {
       parts.push(
@@ -107,20 +107,21 @@ export function generateLocalOfflineReply(
     );
   } else {
     const e = entries[0];
-    parts.push(`${e.name} (${e.scientificName}): ${e.description}`);
+    const bullets = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
+    parts.push(`**${e.name}** (*${e.scientificName}*)\n${e.description}`);
     if (e.commonSymptoms.length > 0) {
-      parts.push(`Key Symptoms: ${e.commonSymptoms.slice(0, 3).join('; ')}.`);
+      parts.push(`**Check for these signs:**\n${bullets(e.commonSymptoms.slice(0, 3))}`);
     }
     if (e.generalManagement.length > 0) {
-      parts.push(`General Management: ${e.generalManagement.slice(0, 3).join('; ')}.`);
+      parts.push(`**What to do:**\n${bullets(e.generalManagement.slice(0, 3))}`);
     }
     if (e.preventativeMeasures.length > 0) {
-      parts.push(`Prevention: ${e.preventativeMeasures.slice(0, 2).join('; ')}.`);
+      parts.push(`**Prevention:**\n${bullets(e.preventativeMeasures.slice(0, 2))}`);
     }
   }
 
   parts.push(
-    'Safety Reminder: This is not a confirmed diagnosis or chemical prescription. Verify locally with an agronomist.'
+    '*Safety: this is not a confirmed diagnosis or a chemical prescription. Ask your local agriculture officer (KVK) before using any product.*'
   );
 
   return {

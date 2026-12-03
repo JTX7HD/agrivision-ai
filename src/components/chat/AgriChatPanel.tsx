@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MessageSquare, Send, RotateCcw, Trash2, AlertTriangle,
-  BookOpen, CheckCircle2, Loader2, ShieldAlert
+  BookOpen, Loader2, ShieldAlert
 } from 'lucide-react';
 import type { FullAnalysisResult } from '../../models/types';
 import { useTranslation } from '../../i18n/i18nContext';
@@ -11,6 +11,7 @@ import {
   sendAgriChatMessage,
   type AgriChatMessage
 } from '../../services/agrichat/agrichatService';
+import { ChatMarkdown } from './ChatMarkdown';
 
 const CHAT_STORAGE_KEY = 'agrivision_agrichat_history_v1';
 
@@ -43,7 +44,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lastMode, setLastMode] = useState<'live-api' | 'offline-kb'>('offline-kb');
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -65,7 +66,8 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
   }, [initialPrompt, onClearInitialPrompt]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = feedRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const scanContext = attachScan ? buildScanContextFromResult(latestScan) : null;
@@ -129,74 +131,65 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
       ];
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-3xl mx-auto px-5 pt-8 sm:pt-12 space-y-4 animate-fade-up">
       {/* Header */}
-      <div className="rounded-2xl border p-5 bg-[#F0E9D8] border-[#E4DABF] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#28421F] text-[#FAF7EF] flex items-center justify-center shrink-0">
-            <MessageSquare className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[#28271F]">{strings.title}</h1>
-            <p className="text-xs text-[#5A5647] mt-0.5">{strings.subtitle}</p>
-          </div>
+      <header className="flex flex-wrap items-end justify-between gap-4 mb-4">
+        <div className="min-w-0">
+          <h1 className="text-[28px] sm:text-[34px] leading-[1.1] font-bold text-ink">{strings.title}</h1>
+          <p className="mt-2 text-[15px] text-ink-2">{strings.subtitle}</p>
         </div>
-
         <div className="flex items-center gap-2 flex-wrap">
           <span
-            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
-              lastMode === 'live-api'
-                ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                : 'bg-amber-100 text-amber-900 border-amber-300'
+            className={`inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-[11.5px] font-semibold ${
+              lastMode === 'live-api' ? 'bg-brand-soft text-brand-ink' : 'bg-subtle text-ink-2'
             }`}
           >
+            <span className={`w-1.5 h-1.5 rounded-full ${lastMode === 'live-api' ? 'bg-brand' : 'bg-ink-3'}`} />
             {lastMode === 'live-api' ? strings.liveBadge : strings.offlineBadge}
           </span>
           {messages.length > 0 && (
             <button
               type="button"
               onClick={() => setMessages([])}
-              className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#5A5647] hover:text-[#28271F] border border-[#E4DABF] bg-[#FAF7EF] flex items-center gap-1 cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-[13px] font-medium text-ink-2 hover:text-ink hover:bg-subtle"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{strings.clearLabel}</span>
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {/* Optional Latest Scan Context Toggle */}
       {latestScan && (
-        <div className="rounded-xl border border-[#E4DABF] bg-[#FAF7EF] p-3.5 flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2.5 text-xs font-semibold text-[#28271F] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={attachScan}
-              onChange={(e) => setAttachScan(e.target.checked)}
-              className="w-4 h-4 accent-[#28421F]"
-            />
-            <span>{strings.attachScanLabel}:</span>
-            <span className="text-[#28421F]">
-              {latestScan.crop.name} — {latestScan.disease.name} ({latestScan.confidence.toFixed(1)}%)
+        <label className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 pr-4 cursor-pointer">
+          <img src={latestScan.imageUrl} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] text-ink-3">{strings.attachScanLabel}</span>
+            <span className="block text-sm font-semibold text-ink truncate">
+              {latestScan.disease.name} · {latestScan.confidence.toFixed(0)}%
+              {latestScan.uncertainty?.isUncertain && (
+                <span className="ml-2 inline-flex items-center gap-1 text-[11.5px] font-semibold text-warn">
+                  <AlertTriangle className="w-3 h-3" /> Uncertain
+                </span>
+              )}
             </span>
-          </label>
-          {latestScan.uncertainty?.isUncertain ? (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
-              <AlertTriangle className="w-3 h-3" /> Uncertain AI Assessment
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300 flex items-center gap-1">
-              <CheckCircle2 className="w-3 h-3" /> {latestScan.confidenceLevel}
-            </span>
-          )}
-        </div>
+          </span>
+          <input
+            type="checkbox"
+            checked={attachScan}
+            onChange={(e) => setAttachScan(e.target.checked)}
+            className="w-5 h-5 accent-brand shrink-0"
+          />
+        </label>
       )}
 
       {/* Conversation Feed */}
-      <div className="rounded-2xl border border-[#E4DABF] bg-white min-h-[340px] max-h-[520px] overflow-y-auto p-4 space-y-4">
+      <div ref={feedRef} className="rounded-3xl border border-line bg-surface min-h-[360px] max-h-[min(560px,calc(100vh-380px))] overflow-y-auto p-4 sm:p-5 space-y-4">
         {messages.length === 0 ? (
-          <div className="py-8 text-center space-y-4">
-            <p className="text-sm text-[#5A5647]">
+          <div className="py-10 text-center space-y-5">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><MessageSquare className="w-5 h-5" /></div>
+            <p className="text-sm text-ink-2">
               Ask a question below or pick a suggested prompt to query the curated AgriVision knowledge base:
             </p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -205,7 +198,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
                   key={qp}
                   type="button"
                   onClick={() => handleSend(qp)}
-                  className="px-3 py-2 rounded-xl text-xs font-medium bg-[#F0E9D8] hover:bg-[#E4DABF] text-[#28271F] border border-[#E4DABF] transition-colors cursor-pointer text-left"
+                  className="px-4 py-2.5 rounded-2xl text-[13px] font-medium bg-surface hover:border-ink/30 text-ink border border-line transition-colors text-left"
                 >
                   {qp}
                 </button>
@@ -219,23 +212,23 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
               <div
-                className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm space-y-2 ${
+                className={`max-w-[85%] rounded-3xl px-4 py-3 space-y-2 ${
                   msg.role === 'user'
-                    ? 'bg-[#28421F] text-[#FAF7EF]'
-                    : 'bg-[#F0E9D8] text-[#28271F] border border-[#E4DABF]'
+                    ? 'bg-ink text-white rounded-br-lg'
+                    : 'bg-subtle text-ink rounded-bl-lg'
                 }`}
               >
-                <div className="whitespace-pre-line leading-relaxed text-xs sm:text-sm">
-                  {msg.content}
+                <div className="leading-relaxed text-[14px]">
+                  {msg.role === 'assistant' ? <ChatMarkdown text={msg.content} /> : <span className="whitespace-pre-line">{msg.content}</span>}
                 </div>
                 {msg.citations && msg.citations.length > 0 && (
-                  <div className="pt-2 border-t border-[#E4DABF] flex flex-wrap gap-1.5">
+                  <div className="pt-2 border-t border-line flex flex-wrap gap-1.5">
                     {msg.citations.map((cit) => (
                       <span
                         key={cit.id}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF7EF] border border-[#E4DABF] text-[10px] font-medium text-[#28421F]"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-line text-[11px] font-medium text-ink-2"
                       >
-                        <BookOpen className="w-3 h-3 text-[#5C7A3F]" />
+                        <BookOpen className="w-3 h-3 text-brand" />
                         {cit.title} ({cit.scientificName})
                       </span>
                     ))}
@@ -247,17 +240,16 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
         )}
 
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs text-[#5A5647] px-2">
-            <Loader2 className="w-4 h-4 animate-spin text-[#28421F]" />
+          <div className="flex items-center gap-2 text-xs text-ink-2 px-2">
+            <Loader2 className="w-4 h-4 animate-spin text-brand" />
             <span>Retrieving curated pathology guidance...</span>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {/* Error & Retry */}
       {errorMsg && (
-        <div className="rounded-xl border border-red-300 bg-red-50 p-3 flex items-center justify-between gap-3 text-xs text-red-900">
+        <div className="rounded-2xl bg-danger-soft p-3 flex items-center justify-between gap-3 text-sm text-danger">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
@@ -266,7 +258,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
             <button
               type="button"
               onClick={() => handleSend(lastFailedPrompt, true)}
-              className="px-3 py-1 rounded-lg bg-red-800 text-white font-semibold flex items-center gap-1 cursor-pointer"
+              className="px-3 py-1 rounded-lg bg-danger text-white font-semibold flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" /> {strings.retryLabel}
             </button>
@@ -288,12 +280,12 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
           onChange={(e) => setInput(e.target.value)}
           placeholder={strings.placeholder}
           maxLength={1200}
-          className="flex-1 rounded-xl border border-[#E4DABF] bg-white px-4 py-3 text-sm text-[#28271F] focus:outline-none focus:ring-2 focus:ring-[#28421F]"
+          className="flex-1 min-w-0 h-12 rounded-2xl border border-line bg-surface px-4 text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
         />
         <button
           type="submit"
           disabled={!input.trim() || isLoading}
-          className="px-5 py-3 rounded-xl bg-[#28421F] hover:bg-[#1C2F16] disabled:opacity-50 text-[#FAF7EF] font-semibold text-sm flex items-center gap-1.5 cursor-pointer"
+          className="h-12 px-5 rounded-2xl bg-brand hover:bg-brand-strong disabled:opacity-40 text-white font-semibold text-sm flex items-center gap-1.5"
         >
           <Send className="w-4 h-4" />
           <span className="hidden sm:inline">{strings.sendLabel}</span>
@@ -301,8 +293,8 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
       </form>
 
       {/* Safety Disclaimer */}
-      <div className="rounded-xl border border-[#E4DABF] bg-[#FAF7EF] p-3 text-[11px] text-[#5A5647] flex items-start gap-2">
-        <ShieldAlert className="w-4 h-4 text-[#8A6A45] shrink-0 mt-0.5" />
+      <div className="px-1 text-[12px] text-ink-3 flex items-start gap-2">
+        <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
         <span>{strings.disclaimer}</span>
       </div>
     </div>

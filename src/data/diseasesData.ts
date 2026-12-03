@@ -1,3 +1,7 @@
+/**
+ * Safety policy: no product doses and no named active ingredients here until each is backed by a cited,
+ * approved Indian source (CIB&RC label / ICAR / state agricultural university). Chemical advice points to the KVK.
+ */
 import type { DiseaseKnowledge, CropId } from '../models/types';
 
 export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
@@ -14,7 +18,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Remove and safely destroy heavily infected crop debris',
-      'Apply protective copper-based bactericides early in the cropping season',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which bactericide is approved for this crop and the correct dose',
       'Avoid working in wet fields or using overhead sprinkler irrigation'
     ],
     preventativeMeasures: [
@@ -36,7 +40,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Prune and discard infected lower foliage to reduce spore load',
-      'Apply organic or copper-based protective fungicides at first sign of spots',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Maintain wide plant spacing (60 cm) to promote air circulation'
     ],
     preventativeMeasures: [
@@ -59,7 +63,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     generalManagement: [
       'Uproot and destroy heavily infected plants immediately away from fields',
       'Switch from overhead sprinkler to base drip irrigation',
-      'Apply systemic or protective copper fungicides immediately to surrounding plants'
+      'This disease can spread within days in cool, wet weather; contact your local agriculture officer (KVK) quickly for an approved fungicide and dose'
     ],
     preventativeMeasures: [
       'Plant certified disease-resistant varieties',
@@ -101,7 +105,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Strip affected lower leaves early in infection cycle',
-      'Apply protective Mancozeb or copper hydroxide foliar sprays'
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose'
     ],
     preventativeMeasures: [
       'Practice 3-year crop rotation',
@@ -122,7 +126,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Spray leaf undersides with strong water streams to dislodge webbing',
-      'Apply insecticidal soap or 1% Neem oil foliar spray'
+      'If mites keep spreading, ask your KVK about an approved mite control product and how to use it safely'
     ],
     preventativeMeasures: [
       'Maintain adequate moisture; avoid dry, dusty field conditions',
@@ -143,7 +147,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Prune lower dense foliage to lower canopy humidity',
-      'Apply Azoxystrobin or Chlorothalonil protective spray'
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose'
     ],
     preventativeMeasures: [
       'Clean crop residues post-harvest',
@@ -230,7 +234,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Remove and destroy infected haulms to prevent tuber infection',
-      'Apply protective copper or chlorothalonil fungicides early in development',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Avoid overhead irrigation to minimize leaf wetness duration'
     ],
     preventativeMeasures: [
@@ -251,7 +255,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Rapid rotting of stems and browning of canopy'
     ],
     generalManagement: [
-      'Apply preventive systemic fungicides (e.g. cymoxanil or dimethomorph)',
+      'This disease can spread within days in cool, wet weather; contact your local agriculture officer (KVK) quickly for an approved fungicide and dose',
       'Destroy volunteer potato plants and cull piles',
       'Ensure hill soil coverage to protect developing tubers from spores'
     ],
@@ -297,7 +301,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Extensive yellowing and defoliation under warm, wet conditions'
     ],
     generalManagement: [
-      'Apply protective copper bactericide sprays mixed with mancozeb',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which bactericide is approved for this crop and the correct dose',
       'Avoid working among wet plants to prevent mechanical bacterial transmission',
       'Remove and destroy infected plant residues post-harvest'
     ],
@@ -343,7 +347,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Sunken scabby spots on green and ripe chilli pods'
     ],
     generalManagement: [
-      'Apply copper oxychloride (2 g/L) or copper hydroxide protective bactericides',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which bactericide is approved for this crop and the correct dose',
       'Avoid handling wet plants or using overhead sprinkler irrigation',
       'Safely remove and bury severely infected crop residue'
     ],
@@ -365,12 +369,12 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Extensive leaf chlorosis and leaf drop under warm, humid conditions'
     ],
     generalManagement: [
-      'Apply carbendazim (1 g/L) or difenoconazole (0.5 mL/L) at 10-12 day intervals',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Collect and safely burn fallen infected foliage to reduce inoculum',
       'Ensure good canopy airflow through proper plant spacing'
     ],
     preventativeMeasures: [
-      'Treat seeds prior to sowing with trichoderma or thiram',
+      'Use certified disease-free seed; ask your KVK about an approved seed treatment',
       'Avoid planting in low-lying, poorly drained fields'
     ]
   },
@@ -388,7 +392,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Deploy yellow sticky traps (15-20 per acre) to monitor and suppress whitefly vectors',
-      'Apply systemic insecticides such as imidacloprid (0.5 mL/L) or acetamiprid for vector suppression',
+      'Control whiteflies and thrips, which spread the virus; ask your KVK which insect control is approved and safe for chilli',
       'Rogue out and destroy infected viral reservoir plants immediately'
     ],
     preventativeMeasures: [
@@ -431,7 +435,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Conduct soil and foliar tissue testing to identify exact element deficiency',
-      'Apply foliar spray of balanced micronutrient mixture (chelated Fe, Zn, Boron, Mg)',
+      'Get a soil test (Soil Health Card) and apply nutrients only as advised by your KVK',
       'Side-dress with well-rotted compost and balanced water-soluble NPK fertilizers'
     ],
     preventativeMeasures: [
@@ -474,7 +478,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Curling of leaf margins and premature shedding of older leaves'
     ],
     generalManagement: [
-      'Apply wettable sulfur (2 g/L) or hexaconazole / myclobutanil at earliest symptom onset',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Ensure adequate plant spacing to facilitate air circulation throughout the crop canopy',
       'Avoid excessive nitrogen fertilization which produces overly succulent foliage'
     ],
@@ -496,12 +500,12 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Dieback of twigs from branch tips downward'
     ],
     generalManagement: [
-      'Spray propiconazole (0.5 mL/L), azoxystrobin (1 mL/L), or copper oxychloride (2.5 g/L)',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Remove and destroy infected fruits and twigs to prevent spore dissemination',
       'Harvest ripe chilli pods promptly to minimize field exposure'
     ],
     preventativeMeasures: [
-      'Treat seed with carbendazim or thiram (2 g/kg seed) before sowing',
+      'Use certified disease-free seed; ask your KVK about an approved seed treatment',
       'Avoid overhead sprinkler irrigation during flowering and fruit ripening'
     ]
   },
@@ -521,7 +525,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Severe chlorosis and leaf death in susceptible maize lines'
     ],
     generalManagement: [
-      'Apply foliar strobilurin or triazole fungicides if pustules appear pre-tassel',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Ensure balanced soil nutrition to support natural plant defense'
     ],
     preventativeMeasures: [
@@ -542,7 +546,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Extensive blighting of entire leaves during grain fill'
     ],
     generalManagement: [
-      'Apply protective fungicides if disease appears prior to silk emergence',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Plow down infected residue to accelerate decomposition'
     ],
     preventativeMeasures: [
@@ -563,7 +567,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Premature canopy senescence leading to reduced grain yield'
     ],
     generalManagement: [
-      'Foliar fungicide application at VT-R1 growth stages if threshold exceeded',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Improve field drainage to reduce canopy humidity'
     ],
     preventativeMeasures: [

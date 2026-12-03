@@ -117,8 +117,17 @@ export interface ClassifierModelInfo {
   modelName: string;
   version: string;
   checkpoint: string;
-  plantVillageAccuracy: number;
-  plantDocAccuracy: number;
+  /** Lab-photo (PlantVillage-style) accuracy in %, or null when no documented evaluation exists. */
+  plantVillageAccuracy: number | null;
+  /** Field-photo (PlantDoc-style) accuracy in %, or null when no documented evaluation exists. */
+  plantDocAccuracy: number | null;
+  /**
+   * 'field-tested'  – documented evaluation exists in this repo.
+   * 'experimental'  – third-party or untested model; results must be confirmed by an expert.
+   */
+  evaluationStatus?: 'field-tested' | 'experimental';
+  /** Plain-language note on where the figures come from (or why there are none). */
+  evaluationNote?: string;
   description: string;
   executionProvider: string;
   inputShape: number[];

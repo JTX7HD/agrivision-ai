@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Sprout, Plus, CheckSquare, Square, CalendarClock,
+  Plus, CheckSquare, Square, CalendarClock,
   Camera, ArrowLeftRight, AlertTriangle, CheckCircle2
 } from 'lucide-react';
 import type { CropId, FullAnalysisResult } from '../../models/types';
@@ -120,45 +120,40 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   const rightEntry = plantEntries.find((e) => e.id === compareRightId);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-5xl mx-auto px-5 pt-8 sm:pt-12 space-y-6 animate-fade-up">
       {/* Header */}
-      <div className="rounded-2xl border border-[#E4DABF] bg-[#F0E9D8] p-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#28421F] text-[#FAF7EF] flex items-center justify-center shrink-0">
-            <Sprout className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[#28271F]">Smart Care Plans &amp; Plant Diary</h1>
-            <p className="text-xs text-[#5A5647] mt-0.5">
-              Track plant plots, follow reviewed non-prescriptive care checklists, and compare follow-up leaf photos.
-            </p>
-          </div>
+      <header className="flex flex-wrap items-end justify-between gap-4 mb-2">
+        <div className="min-w-0 max-w-2xl">
+          <h1 className="text-[28px] sm:text-[34px] leading-[1.1] font-bold text-ink">Plant diary</h1>
+          <p className="mt-2 text-[15px] text-ink-2">
+            Track each plant or plot, tick off care steps, and compare photos over time to see if it is getting better.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {latestScan && (
             <button
               type="button"
               onClick={() => onCreateFromScan(latestScan, activePlantId || undefined)}
-              className="px-3.5 py-2 rounded-xl bg-[#5C7A3F] hover:bg-[#28421F] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-surface border border-line text-ink text-[13px] font-semibold hover:border-ink/30 max-w-full"
             >
-              <Plus className="w-4 h-4" />
-              <span>Link Latest Scan ({latestScan.disease.name})</span>
+              <Plus className="w-4 h-4 shrink-0" />
+              <span className="truncate">Add latest scan · {latestScan.disease.name}</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => setShowNewForm((s) => !s)}
-            className="px-3.5 py-2 rounded-xl bg-[#28421F] text-[#FAF7EF] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
           >
             <Plus className="w-4 h-4" />
-            <span>New Plant Profile</span>
+            <span>New plant</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Storage Warning */}
       {storageError && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 flex items-center gap-2">
+        <div className="rounded-xl border border-transparent bg-warn-soft p-3 text-sm text-warn flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{storageError}</span>
         </div>
@@ -166,8 +161,8 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
       {/* Create Plant Profile Form */}
       {showNewForm && (
-        <form onSubmit={handleCreateProfile} className="rounded-2xl border border-[#E4DABF] bg-white p-5 space-y-3">
-          <h2 className="text-sm font-bold text-[#28271F]">Create Plant Profile</h2>
+        <form onSubmit={handleCreateProfile} className="rounded-3xl border border-line bg-surface p-5 sm:p-6 space-y-4">
+          <h2 className="text-base font-bold text-ink">New plant</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
@@ -175,12 +170,12 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
               placeholder="Plant / Plot Name (e.g. Bed A Tomato)"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="rounded-xl border border-[#E4DABF] px-3 py-2 text-sm text-[#28271F]"
+              className="h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
             />
             <select
               value={newCrop}
               onChange={(e) => setNewCrop(e.target.value as CropId)}
-              className="rounded-xl border border-[#E4DABF] px-3 py-2 text-sm text-[#28271F]"
+              className="h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
             >
               {CROPS_DATA.filter((c) => c.supported).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -191,20 +186,20 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
               placeholder="Location (e.g. North Greenhouse)"
               value={newLocation}
               onChange={(e) => setNewLocation(e.target.value)}
-              className="rounded-xl border border-[#E4DABF] px-3 py-2 text-sm text-[#28271F]"
+              className="h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowNewForm(false)}
-              className="px-3 py-1.5 rounded-lg text-xs text-[#5A5647] cursor-pointer"
+              className="h-10 px-4 rounded-xl text-[13px] font-medium text-ink-2 hover:bg-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-1.5 rounded-lg bg-[#28421F] text-[#FAF7EF] text-xs font-semibold cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
             >
               Save Profile
             </button>
@@ -214,8 +209,8 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
       {/* Profile Selector Tabs */}
       {profiles.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E4DABF] bg-white p-8 text-center text-sm text-[#5A5647]">
-          No plant profiles yet. Create a plant profile above or click &ldquo;Create Care Plan &amp; Diary Entry&rdquo; after any scan.
+        <div className="rounded-3xl border border-dashed border-line-strong p-10 text-center text-sm text-ink-2">
+          No plants yet. Add one above, or tap &ldquo;Start care plan&rdquo; after checking a leaf.
         </div>
       ) : (
         <div className="space-y-6">
@@ -225,10 +220,10 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                 key={p.id}
                 type="button"
                 onClick={() => onSelectPlant(p.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`h-10 px-4 rounded-full text-[13px] font-semibold border transition-colors ${
                   p.id === activePlantId
-                    ? 'bg-[#28421F] text-[#FAF7EF] border-[#28421F]'
-                    : 'bg-white text-[#28271F] border-[#E4DABF] hover:bg-[#F0E9D8]'
+                    ? 'bg-ink text-white border-ink'
+                    : 'bg-surface text-ink border-line hover:border-ink/30'
                 }`}
               >
                 {p.name} · <span className="opacity-75 capitalize">{p.cropId}</span>
@@ -240,31 +235,31 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Care Plans Column */}
               <div className="space-y-4">
-                <h2 className="text-base font-bold text-[#28271F] flex items-center gap-2">
-                  <CalendarClock className="w-4 h-4 text-[#5C7A3F]" />
+                <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                  <CalendarClock className="w-4 h-4 text-brand" />
                   <span>Care Plans for {activePlant.name}</span>
                 </h2>
                 {plantPlans.length === 0 ? (
-                  <div className="rounded-2xl border border-[#E4DABF] bg-white p-5 text-xs text-[#5A5647]">
-                    No care plans linked to this plant yet. Run a scan and click &ldquo;Create Care Plan&rdquo; to populate reviewed guidance.
+                  <div className="rounded-3xl border border-line bg-surface p-5 text-sm text-ink-2">
+                    No care plan for this plant yet. Check a leaf and tap &ldquo;Start care plan&rdquo; to add guided steps.
                   </div>
                 ) : (
                   plantPlans.map((cp) => {
                     const reminder = getReminderStatus(cp.nextCheckAt);
                     return (
-                      <div key={cp.id} className="rounded-2xl border border-[#E4DABF] bg-white p-5 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0E9D8] pb-3">
+                      <div key={cp.id} className="rounded-3xl border border-line bg-surface p-5 sm:p-6 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                           <div>
-                            <h3 className="text-sm font-bold text-[#28271F]">{cp.diseaseName}</h3>
-                            <p className="text-[11px] text-[#5A5647]">
+                            <h3 className="text-sm font-bold text-ink">{cp.diseaseName}</h3>
+                            <p className="text-[11px] text-ink-2">
                               Created {new Date(cp.createdAt).toLocaleDateString()}
                             </p>
                           </div>
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                               reminder.isDue
-                                ? 'bg-amber-100 text-amber-900 border-amber-300'
-                                : 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                                ? 'bg-warn-soft text-warn border-transparent'
+                                : 'bg-brand-soft text-brand-ink border-transparent'
                             }`}
                           >
                             {reminder.label}
@@ -272,7 +267,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                         </div>
 
                         {cp.isUncertain && (
-                          <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2">
+                          <div className="p-2.5 rounded-xl bg-warn-soft text-[12px] text-warn flex items-start gap-2">
                             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                             <span>Linked scan was flagged uncertain. Prioritize re-imaging or expert review before chemical action.</span>
                           </div>
@@ -284,12 +279,12 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onToggleTask(cp.id, task.id)}
-                                className="w-full text-left flex items-start gap-2.5 text-xs text-[#28271F] cursor-pointer"
+                                className="w-full text-left flex items-start gap-3 text-sm text-ink py-1"
                               >
                                 {task.completed ? (
-                                  <CheckSquare className="w-4 h-4 text-[#5C7A3F] shrink-0 mt-0.5" />
+                                  <CheckSquare className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                                 ) : (
-                                  <Square className="w-4 h-4 text-[#8A6A45] shrink-0 mt-0.5" />
+                                  <Square className="w-4 h-4 text-ink-3 shrink-0 mt-0.5" />
                                 )}
                                 <span className={task.completed ? 'line-through opacity-60' : ''}>
                                   {task.label}
@@ -299,7 +294,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                           ))}
                         </ul>
 
-                        <div className="pt-2 border-t border-[#F0E9D8] flex items-center justify-between text-[11px] text-[#5A5647]">
+                        <div className="pt-2 border-t border-line flex items-center justify-between text-[11px] text-ink-2">
                           <span>Monitoring reminder:</span>
                           <div className="flex gap-1.5">
                             {[2, 3, 7].map((d) => (
@@ -307,10 +302,10 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                                 key={d}
                                 type="button"
                                 onClick={() => onUpdateReminder(cp.id, d)}
-                                className={`px-2 py-0.5 rounded border cursor-pointer ${
+                                className={`h-7 px-2.5 rounded-lg border text-[12px] font-semibold ${
                                   cp.reminderIntervalDays === d
-                                    ? 'bg-[#28421F] text-white border-[#28421F]'
-                                    : 'bg-[#FAF7EF] text-[#28271F] border-[#E4DABF]'
+                                    ? 'bg-ink text-white border-ink'
+                                    : 'bg-surface text-ink border-line'
                                 }`}
                               >
                                 {d}d
@@ -326,30 +321,30 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
               {/* Follow-Up Diary & Photo Comparison Column */}
               <div className="space-y-4">
-                <h2 className="text-base font-bold text-[#28271F] flex items-center gap-2">
-                  <Camera className="w-4 h-4 text-[#5C7A3F]" />
+                <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                  <Camera className="w-4 h-4 text-brand" />
                   <span>Follow-Up Diary &amp; Photo Comparison</span>
                 </h2>
 
                 {/* Log Follow-up Form */}
-                <form onSubmit={handleAddFollowUp} className="rounded-2xl border border-[#E4DABF] bg-white p-4 space-y-3">
-                  <label className="block text-xs font-semibold text-[#28271F]">Log Follow-Up Observation</label>
+                <form onSubmit={handleAddFollowUp} className="rounded-3xl border border-line bg-surface p-5 space-y-3">
+                  <label className="block text-sm font-semibold text-ink">Log a follow-up</label>
                   <input
                     type="file"
                     accept="image/*"
                     onChange={handlePhotoUpload}
-                    className="block w-full text-xs text-[#5A5647]"
+                    className="block w-full text-[13px] text-ink-2 file:mr-3 file:h-9 file:px-3.5 file:rounded-xl file:border-0 file:bg-subtle file:text-ink file:font-semibold hover:file:bg-line"
                   />
                   <textarea
                     rows={2}
                     placeholder="Notes (e.g., removed lower leaves, fewer spots on new growth)..."
                     value={followUpNotes}
                     onChange={(e) => setFollowUpNotes(e.target.value)}
-                    className="w-full rounded-xl border border-[#E4DABF] p-2.5 text-xs text-[#28271F]"
+                    className="w-full rounded-xl border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-[#28421F] text-[#FAF7EF] text-xs font-semibold cursor-pointer"
+                    className="h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
                   >
                     Save Diary Entry
                   </button>
@@ -357,9 +352,9 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
                 {/* Side-by-Side Photo Comparison */}
                 {plantEntries.length >= 2 && leftEntry && rightEntry && (
-                  <div className="rounded-2xl border border-[#E4DABF] bg-white p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#28271F]">
-                      <ArrowLeftRight className="w-4 h-4 text-[#5C7A3F]" />
+                  <div className="rounded-3xl border border-line bg-surface p-5 space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-bold text-ink">
+                      <ArrowLeftRight className="w-4 h-4 text-brand" />
                       <span>Side-by-Side Follow-Up Comparison</span>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
@@ -371,7 +366,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                           <select
                             value={side.val}
                             onChange={(e) => side.setId(e.target.value)}
-                            className="w-full rounded-lg border border-[#E4DABF] px-2 py-1 text-[11px]"
+                            className="w-full rounded-lg border border-line px-2 py-1 text-[11px]"
                           >
                             {plantEntries.map((pe) => (
                               <option key={pe.id} value={pe.id}>
@@ -383,10 +378,10 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                             <img
                               src={side.entry.photoUrl}
                               alt={side.label}
-                              className="w-full h-36 object-cover rounded-xl border border-[#E4DABF]"
+                              className="w-full h-36 object-cover rounded-xl border border-line"
                             />
                           )}
-                          <p className="text-[11px] text-[#5A5647]">{side.entry.notes}</p>
+                          <p className="text-[11px] text-ink-2">{side.entry.notes}</p>
                         </div>
                       ))}
                     </div>
@@ -396,26 +391,26 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                 {/* Timeline */}
                 <div className="space-y-2.5">
                   {plantEntries.map((entry) => (
-                    <div key={entry.id} className="rounded-xl border border-[#E4DABF] bg-[#FAF7EF] p-3 flex gap-3 items-start">
+                    <div key={entry.id} className="rounded-2xl border border-line bg-surface p-3 flex gap-3 items-start">
                       {entry.photoUrl && (
                         <img
                           src={entry.photoUrl}
                           alt="Diary"
-                          className="w-16 h-16 rounded-lg object-cover border border-[#E4DABF] shrink-0"
+                          className="w-16 h-16 rounded-lg object-cover border border-line shrink-0"
                         />
                       )}
-                      <div className="text-xs space-y-1">
+                      <div className="text-[13px] space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-[#28271F]">
+                          <span className="font-bold text-ink">
                             {new Date(entry.createdAt).toLocaleString()}
                           </span>
                           {entry.assessmentLabel && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[10px] font-semibold flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand-ink text-[10px] font-semibold flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" /> {entry.assessmentLabel}
                             </span>
                           )}
                         </div>
-                        <p className="text-[#5A5647]">{entry.notes}</p>
+                        <p className="text-ink-2">{entry.notes}</p>
                       </div>
                     </div>
                   ))}

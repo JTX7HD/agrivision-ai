@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import type { FullAnalysisResult, LimeExplanation, LeafSegmentation } from '../../models/types';
 import {
   CheckCircle2, AlertTriangle, Sparkles, ArrowRight, ShieldAlert,
-  BookOpen, Sprout, Edit3, Database, Download, Eye, Layers, Loader2,
-  MessageSquare, CalendarPlus
+  BookOpen, Sprout, Edit3, Download, Eye, Layers, Loader2, ListChecks, Terminal, Camera, RotateCcw,
+  MessageSquare, CalendarPlus, FlaskConical
 } from 'lucide-react';
 import { ONNXDebugPanel } from './ONNXDebugPanel';
 import { CorrectionModal } from './CorrectionModal';
@@ -12,6 +12,9 @@ import type { LeafCorrectionRecord } from '../../models/correctionTypes';
 import { useTranslation } from '../../i18n/i18nContext';
 import { defaultExplainabilityEngine } from '../../services/explainability/limeExplainer';
 import { getSAMStatus, defaultLeafSegmenter } from '../../services/pipeline/leafSegmentationService';
+import { Button, Card, Disclosure, Eyebrow, Notice, Pill } from '../ui/primitives';
+import { cn } from '../ui/styles';
+import { confidenceWords, statusFromResult } from '../../utils/assessmentStatus';
 
 interface DiseaseResultCardProps {
   result: FullAnalysisResult;
@@ -34,7 +37,6 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     disease,
     imageUrl,
     confidence,
-    confidenceLevel,
     confidenceLabel,
     classProbabilities,
     primaryLeaf,
@@ -84,21 +86,9 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     }
   };
 
-  const getConfidenceBadgeColor = (level: string) => {
-    switch (level) {
-      case 'High':
-        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-      case 'Moderate':
-        return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-      case 'Low':
-        return 'bg-red-500/20 text-red-300 border-red-500/40';
-      default:
-        return 'bg-slate-700 text-slate-300 border-slate-600';
-    }
-  };
 
   // View mode for leaf photo analysis
-  const [viewMode, setViewMode] = useState<'sam_mask' | 'yolo' | 'isolated' | 'original'>('sam_mask');
+  const [viewMode, setViewMode] = useState<'sam_mask' | 'yolo' | 'isolated' | 'original'>('original');
   const [currentSegmentation, setCurrentSegmentation] = useState<LeafSegmentation | undefined>(primaryLeaf?.segmentation);
   const [isInteractiveSegmenting, setIsInteractiveSegmenting] = useState(false);
   const [lastPromptPoint, setLastPromptPoint] = useState<{ x: number; y: number } | null>(null);
@@ -141,669 +131,444 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     }
   };
 
+  const label = (text: string) => text.replace(/[:：]\s*$/, '');
+  const status = statusFromResult(result);
+  const isUncertain = Boolean(uncertainty?.isUncertain);
+  const isHealthy = status.kind === 'healthy';
+  // Potato and chilli models are third-party and not independently tested (see docs/AUDIT_MOBILE_CHATBOT_MODELS_2026-12-03.md).
+  // Older saved scans have no evaluationStatus, so fall back to the crop.
+  const isExperimentalModel = result.classifierInfo?.evaluationStatus
+    ? result.classifierInfo.evaluationStatus === 'experimental'
+    : crop.id !== 'tomato';
+  const hasTechnical = Boolean(primaryLeaf || classProbabilities.length > 0);
+  const meterTone = status.tone === 'warn' ? 'bg-warn' : status.tone === 'brand' ? 'bg-brand' : 'bg-danger';
+
+  const viewModes: Array<{ id: typeof viewMode; label: string }> = [
+    { id: 'original', label: 'Photo' },
+    { id: 'sam_mask', label: 'Leaf mask' },
+    { id: 'isolated', label: 'Isolated' },
+    { id: 'yolo', label: 'Detection' },
+  ];
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6 py-2">
-      
-      {/* 1. Analyzed Leaf Photo with YOLO & SAM Segmentation */}
-      <div className="bg-slate-900 rounded-3xl border border-slate-800 p-6 shadow-xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-            <span>{t.results.imageAnalyzed}</span>
-          </h2>
-
-          {/* View Mode Switcher */}
-          <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode('sam_mask')}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
-                viewMode === 'sam_mask'
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              SAM Mask
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('isolated')}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
-                viewMode === 'isolated'
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Isolated Leaf
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('yolo')}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
-                viewMode === 'yolo'
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              YOLO Box
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('original')}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
-                viewMode === 'original'
-                  ? 'bg-emerald-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Original
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {yoloConfidence && (
-              <span className="text-xs font-mono text-emerald-300 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-800/60 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                YOLO: {yoloConfidence}%
-              </span>
-            )}
-            <span className="text-xs font-mono text-slate-300 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
-              {crop.icon} {crop.name}
-            </span>
-          </div>
-        </div>
-
-        {/* Leaf View Canvas Container */}
-        <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 max-h-[380px] flex items-center justify-center p-2">
-          <div
-            className={`relative inline-block max-h-[360px] max-w-full select-none ${
-              viewMode === 'sam_mask' || viewMode === 'isolated' ? 'cursor-crosshair' : ''
-            }`}
-            onClick={handleInteractivePrompt}
-            title={viewMode === 'sam_mask' ? 'Click anywhere on the leaf to adjust SAM segmentation' : undefined}
-          >
-            {/* Base Image */}
-            <img
-              src={viewMode === 'isolated' && currentSegmentation?.isolatedLeafImageUrl ? currentSegmentation.isolatedLeafImageUrl : imageUrl}
-              alt="Uploaded leaf photo analyzed by YOLO and MobileNetV3"
-              className="max-h-[360px] max-w-full block rounded-lg object-contain"
-            />
-
-            {/* SAM Mask Overlay */}
-            {viewMode === 'sam_mask' && currentSegmentation?.maskDataUrl && (
-              <img
-                src={currentSegmentation.maskDataUrl}
-                alt="MobileSAM Emerald Mask Overlay"
-                className="absolute inset-0 w-full h-full object-contain pointer-events-none rounded-lg transition-opacity duration-200"
-              />
-            )}
-
-            {/* YOLO11n Bounding Box Overlay */}
-            {viewMode === 'yolo' && yoloBox && (
-              <div
-                className="absolute border-2 border-emerald-400 bg-emerald-500/15 pointer-events-none rounded shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-300"
-                style={{
-                  left: `${Math.max(0, Math.min(100, yoloBox.x * 100))}%`,
-                  top: `${Math.max(0, Math.min(100, yoloBox.y * 100))}%`,
-                  width: `${Math.max(2, Math.min(100, yoloBox.width * 100))}%`,
-                  height: `${Math.max(2, Math.min(100, yoloBox.height * 100))}%`
-                }}
-              >
-                <div className="absolute -top-5 left-0 bg-emerald-500 text-slate-950 font-bold font-mono text-[10px] px-1.5 py-0.5 rounded shadow whitespace-nowrap">
-                  Leaf detected {yoloConfidence ? `(${yoloConfidence}%)` : ''}
-                </div>
-              </div>
-            )}
-
-            {/* Interactive Prompt Indicator */}
-            {lastPromptPoint && (viewMode === 'sam_mask' || viewMode === 'isolated') && (
-              <div
-                className="absolute w-3.5 h-3.5 -ml-1.5 -mt-1.5 rounded-full border-2 border-white bg-emerald-400 shadow-[0_0_8px_rgba(255,255,255,0.8)] pointer-events-none animate-ping"
-                style={{ left: `${lastPromptPoint.x}%`, top: `${lastPromptPoint.y}%` }}
-              />
-            )}
-
-            {/* Loading Spinner for SAM Prompt Re-inference */}
-            {isInteractiveSegmenting && (
-              <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center rounded-lg">
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-slate-900 px-3 py-1.5 rounded-xl border border-emerald-500/40 shadow-lg">
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                  <span>Computing MobileSAM Mask...</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Interactive Click Guidance Banner */}
-        {(viewMode === 'sam_mask' || viewMode === 'isolated') && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-950/70 rounded-xl border border-slate-800/80 text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>
-                {lastPromptPoint
-                  ? `Prompt point placed at (${lastPromptPoint.x}%, ${lastPromptPoint.y}%).`
-                  : 'Click anywhere on the leaf to adjust the MobileSAM segmentation prompt.'}
-              </span>
+    <div className="space-y-5 animate-fade-up">
+      {/* 1. Summary */}
+      <Card as="section" className="overflow-hidden">
+        <div className="grid md:grid-cols-[0.85fr_1fr]">
+          <div className="relative bg-subtle aspect-[4/3] md:aspect-auto md:min-h-[360px]">
+            <img src={imageUrl} alt={`${t.results.imageAnalyzed}: ${crop.name}`} className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white/90 backdrop-blur text-[12px] font-semibold text-ink">
+              <span>{crop.icon}</span> {crop.name}
             </div>
-            {lastPromptPoint && (
-              <button
-                type="button"
-                onClick={handleResetToYOLO}
-                className="text-emerald-400 hover:text-emerald-300 font-mono text-[11px] underline cursor-pointer"
-              >
-                Reset to YOLO ROI prompt
-              </button>
-            )}
           </div>
-        )}
 
-        {/* SAM Segmentation Metrics & Provenance Banner */}
-        <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-slate-300">
-            <Layers className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div>
-              <div className="flex items-center gap-2">
-                <strong className="text-white">MobileSAM Segmentation:</strong>
-                {currentSegmentation?.iou !== undefined && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-950 text-emerald-300 border border-emerald-800">
-                    IoU: {(currentSegmentation.iou * 100).toFixed(1)}%
-                  </span>
-                )}
-                {currentSegmentation?.areaRatio !== undefined && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
-                    Coverage: {(currentSegmentation.areaRatio * 100).toFixed(1)}%
-                  </span>
-                )}
+          <div className="p-6 sm:p-8 flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Eyebrow>{isUncertain ? t.results.uncertainCondition : t.results.diseaseClassification}</Eyebrow>
+              <Pill tone={status.tone} dot>{status.label}</Pill>
+            </div>
+
+            <h1 className="mt-3 text-[30px] sm:text-[36px] leading-[1.08] font-extrabold text-ink tracking-[-0.02em]">
+              {disease.name}
+            </h1>
+            {disease.scientificName && <p className="mt-1 text-sm italic text-ink-3">{disease.scientificName}</p>}
+
+            <div className="mt-6">
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="font-semibold text-ink">{confidenceWords(confidence, isUncertain)}</span>
+                <span className="font-mono text-ink-2">{confidence.toFixed(1)}%</span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                {currentSegmentation?.isRealSAM
-                  ? 'Real TinyViT-5M + SAM Mask Decoder (19.8 MB ONNX, Apache 2.0). Isolates leaf geometry without modifying classifier input.'
-                  : samStatus.statusMessage}
+              <div className="mt-2 h-2 rounded-full bg-subtle overflow-hidden">
+                <div className={cn('h-full rounded-full transition-all duration-700', meterTone)} style={{ width: `${Math.min(100, Math.max(2, confidence))}%` }} />
+              </div>
+            </div>
+
+            <p className="mt-5 text-[15px] leading-relaxed text-ink-2">{status.hint}</p>
+
+            <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-2.5">
+              {onCreateCarePlan && (
+                <Button size="lg" className="sm:flex-1" onClick={() => onCreateCarePlan(result)}>
+                  <CalendarPlus size={18} /> Start care plan
+                </Button>
+              )}
+              {onAskAgriChat && (
+                <Button size="lg" variant="secondary" className="sm:flex-1" onClick={() => onAskAgriChat(result)}>
+                  <MessageSquare size={18} /> Ask AgriChat
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {/* 2. Safety notices */}
+      {isUncertain && (
+        <Card as="section" data-testid="primary-uncertainty-banner" className="p-5 sm:p-6 border-warn/30 bg-warn-soft/60">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-warn shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-ink">
+                {uncertainty?.isAmbiguous ? t.uncertainty.ambiguousTitle : t.uncertainty.lowConfidenceTitle}
               </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-1 rounded text-[10px] font-mono bg-emerald-950/90 text-emerald-400 border border-emerald-700/80 whitespace-nowrap">
-              {currentSegmentation?.isRealSAM ? 'Real MobileSAM (Apache 2.0)' : 'Pass-Through'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. Model Prediction Banner */}
-      <div className="bg-slate-900 rounded-3xl border border-slate-800 p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-            {uncertainty?.isUncertain ? (
-              <>
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <span className="text-amber-400">AI Assessment — {t.results.uncertainCondition}</span>
-              </>
-            ) : (
-              <span className="text-emerald-400">AI Assessment — {t.results.diseaseClassification}</span>
-            )}
-          </span>
-          <span className="text-[11px] font-mono text-slate-400">
-            {result.classifierInfo?.modelName || 'MobileNetV3 V2 Classifier'}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {disease.name}
-              </h1>
-              {uncertainty?.isUncertain && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
-                  Uncertain
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-emerald-400 italic font-medium mt-0.5">
-              {disease.scientificName}
-            </p>
-          </div>
-
-          <div className="text-right">
-            <div className="text-xs text-slate-400 font-mono">{t.results.topConfidence}</div>
-            <div className={`text-2xl font-black font-mono ${uncertainty?.isUncertain ? 'text-amber-400' : 'text-emerald-400'}`}>
-              {confidence.toFixed(1)}%
-            </div>
-            {topMargin !== undefined && (
-              <div className="text-[10px] font-mono text-slate-400">
-                {t.results.margin} +{topMargin.toFixed(1)} pp
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Confident Prediction Indicator */}
-        {!uncertainty?.isUncertain && (
-          <div className={`p-3.5 rounded-2xl border flex items-center gap-3 ${getConfidenceBadgeColor(confidenceLevel)}`}>
-            {confidenceLevel === 'High' ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            ) : (
-              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
-            )}
-            <div className="text-xs font-semibold">
-              <span>{t.results.confidenceLevel} <strong>{confidenceLevel}</strong></span>
-              <p className="text-[11px] opacity-90 mt-0.5">{confidenceLabel}</p>
-            </div>
-          </div>
-        )}
-
-        {/* Healthy Assessment Field Verification Notice */}
-        {disease.id.includes('healthy') && (
-          <div className="p-3.5 rounded-2xl bg-sky-950/40 border border-sky-500/40 text-sky-200 text-xs flex items-start gap-2.5">
-            <ShieldAlert className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-            <div>
-              <strong className="text-sky-100">Field Verification Recommended:</strong>{' '}
-              AI healthy assessments can miss early lesions, abaxial mites, or viral mottling under outdoor lighting. Inspect leaf undersides and neighboring plants, and log a follow-up photo in 2–3 days before skipping management.
-            </div>
-          </div>
-        )}
-
-        {/* Primary Consolidated Uncertainty Warning Banner */}
-        {uncertainty?.isUncertain && (
-          <div
-            data-testid="primary-uncertainty-banner"
-            className="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-xs space-y-3 shadow-lg"
-          >
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-              <div className="space-y-1.5 flex-1">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h4 className="font-bold text-sm text-white">
-                    {uncertainty.isAmbiguous && uncertainty.isWeakConfidence
-                      ? t.uncertainty.ambiguousTitle
-                      : uncertainty.isAmbiguous
-                      ? t.uncertainty.ambiguousTitle
-                      : t.uncertainty.lowConfidenceTitle}
-                  </h4>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] font-semibold bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/40 text-amber-300">
-                      Reason:{' '}
-                      {uncertainty.isAmbiguous
-                        ? t.uncertainty.closeScores
-                        : t.uncertainty.lowConfidenceTitle}
-                    </span>
-                    {topMargin !== undefined && uncertainty.isAmbiguous && (
-                      <span className="text-[10px] font-mono bg-amber-950 px-2 py-0.5 rounded border border-amber-700/60 text-amber-300">
-                        Margin: {topMargin.toFixed(1)} pp
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <p className="text-xs text-amber-200/90 leading-relaxed">
-                  {uncertainty.warningMessage || t.uncertainty.expertAdvice}
-                </p>
-              </div>
-            </div>
-
-            {/* Second Prediction comparison */}
-            {secondPrediction && (
-              <div className="mt-2 p-3 bg-slate-950/80 rounded-xl border border-amber-900/40 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-400">Leading Candidates Comparison:</span>
-                  <span className="text-amber-400 font-semibold">
-                    Separation: {topMargin !== undefined ? topMargin.toFixed(1) : (confidence - secondPrediction.probability).toFixed(1)} pp
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-800/40 flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] text-emerald-400 font-bold uppercase block">1. Suspected:</span>
-                      <span className="font-bold text-white block">{disease.name}</span>
-                    </div>
-                    <span className="text-sm font-mono font-bold text-emerald-400">{confidence.toFixed(1)}%</span>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-amber-950/30 border border-amber-800/40 flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] text-amber-400 font-bold uppercase block">2. {t.results.runnerUp}</span>
-                      <span className="font-bold text-white block">{secondPrediction.displayName}</span>
-                    </div>
-                    <span className="text-sm font-mono font-bold text-amber-400">{secondPrediction.probability.toFixed(1)}%</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Probability Distribution Breakdown across top 3 classes */}
-        {classProbabilities && classProbabilities.length > 0 && (
-          <div className="pt-2 border-t border-slate-800 space-y-2">
-            <div className="flex items-center justify-between">
-              <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                {t.results.topProbabilities}
-              </h4>
-              {topMargin !== undefined && (
-                <span className="text-[10px] font-mono text-slate-400">
-                  Top-Two Margin: <strong className={topMargin < 10.0 ? 'text-amber-400' : 'text-emerald-400'}>{topMargin.toFixed(1)} pp</strong>
-                </span>
-              )}
-            </div>
-            <div className="space-y-1.5">
-              {classProbabilities.slice(0, 3).map((item, idx) => {
-                const isTop = idx === 0;
-                const isSecond = idx === 1;
-                return (
-                  <div key={item.classIndex} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-mono">
-                      <span className={`flex items-center gap-1.5 ${isTop ? 'text-white font-bold' : isSecond ? 'text-amber-300' : 'text-slate-300'}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${isTop ? 'bg-emerald-400' : isSecond ? 'bg-amber-400' : 'bg-slate-500'}`} />
-                        <span>{item.displayName}</span>
-                        {isTop && <span className="text-[9px] bg-emerald-950 text-emerald-300 px-1.5 py-0.2 rounded border border-emerald-800">Top</span>}
-                        {isSecond && <span className="text-[9px] bg-amber-950 text-amber-300 px-1.5 py-0.2 rounded border border-amber-800">2nd</span>}
-                      </span>
-                      <span className={`font-bold ${isTop ? 'text-emerald-400' : isSecond ? 'text-amber-400' : 'text-slate-400'}`}>
-                        {item.probability.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${isTop ? 'bg-emerald-500' : isSecond ? 'bg-amber-500' : 'bg-slate-600'}`}
-                        style={{ width: `${Math.min(100, Math.max(0, item.probability))}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Correction Feedback / Action Banner */}
-        {savedCorrection ? (
-          <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-500/50 text-emerald-200 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <div>
-                <strong className="text-white">{t.results.groundTruthCorrected}</strong>{' '}
-                <span className="font-semibold text-emerald-300">{savedCorrection.correctedClassName}</span>
-                <p className="text-[11px] text-emerald-400/80">
-                  Committed to persistent dataset · Queued for next retraining run
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setIsCorrectionOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-mono text-[11px] transition-colors"
-            >
-              Edit Correction
-            </button>
-          </div>
-        ) : (
-          <div className="p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs text-slate-300">
-              <Database className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{t.results.testingNotice}</span>
-            </div>
-            <button
-              onClick={() => setIsCorrectionOpen(true)}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-sm"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>{t.results.correctLabel}</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 3. LIME Visual Explainability Panel */}
-      <div className="bg-slate-900 rounded-3xl border border-slate-800 p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Eye className="w-5 h-5 text-emerald-400" />
-            <h3 className="text-base font-bold text-white">{t.lime.title}</h3>
-          </div>
-          <span className="text-[11px] font-mono text-emerald-300 bg-emerald-950/60 px-2.5 py-0.5 rounded border border-emerald-800/60">
-            {t.lime.explainedClass} {disease.name}
-          </span>
-        </div>
-
-        <p className="text-xs text-slate-300 leading-relaxed">
-          {t.lime.description}
-        </p>
-
-        {limeExplanation?.heatmapImageUrl ? (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-              <div className="space-y-1.5 text-center">
-                <span className="text-[11px] font-mono text-slate-400 block">Original Leaf ROI</span>
-                <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-square flex items-center justify-center p-2">
-                  <img src={imageUrl} alt="Original Leaf" className="w-full h-full object-contain rounded-lg" />
-                </div>
-              </div>
-
-              <div className="space-y-1.5 text-center">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-[11px] font-mono text-emerald-400 font-bold">LIME Superpixel Heatmap</span>
-                  <button
-                    onClick={() => setShowHeatmap(!showHeatmap)}
-                    className="text-[10px] text-slate-400 hover:text-white underline"
-                  >
-                    {showHeatmap ? 'Hide Overlay' : 'Show Overlay'}
-                  </button>
-                </div>
-                <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-emerald-500/40 shadow-lg aspect-square flex items-center justify-center p-2">
-                  <img
-                    src={showHeatmap ? limeExplanation.heatmapImageUrl : imageUrl}
-                    alt="LIME Heatmap"
-                    className="w-full h-full object-contain rounded-lg"
-                  />
-                  {showHeatmap && (
-                    <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur px-2 py-0.5 rounded text-[10px] font-mono text-emerald-300 border border-emerald-800/60">
-                      Green = Support | Red = Oppose
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Feature attributions list */}
-            {limeExplanation.topFeatures && limeExplanation.topFeatures.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-slate-800">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Top Regional Feature Attributions
-                </h4>
-                <div className="space-y-1.5">
-                  {limeExplanation.topFeatures.map((feat, idx) => {
-                    const isPositive = feat.importance >= 0;
-                    return (
-                      <div key={idx} className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2 h-2 rounded-full ${isPositive ? 'bg-emerald-400' : 'bg-red-400'}`} />
-                          <span className="text-slate-200">{feat.description}</span>
-                        </div>
-                        <span className={`font-mono font-bold ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                          {isPositive ? '+' : ''}{(feat.importance * 100).toFixed(1)}%
-                        </span>
+              {uncertainty?.isAmbiguous && <p className="mt-1 text-sm font-medium text-ink">{t.uncertainty.closeScores}</p>}
+              <p className="mt-1 text-sm text-ink-2 leading-relaxed">{uncertainty?.warningMessage || t.uncertainty.expertAdvice}</p>
+              {secondPrediction && (
+                <div className="mt-4 grid sm:grid-cols-2 gap-2">
+                  {[
+                    { label: label(t.results.topConfidence), name: disease.name, p: confidence },
+                    { label: label(t.results.runnerUp), name: secondPrediction.displayName, p: secondPrediction.probability },
+                  ].map((c) => (
+                    <div key={c.label} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-line">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">{c.label}</p>
+                        <p className="text-sm font-semibold text-ink truncate">{c.name}</p>
                       </div>
-                    );
-                  })}
+                      <span className="font-mono text-sm text-ink-2">{c.p.toFixed(1)}%</span>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            )}
-
-            <p className="text-[11px] text-slate-400 italic bg-slate-950 p-3 rounded-xl border border-slate-800/80">
-              {limeExplanation.summary || t.lime.interpretationGuide}
-            </p>
-
-            <button
-              onClick={handleRunLIME}
-              disabled={isComputingLime}
-              className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              {isComputingLime ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                  <span>{t.lime.computing} ({limeProgress}%)</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
-                  <span>{t.lime.recompute}</span>
-                </>
               )}
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {limeError && (
-              <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/50 text-red-200 text-xs">
-                {limeError}
+              <div className="mt-4">
+                <Button size="sm" variant="secondary" onClick={onScanAnother}>
+                  <RotateCcw size={14} /> Retake photo
+                </Button>
               </div>
-            )}
-            <button
-              onClick={handleRunLIME}
-              disabled={isComputingLime}
-              className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600/30 to-leaf-600/30 hover:from-emerald-600/40 hover:to-leaf-600/40 text-emerald-200 font-bold text-xs border border-emerald-500/40 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
-            >
-              {isComputingLime ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                  <span>{t.lime.computing} ({limeProgress}%)</span>
-                </>
-              ) : (
-                <>
-                  <Eye className="w-4 h-4 text-emerald-400" />
-                  <span>{t.lime.explainBtn}</span>
-                </>
-              )}
-            </button>
+            </div>
           </div>
-        )}
+        </Card>
+      )}
 
-        <div className="text-[10px] text-slate-400 pt-1 border-t border-slate-800/60">
-          {t.lime.disclaimer}
-        </div>
-      </div>
+      {isExperimentalModel && (
+        <Notice tone="warn" icon={FlaskConical} title={`The ${crop.name.split(' (')[0].toLowerCase()} model is still being tested`}>
+          In our own checks this model made frequent mistakes, sometimes with high confidence. Treat this result as a
+          first guess only, and confirm with your local agriculture officer (KVK) before buying any treatment.
+        </Notice>
+      )}
 
-      {/* 4. Verified Disease Knowledge */}
-      <div className="bg-slate-900 rounded-3xl border border-slate-800 p-6 shadow-xl space-y-6">
-        
-        {/* About This Disease */}
-        <div className="space-y-2">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-emerald-400" />
-            <span>{t.results.aboutDisease}</span>
-          </h3>
-          <p className="text-xs text-slate-300 leading-relaxed bg-slate-950 p-4 rounded-2xl border border-slate-800">
-            {disease.description}
-          </p>
-        </div>
+      {isHealthy && !isUncertain && (
+        <Notice tone="info" icon={ShieldAlert} title="Worth a second look">
+          AI can miss early spots, mites under the leaf, or virus mottling in outdoor light. Check the underside of
+          leaves and nearby plants, and take another photo in 2–3 days.
+        </Notice>
+      )}
 
-        {/* Common Visible Symptoms */}
-        <div className="space-y-2">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Sprout className="w-4 h-4 text-emerald-400" />
-            <span>{t.results.commonSymptoms}</span>
-          </h3>
-          <ul className="space-y-2 text-xs text-slate-300">
-            {disease.commonSymptoms.map((symptom, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
-                <span>{symptom}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* General Management & Prevention */}
-        <div className="space-y-2">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
-            <span>{t.results.management}</span>
-          </h3>
-          <ul className="space-y-2 text-xs text-slate-300">
+      {/* 3. What to do now */}
+      {disease.generalManagement.length > 0 && (
+        <Card as="section" className="p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-5">
+            <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center">
+              <ListChecks className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold text-ink">{t.results.management}</h2>
+              <p className="text-sm text-ink-3">General guidance. Ask a local extension officer before using any chemical.</p>
+            </div>
+          </div>
+          <ol className="space-y-3">
             {disease.generalManagement.map((action, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 bg-amber-950/20 p-3 rounded-xl border border-amber-900/40">
-                <div className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 font-bold text-[10px]">
+              <li key={idx} className="flex items-start gap-4">
+                <span className="w-7 h-7 rounded-full bg-ink text-white text-[12px] font-bold flex items-center justify-center shrink-0">
                   {idx + 1}
-                </div>
-                <span>{action}</span>
+                </span>
+                <span className="text-[15px] leading-relaxed text-ink pt-0.5">{action}</span>
               </li>
             ))}
-          </ul>
-        </div>
+          </ol>
+        </Card>
+      )}
 
-      </div>
-
-      {/* Developer ONNX Debugger Panel */}
-      <ONNXDebugPanel result={result} />
-
-      {/* Mandatory AI Disclaimer */}
-      <div className="p-4 rounded-2xl bg-amber-950/30 border border-amber-900/40 text-amber-200 text-xs text-center flex items-center justify-center gap-2">
-        <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-        <span>{t.results.aiDisclaimer}</span>
-      </div>
-
-      {/* Smart Farming Quick Actions (AgriChat AI & Care Plan) */}
-      {(onAskAgriChat || onCreateCarePlan) && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {onAskAgriChat && (
-            <button
-              type="button"
-              onClick={() => onAskAgriChat(result)}
-              className="py-3.5 px-4 rounded-2xl bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-200 font-semibold text-sm border border-emerald-700/50 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <MessageSquare className="w-4 h-4 text-emerald-400" />
-              <span>Ask AgriChat AI About This Scan</span>
-            </button>
+      {/* 4. Confirm + prevent */}
+      {(disease.commonSymptoms.length > 0 || disease.preventativeMeasures.length > 0) && (
+        <div className="grid md:grid-cols-2 gap-5">
+          {disease.commonSymptoms.length > 0 && (
+            <Card as="section" className="p-6">
+              <div className="flex items-center gap-2.5 mb-4">
+                <Eye className="w-[18px] h-[18px] text-ink-2" />
+                <h2 className="text-base font-bold text-ink">{t.results.commonSymptoms}</h2>
+              </div>
+              <ul className="space-y-2.5">
+                {disease.commonSymptoms.map((symptom, idx) => (
+                  <li key={idx} className="flex items-start gap-3 text-sm leading-relaxed text-ink-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-ink-3 mt-2 shrink-0" />
+                    {symptom}
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
-          {onCreateCarePlan && (
-            <button
-              type="button"
-              onClick={() => onCreateCarePlan(result)}
-              className="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <CalendarPlus className="w-4 h-4 text-amber-400" />
-              <span>Create Care Plan &amp; Diary Entry</span>
-            </button>
+          {disease.preventativeMeasures.length > 0 && (
+            <Card as="section" className="p-6">
+              <div className="flex items-center gap-2.5 mb-4">
+                <Sprout className="w-[18px] h-[18px] text-ink-2" />
+                <h2 className="text-base font-bold text-ink">Prevent it next season</h2>
+              </div>
+              <ul className="space-y-2.5">
+                {disease.preventativeMeasures.map((m, idx) => (
+                  <li key={idx} className="flex items-start gap-3 text-sm leading-relaxed text-ink-2">
+                    <CheckCircle2 className="w-4 h-4 text-brand mt-0.5 shrink-0" />
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
         </div>
       )}
 
-      {/* Navigation Buttons */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-        <button
-          onClick={onScanAnother}
-          className="w-full sm:flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-slate-950 font-extrabold text-base shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
-        >
-          <Sparkles className="w-5 h-5" />
-          <span>{t.results.analyzeAnother}</span>
-        </button>
+      {disease.description && (
+        <Card as="section" className="p-6">
+          <div className="flex items-center gap-2.5 mb-2">
+            <BookOpen className="w-[18px] h-[18px] text-ink-2" />
+            <h2 className="text-base font-bold text-ink">{t.results.aboutDisease}</h2>
+          </div>
+          <p className="text-sm leading-relaxed text-ink-2">{disease.description}</p>
+        </Card>
+      )}
 
-        <button
-          onClick={() => downloadDatasetExport('json')}
-          className="w-full sm:w-auto py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          title="Export ground truth dataset in JSON format"
-        >
-          <Download className="w-4 h-4 text-emerald-400" />
-          <span>{t.results.exportDataset}</span>
-        </button>
+      <Notice tone="neutral" icon={AlertTriangle}>{t.results.aiDisclaimer}</Notice>
 
-        <button
-          onClick={onGoToDashboard}
-          className="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-        >
-          <span>{t.results.goToDashboard}</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+      {/* 5. How the AI decided (technical) */}
+      {hasTechnical && (
+        <Disclosure icon={Layers} title="How the AI decided" subtitle="Leaf detection, top matches and visual explanation">
+          <div className="space-y-8">
+            {/* Leaf views */}
+            {primaryLeaf && (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div className="inline-flex p-1 rounded-full bg-subtle">
+                    {viewModes.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setViewMode(m.id)}
+                        className={cn(
+                          'h-8 px-3.5 rounded-full text-[13px] font-medium transition-colors',
+                          viewMode === m.id ? 'bg-surface text-ink shadow-soft' : 'text-ink-2 hover:text-ink'
+                        )}
+                      >
+                        {m.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {yoloConfidence && <Pill tone="brand">Leaf found · {yoloConfidence}%</Pill>}
+                    {currentSegmentation?.areaRatio !== undefined && (
+                      <Pill>Leaf area · {(currentSegmentation.areaRatio * 100).toFixed(0)}%</Pill>
+                    )}
+                  </div>
+                </div>
+
+                <div className="relative rounded-2xl overflow-hidden bg-subtle flex items-center justify-center p-2 min-h-[240px]">
+                  <div
+                    className={cn('relative inline-block max-w-full select-none', (viewMode === 'sam_mask' || viewMode === 'isolated') && 'cursor-crosshair')}
+                    onClick={handleInteractivePrompt}
+                  >
+                    <img
+                      src={viewMode === 'isolated' && currentSegmentation?.isolatedLeafImageUrl ? currentSegmentation.isolatedLeafImageUrl : imageUrl}
+                      alt="Analysed leaf"
+                      className="max-h-[360px] max-w-full block rounded-xl object-contain"
+                    />
+                    {viewMode === 'sam_mask' && currentSegmentation?.maskDataUrl && (
+                      <img src={currentSegmentation.maskDataUrl} alt="" className="absolute inset-0 w-full h-full object-contain pointer-events-none rounded-xl" />
+                    )}
+                    {viewMode === 'yolo' && yoloBox && (
+                      <div
+                        className="absolute border-2 border-lime bg-lime/10 pointer-events-none rounded-lg"
+                        style={{
+                          left: `${Math.max(0, Math.min(100, yoloBox.x * 100))}%`,
+                          top: `${Math.max(0, Math.min(100, yoloBox.y * 100))}%`,
+                          width: `${Math.max(2, Math.min(100, yoloBox.width * 100))}%`,
+                          height: `${Math.max(2, Math.min(100, yoloBox.height * 100))}%`,
+                        }}
+                      >
+                        <span className="absolute -top-6 left-0 bg-lime text-ink font-semibold text-[11px] px-2 py-0.5 rounded-md whitespace-nowrap">
+                          Leaf {yoloConfidence ? `${yoloConfidence}%` : ''}
+                        </span>
+                      </div>
+                    )}
+                    {lastPromptPoint && (viewMode === 'sam_mask' || viewMode === 'isolated') && (
+                      <div
+                        className="absolute w-3.5 h-3.5 -ml-1.5 -mt-1.5 rounded-full border-2 border-white bg-brand pointer-events-none animate-ping"
+                        style={{ left: `${lastPromptPoint.x}%`, top: `${lastPromptPoint.y}%` }}
+                      />
+                    )}
+                    {isInteractiveSegmenting && (
+                      <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] flex items-center justify-center rounded-xl">
+                        <span className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-surface text-sm text-ink shadow-soft">
+                          <Loader2 className="w-4 h-4 animate-spin text-brand" /> Updating mask…
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-ink-3">
+                  <span>
+                    {viewMode === 'sam_mask' || viewMode === 'isolated'
+                      ? lastPromptPoint
+                        ? `Mask point at (${lastPromptPoint.x}%, ${lastPromptPoint.y}%).`
+                        : 'Tap the leaf to refine the mask.'
+                      : currentSegmentation?.isRealSAM
+                      ? 'MobileSAM (TinyViT-5M) isolates the leaf without changing the classifier input.'
+                      : samStatus.statusMessage}
+                  </span>
+                  {lastPromptPoint && (
+                    <button type="button" onClick={handleResetToYOLO} className="font-medium text-brand hover:underline">
+                      Reset mask
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Top matches */}
+            {classProbabilities.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-bold text-ink">{t.results.topProbabilities}</h3>
+                  {topMargin !== undefined && (
+                    <span className="text-[12px] font-mono text-ink-3">{t.results.margin} {topMargin.toFixed(1)}</span>
+                  )}
+                </div>
+                <div className="space-y-3">
+                  {classProbabilities.slice(0, 3).map((item, idx) => (
+                    <div key={item.classIndex}>
+                      <div className="flex items-center justify-between text-sm mb-1.5">
+                        <span className={cn('truncate', idx === 0 ? 'font-semibold text-ink' : 'text-ink-2')}>{item.displayName}</span>
+                        <span className="font-mono text-ink-2">{item.probability.toFixed(1)}%</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-subtle overflow-hidden">
+                        <div
+                          className={cn('h-full rounded-full', idx === 0 ? 'bg-ink' : 'bg-line-strong')}
+                          style={{ width: `${Math.min(100, Math.max(0, item.probability))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-[12.5px] text-ink-3">
+                  {t.results.confidenceLevel} {confidenceLabel} · {result.classifierInfo?.modelName || 'MobileNetV3 classifier'}
+                </p>
+              </div>
+            )}
+
+            {/* LIME */}
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <h3 className="text-sm font-bold text-ink">{t.lime.title}</h3>
+                {limeExplanation?.heatmapImageUrl && (
+                  <button onClick={() => setShowHeatmap(!showHeatmap)} className="text-[12.5px] font-medium text-brand hover:underline">
+                    {showHeatmap ? 'Hide overlay' : 'Show overlay'}
+                  </button>
+                )}
+              </div>
+              <p className="text-[13px] text-ink-2 mb-4">{t.lime.description}</p>
+
+              {limeExplanation?.heatmapImageUrl && (
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <figure>
+                    <div className="rounded-2xl overflow-hidden bg-subtle aspect-square">
+                      <img src={imageUrl} alt="Original leaf" className="w-full h-full object-contain" />
+                    </div>
+                    <figcaption className="mt-1.5 text-[12px] text-ink-3 text-center">{t.results.imageAnalyzed}</figcaption>
+                  </figure>
+                  <figure>
+                    <div className="rounded-2xl overflow-hidden bg-subtle aspect-square">
+                      <img src={showHeatmap ? limeExplanation.heatmapImageUrl : imageUrl} alt="Explanation heatmap" className="w-full h-full object-contain" />
+                    </div>
+                    <figcaption className="mt-1.5 text-[12px] text-ink-3 text-center">{label(t.lime.explainedClass)} {disease.name}</figcaption>
+                  </figure>
+                </div>
+              )}
+
+              {limeExplanation?.topFeatures && limeExplanation.topFeatures.length > 0 && (
+                <ul className="divide-y divide-line border border-line rounded-2xl mb-4">
+                  {limeExplanation.topFeatures.map((feat, idx) => {
+                    const pos = feat.importance >= 0;
+                    return (
+                      <li key={idx} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
+                        <span className="flex items-center gap-2 text-ink-2 min-w-0">
+                          <span className={cn('w-2 h-2 rounded-full shrink-0', pos ? 'bg-brand' : 'bg-danger')} />
+                          <span className="truncate">{feat.description}</span>
+                        </span>
+                        <span className={cn('font-mono font-semibold', pos ? 'text-brand' : 'text-danger')}>
+                          {pos ? '+' : ''}{(feat.importance * 100).toFixed(1)}%
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {limeExplanation?.heatmapImageUrl && <p className="text-[13px] text-ink-2 mb-4">{t.lime.interpretationGuide}</p>}
+              {limeExplanation?.summary && <p className="text-[13px] text-ink-2 mb-4">{limeExplanation.summary}</p>}
+              {limeError && <Notice tone="danger" className="mb-4">{limeError}</Notice>}
+
+              <Button variant="secondary" size="sm" onClick={handleRunLIME} disabled={isComputingLime}>
+                {isComputingLime ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> {t.lime.computing} {limeProgress}%</>
+                ) : limeExplanation?.heatmapImageUrl ? (
+                  <><Sparkles className="w-4 h-4" /> {t.lime.recompute}</>
+                ) : (
+                  <><Eye className="w-4 h-4" /> {t.lime.explainBtn}</>
+                )}
+              </Button>
+              <p className="mt-3 text-[12px] text-ink-3">{t.lime.disclaimer}</p>
+            </div>
+          </div>
+        </Disclosure>
+      )}
+
+      {/* 6. Feedback */}
+      <Card as="section" className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {savedCorrection ? (
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-brand shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-ink">{t.results.groundTruthCorrected} {savedCorrection.correctedClassName}</p>
+              <p className="text-[13px] text-ink-3">This will help improve the next model update.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-start gap-3">
+            <Edit3 className="w-5 h-5 text-ink-3 shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-ink">Does this look wrong?</p>
+              <p className="text-[13px] text-ink-3">{t.results.testingNotice}</p>
+            </div>
+          </div>
+        )}
+        <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setIsCorrectionOpen(true)}>
+          {savedCorrection ? 'Edit correction' : t.results.correctLabel}
+        </Button>
+      </Card>
+
+      {/* 7. Developer diagnostics */}
+      <Disclosure icon={Terminal} title="Developer diagnostics" subtitle="Model runtime, tensors and dataset export">
+        <div className="space-y-4">
+          <ONNXDebugPanel result={result} />
+          <Button variant="secondary" size="sm" onClick={() => downloadDatasetExport('json')}>
+            <Download className="w-4 h-4" /> {t.results.exportDataset}
+          </Button>
+        </div>
+      </Disclosure>
+
+      {/* 8. Navigation */}
+      <div className="flex flex-col sm:flex-row gap-2.5 pt-3">
+        <Button size="lg" variant="dark" className="sm:flex-1" onClick={onScanAnother}>
+          <Camera size={18} /> {t.results.analyzeAnother}
+        </Button>
+        <Button size="lg" variant="ghost" onClick={onGoToDashboard}>
+          {t.results.goToDashboard} <ArrowRight size={17} />
+        </Button>
       </div>
 
-      {/* Direct Correction Modal */}
       <CorrectionModal
         isOpen={isCorrectionOpen}
         onClose={() => setIsCorrectionOpen(false)}
         result={result}
-        onCorrectionSuccess={(record) => {
-          setSavedCorrection(record);
-        }}
+        onCorrectionSuccess={(record) => setSavedCorrection(record)}
       />
-
     </div>
   );
 };
