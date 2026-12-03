@@ -15,7 +15,8 @@ import { useScanHistory } from "./hooks/useScanHistory";
 import { usePlantDiary } from "./hooks/usePlantDiary";
 import { useCameraStream } from "./hooks/useCameraStream";
 import { prepareImageForAnalysis } from "./utils/resizeImage";
-import { isCropReadyOffline } from "./utils/offline";
+import { isCropReadyOffline, type OfflineCropId } from "./utils/offline";
+import { OfflineSetupPanel } from "./components/offline/OfflineSetupPanel";
 import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
@@ -34,7 +35,7 @@ import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/asses
 /* ---------------------------------------------------------
    ROUTING (hash based, so the browser Back button works)
 --------------------------------------------------------- */
-const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "about"] as const;
+const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "offline", "about"] as const;
 type View = (typeof VIEWS)[number];
 type SetView = (v: View) => void;
 
@@ -79,6 +80,7 @@ function getNavItems(t: TranslationDictionary): NavItem[] {
     { id: "agrichat", label: "AgriChat", icon: MessageSquare },
     { id: "diary", label: "Diary", icon: Sprout },
     { id: "history", label: t.nav.history, icon: HistoryIcon },
+    { id: "offline", label: "Offline", icon: Download },
     { id: "about", label: t.nav.about, icon: Info },
   ];
 }
@@ -540,13 +542,14 @@ function DashboardView({
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 function ScanView({
-  selectedCropId, onSelectCrop, selectedImage, onImageSelected, onStartAnalysis,
+  selectedCropId, onSelectCrop, selectedImage, onImageSelected, onStartAnalysis, onOpenOffline,
 }: {
   selectedCropId: CropId;
   onSelectCrop: (cropId: CropId) => void;
   selectedImage: string | null;
   onImageSelected: (img: string | null) => void;
   onStartAnalysis: () => void;
+  onOpenOffline: () => void;
 }) {
   const { t } = useTranslation();
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -593,8 +596,13 @@ function ScanView({
       <section className="mb-8">
         <div className="flex items-start justify-between gap-3">
           <StepLabel n={1} label={t.scan.step1} />
-          {offlineReady && (
+          {offlineReady ? (
             <Pill tone="brand" dot className="mt-0.5">Ready offline</Pill>
+          ) : (
+            <button type="button" onClick={onOpenOffline}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand underline underline-offset-2">
+              <Download size={13} /> Prepare offline
+            </button>
           )}
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -1147,6 +1155,7 @@ function AgriVisionAppContent() {
               setActiveResult(null);
               setView("analysis");
             }}
+            onOpenOffline={() => setView("offline")}
           />
         )}
         {view === "analysis" && selectedImage && (
@@ -1200,6 +1209,9 @@ function AgriVisionAppContent() {
         )}
         {view === "history" && (
           <HistoryView scans={scans} onSelectScan={handleSelectScan} onClear={clearHistory} setView={setView} />
+        )}
+        {view === "offline" && (
+          <OfflineSetupPanel onScan={(crop: OfflineCropId) => { setSelectedCropId(crop); setView("scan"); }} />
         )}
         {view === "about" && <AboutView />}
       </main>
