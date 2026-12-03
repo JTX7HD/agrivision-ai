@@ -241,7 +241,7 @@ async function downloadAndVerifyModel(
     onBytes(data.byteLength);
   }
   await verifyModelBytes(asset, data);
-  await models.put(asset.path, new Response(data, {
+  await models.put(asset.path, new Response(Uint8Array.from(data).buffer, {
     status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(data.byteLength) }
   }));
 }
