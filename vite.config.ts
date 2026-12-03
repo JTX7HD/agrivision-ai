@@ -69,6 +69,11 @@ function apiDevServerPlugin(): Plugin {
           } else if (pathname === '/api/corrections') {
             const { default: correctionsHandler } = await import('./api/corrections/index.ts');
             return await correctionsHandler(req as never, res as never);
+          } else if (pathname === '/api/agrichat') {
+            // Loaded through Vite (handles TypeScript and the app's src/ imports, and keeps the Node
+            // type-check of this config from pulling in app source files).
+            const { default: agrichatHandler } = await server.ssrLoadModule('/api/agrichat.ts');
+            return await agrichatHandler(req as never, res as never);
           } else if (pathname === '/api/training/status') {
             const { default: trainingHandler } = await import('./api/training/status.ts');
             return await trainingHandler(req as never, res as never);

@@ -146,7 +146,7 @@ export class SAMLeafSegmenter implements ILeafSegmenter {
         };
       }
 
-      const ort = await import('onnxruntime-web');
+      const ort = await import('onnxruntime-web/wasm');
 
       // 2. Load and inspect original image
       const img = await loadImageElement(imageDataUrl);

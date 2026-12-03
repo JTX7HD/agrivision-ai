@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X, Check, CheckCircle2,
   Database, Sparkles, AlertCircle, Download
@@ -45,6 +45,13 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
   const [successRecord, setSuccessRecord] = useState<LeafCorrectionRecord | null>(null);
   const [storageProvider, setStorageProvider] = useState<string | null>(null);
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -134,27 +141,27 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
   const selectedClass = selectedClassIndex !== null ? supportedClasses.find((c) => c.index === selectedClassIndex) : null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-surface border border-line rounded-3xl shadow-lift overflow-hidden my-8">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-950/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-line bg-subtle">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-brand-soft text-brand flex items-center justify-center">
               <Database className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
+              <h2 className="text-base font-bold text-ink tracking-tight">
                 Direct Correction Learning
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-3">
                 Save verified ground truth to the persistent retraining dataset
               </p>
             </div>
           </div>
           <button
             onClick={handleReset}
-            className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition-colors"
+            className="p-2 text-ink-3 hover:text-ink rounded-full hover:bg-subtle transition-colors"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -167,25 +174,25 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
           {/* Success View */}
           {successRecord ? (
             <div className="space-y-6 py-4 text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/20 animate-bounce">
+              <div className="w-16 h-16 rounded-full bg-brand-soft border border-brand/30 text-brand flex items-center justify-center mx-auto shadow-lg shadow-brand/10 animate-bounce">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xl font-bold text-white">Correction Stored Successfully!</h3>
-                <p className="text-xs text-slate-300 max-w-md mx-auto">
+                <h3 className="text-xl font-bold text-ink">Correction Stored Successfully!</h3>
+                <p className="text-xs text-ink-2 max-w-md mx-auto">
                   {storageWarning ? (
-                    <span>The leaf image and label <strong className="text-emerald-400">{selectedClass?.displayName}</strong> have been accepted for training.</span>
+                    <span>The leaf image and label <strong className="text-brand">{selectedClass?.displayName}</strong> have been accepted for training.</span>
                   ) : (
-                    <span>The leaf image and label <strong className="text-emerald-400">{selectedClass?.displayName}</strong> have been permanently committed to local persistent storage.</span>
+                    <span>The leaf image and label <strong className="text-brand">{selectedClass?.displayName}</strong> have been permanently committed to local persistent storage.</span>
                   )}
                 </p>
               </div>
 
               {/* Warning if on Vercel without persistent cloud DB */}
               {storageWarning && (
-                <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-800/60 text-amber-300 text-xs text-left flex items-start gap-2.5 max-w-lg mx-auto">
-                  <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-warn-soft border border-warn/30 text-warn text-xs text-left flex items-start gap-2.5 max-w-lg mx-auto">
+                  <AlertCircle className="w-4 h-4 text-warn shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-bold">Serverless Ephemeral Storage Notice</p>
                     <p className="text-[11px] opacity-90 leading-relaxed">{storageWarning}</p>
@@ -194,26 +201,26 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
               )}
 
               {/* Record Summary Box */}
-              <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 max-w-lg mx-auto text-left space-y-2 text-xs font-mono">
-                <div className="flex justify-between text-slate-400">
+              <div className="bg-subtle border border-line rounded-2xl p-4 max-w-lg mx-auto text-left space-y-2 text-xs font-mono">
+                <div className="flex justify-between text-ink-3">
                   <span>Record ID:</span>
-                  <span className="text-slate-200 truncate max-w-[240px]">{successRecord.id}</span>
+                  <span className="text-ink-2 truncate max-w-[240px]">{successRecord.id}</span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-ink-3">
                   <span>Model Predicted:</span>
-                  <span className="text-red-400 font-bold">{predictedClassName} ({confidence.toFixed(1)}%)</span>
+                  <span className="text-danger font-bold">{predictedClassName} ({confidence.toFixed(1)}%)</span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-ink-3">
                   <span>Corrected Ground Truth:</span>
-                  <span className="text-emerald-400 font-bold">{selectedClass?.displayName}</span>
+                  <span className="text-brand font-bold">{selectedClass?.displayName}</span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-ink-3">
                   <span>Storage Engine:</span>
-                  <span className={storageWarning ? "text-amber-400" : "text-cyan-400"}>{storageProvider}</span>
+                  <span className={storageWarning ? "text-warn" : "text-info"}>{storageProvider}</span>
                 </div>
-                <div className="flex justify-between text-slate-400">
+                <div className="flex justify-between text-ink-3">
                   <span>Retraining Queue:</span>
-                  <span className="text-amber-400">Queued for next {classifierInfo?.modelName || adapter.modelInfo.modelName || 'MobileNetV3'} run</span>
+                  <span className="text-warn">Queued for next {classifierInfo?.modelName || adapter.modelInfo.modelName || 'MobileNetV3'} run</span>
                 </div>
               </div>
 
@@ -221,14 +228,14 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
               <div className="flex flex-col sm:flex-row gap-3 pt-2 max-w-md mx-auto">
                 <button
                   onClick={() => downloadDatasetExport('json')}
-                  className="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 flex items-center justify-center gap-2 transition-colors"
+                  className="flex-1 py-3 px-4 rounded-xl bg-subtle hover:bg-line text-ink-2 text-xs font-bold border border-line flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Download className="w-4 h-4 text-emerald-400" />
+                  <Download className="w-4 h-4 text-brand" />
                   <span>Download Dataset (JSON)</span>
                 </button>
                 <button
                   onClick={handleReset}
-                  className="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition-colors shadow-md"
+                  className="flex-1 py-3 px-4 rounded-xl bg-brand hover:bg-brand-strong text-white text-xs font-bold transition-colors shadow-md"
                 >
                   Done
                 </button>
@@ -239,20 +246,20 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-5">
               
               {/* Prediction vs Reality Banner */}
-              <div className="flex items-center gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800">
+              <div className="flex items-center gap-4 p-4 rounded-2xl bg-subtle border border-line">
                 <img
                   src={imageUrl}
                   alt="Leaf candidate"
-                  className="w-16 h-16 rounded-xl object-cover border border-slate-800 shrink-0"
+                  className="w-16 h-16 rounded-xl object-cover border border-line shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] text-slate-400 uppercase font-mono tracking-wider">
+                  <div className="text-[11px] text-ink-3 uppercase font-mono tracking-wider">
                     Current Model Prediction
                   </div>
-                  <div className="text-sm font-bold text-white truncate">
+                  <div className="text-sm font-bold text-ink truncate">
                     {disease.name}
                   </div>
-                  <div className="text-xs text-amber-400 font-mono mt-0.5">
+                  <div className="text-xs text-warn font-mono mt-0.5">
                     Confidence: {confidence.toFixed(1)}% ({result.confidenceLevel})
                   </div>
                 </div>
@@ -260,9 +267,9 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
 
               {/* Class Selection Grid */}
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+                <label className="text-xs font-bold text-ink-2 uppercase tracking-wider flex items-center justify-between">
                   <span>Select Correct {cropDisplayName} Leaf Label ({supportedClasses.length} Classes)</span>
-                  <span className="text-[10px] text-slate-400 font-normal">Click to select</span>
+                  <span className="text-[10px] text-ink-3 font-normal">Click to select</span>
                 </label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[260px] overflow-y-auto pr-1">
@@ -277,30 +284,30 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                         onClick={() => handleSelectClass(entry.index)}
                         className={`text-left p-3 rounded-xl border text-xs transition-all flex items-center justify-between gap-2 ${
                           isSelected
-                            ? 'bg-emerald-500/20 border-emerald-500 text-white shadow-sm'
-                            : 'bg-slate-950/60 border-slate-800/80 hover:border-slate-700 text-slate-300'
+                            ? 'bg-brand-soft border-brand/30 text-ink shadow-sm'
+                            : 'bg-subtle border-line hover:border-line text-ink-2'
                         }`}
                       >
                         <div className="min-w-0">
                           <div className="font-semibold truncate flex items-center gap-1.5">
                             <span>{entry.displayName}</span>
                             {isPredicted && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono">
+                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-warn-soft text-warn font-mono">
                                 Predicted
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-500 font-mono truncate">
+                          <div className="text-[10px] text-ink-3 font-mono truncate">
                             Class #{entry.index}
                           </div>
                         </div>
 
                         {isSelected ? (
-                          <div className="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center shrink-0">
+                          <div className="w-5 h-5 rounded-full bg-brand text-white flex items-center justify-center shrink-0">
                             <Check className="w-3.5 h-3.5 stroke-[3]" />
                           </div>
                         ) : (
-                          <div className="w-5 h-5 rounded-full border border-slate-700 shrink-0" />
+                          <div className="w-5 h-5 rounded-full border border-line shrink-0" />
                         )}
                       </button>
                     );
@@ -310,7 +317,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
 
               {/* Optional Notes */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-400">
+                <label className="text-xs font-semibold text-ink-3">
                   Correction Notes (Optional)
                 </label>
                 <input
@@ -318,14 +325,14 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. Verified healthy leaf, lack of necrotic spots or chlorosis"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-subtle border border-line text-xs text-ink placeholder-ink-3 focus:outline-none focus:border-brand/30 transition-colors"
                 />
               </div>
 
               {/* Error Banner */}
               {errorMsg && (
-                <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-red-300 text-xs flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-danger-soft border border-danger/30 text-danger text-xs flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="font-bold">{errorMsg}</p>
                     {errorDetails && <p className="text-[11px] opacity-80 font-mono">{errorDetails}</p>}
@@ -334,9 +341,9 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
               )}
 
               {/* Footer Actions */}
-              <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-800">
-                <div className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="flex items-center justify-between gap-3 pt-2 border-t border-line">
+                <div className="text-[11px] text-ink-3 font-mono flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-brand" />
                   <span>Exact original image & bounding box preserved</span>
                 </div>
 
@@ -344,7 +351,7 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="px-4 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                    className="px-4 py-2.5 rounded-xl text-xs font-medium text-ink-3 hover:text-ink hover:bg-subtle transition-colors"
                   >
                     Cancel
                   </button>
@@ -352,11 +359,11 @@ export const CorrectionModal: React.FC<CorrectionModalProps> = ({
                   <button
                     type="submit"
                     disabled={isSubmitting || selectedClassIndex === null}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-emerald-500/20"
+                    className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-strong disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs flex items-center gap-2 transition-all shadow-md shadow-brand/10"
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                        <div className="w-3.5 h-3.5 border-2 border-line border-t-transparent rounded-full animate-spin" />
                         <span>Saving to Dataset...</span>
                       </>
                     ) : (

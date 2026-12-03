@@ -120,20 +120,11 @@ export class LimeExplainabilityService implements IExplainabilityEngine {
     const topClass = classificationResult.classProbabilities.find(c => c.classIndex === selectedClassIdx)
       || classificationResult.classProbabilities[0];
 
+    // No attribution is computed here (it needs many extra model runs), so return no feature scores
+    // rather than placeholder numbers that would look like real measurements.
     return {
-      topFeatures: [
-        {
-          featureIndex: 1,
-          importance: 0.38,
-          description: `Primary foliar pathology feature associated with ${topClass?.displayName || 'selected disease'}`
-        },
-        {
-          featureIndex: 2,
-          importance: 0.24,
-          description: 'Surrounding chlorotic lesion boundary'
-        }
-      ],
-      summary: `Initial LIME attribution ready for ${topClass?.displayName || 'class ' + selectedClassIdx}. Click "Compute LIME Feature Attribution" for full perturbation analysis.`
+      topFeatures: [],
+      summary: `No explanation computed yet for ${topClass?.displayName || 'class ' + selectedClassIdx}. Use the button below to run a real LIME analysis on this photo.`
     };
   }
 

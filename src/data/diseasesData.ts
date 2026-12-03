@@ -1,4 +1,69 @@
-import type { DiseaseKnowledge, CropId } from '../models/types';
+/**
+ * Safety policy: no product doses and no named active ingredients here until each is backed by a cited,
+ * approved Indian source (CIB&RC label / ICAR / state agricultural university). Chemical advice points to the KVK.
+ *
+ * Source policy: an entry with `sources` was compared line by line with the listed extension publication
+ * on the `checked` date, and lines the source did not support were removed. Entries without `sources` are
+ * older curated text that has NOT been checked yet (the chat shows "source check pending" for them).
+ * The checked sources are US university extension guides (Indian sources such as TNAU and Vikaspedia
+ * could not be reached from the build environment); a local agriculture officer should confirm advice
+ * for Indian conditions.
+ */
+import type { DiseaseKnowledge, CropId, KnowledgeSource } from '../models/types';
+
+const CHECKED = '2026-12-03';
+
+const SRC = {
+  ukyVg25: {
+    title: 'Foliar Diseases of Tomato: Early Blight, Septoria Leaf Spot, Target Spot (PPFS-VG-25)',
+    publisher: 'University of Kentucky Cooperative Extension, Plant Pathology',
+    url: 'https://plantpathology.mgcafe.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-VG-25.pdf',
+    published: 'October 2025',
+    checked: CHECKED,
+  },
+  ukyVg52: {
+    title: 'Leaf Mold of Tomato (PPFS-VG-52)',
+    publisher: 'University of Kentucky Cooperative Extension, Plant Pathology',
+    url: 'https://plantpathology.mgcafe.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-VG-52.pdf',
+    published: 'August 2025',
+    checked: CHECKED,
+  },
+  ucipmSpiderMites: {
+    title: 'Pest Notes: Spider Mites (Publication 7405)',
+    publisher: 'UC Statewide IPM Program, University of California ANR',
+    url: 'https://ipm.ucanr.edu/home-and-landscape/spider-mites/',
+    published: 'Updated 12/2011',
+    checked: CHECKED,
+  },
+  ucipmTylcv: {
+    title: 'Tomato Yellow Leaf Curl — Tomato Pest Management Guidelines (Publication 3470)',
+    publisher: 'UC Statewide IPM Program, University of California ANR',
+    url: 'https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/',
+    published: 'Text updated 12/2013',
+    checked: CHECKED,
+  },
+  ucipmPotatoEarlyBlight: {
+    title: 'Early Blight — Potato Pest Management Guidelines (Publication 3463)',
+    publisher: 'UC Statewide IPM Program, University of California ANR',
+    url: 'https://ipm.ucanr.edu/agriculture/potato/early-blight/',
+    published: 'Text updated 08/2007',
+    checked: CHECKED,
+  },
+  ucipmPotatoLateBlight: {
+    title: 'Late Blight — Potato Pest Management Guidelines (Publication 3463)',
+    publisher: 'UC Statewide IPM Program, University of California ANR',
+    url: 'https://ipm.ucanr.edu/agriculture/potato/late-blight/',
+    published: 'Text updated 03/2019',
+    checked: CHECKED,
+  },
+  ucipmPepperPowderyMildew: {
+    title: 'Powdery Mildew — Peppers Pest Management Guidelines (Publication 3460)',
+    publisher: 'UC Statewide IPM Program, University of California ANR',
+    url: 'https://ipm.ucanr.edu/agriculture/peppers/powdery-mildew/',
+    published: 'Text updated 05/2010',
+    checked: CHECKED,
+  },
+} satisfies Record<string, KnowledgeSource>;
 
 export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
   'tomato-bacterial-spot': {
@@ -14,7 +79,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Remove and safely destroy heavily infected crop debris',
-      'Apply protective copper-based bactericides early in the cropping season',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which bactericide is approved for this crop and the correct dose',
       'Avoid working in wet fields or using overhead sprinkler irrigation'
     ],
     preventativeMeasures: [
@@ -26,23 +91,25 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
   'tomato-early-blight': {
     id: 'tomato-early-blight',
     cropId: 'tomato',
-    name: 'Tomato Early Blight',
-    scientificName: 'Alternaria solani',
-    description: 'A common fungal pathogen characterized by concentric target-pattern spots on older foliage.',
+    name: "Tomato Early Blight",
+    scientificName: "Alternaria spp.",
+    description: "A fungal leaf disease that starts on the older, lower leaves and is favoured by warm, wet weather.",
     commonSymptoms: [
-      'Concentric dark brown leaf spots with distinct target-like ring patterns',
-      'Symptoms appearing first on lower, older leaves near soil level',
-      'Chlorotic yellowing around leaf lesions leading to leaf drop'
+      'Spots appear first on the older, lower leaves',
+      'Small brown to black round or oval spots with rings inside, like a target',
+      'The leaf around the spots turns yellow or brown; leaves wither and drop'
     ],
     generalManagement: [
-      'Prune and discard infected lower foliage to reduce spore load',
-      'Apply organic or copper-based protective fungicides at first sign of spots',
-      'Maintain wide plant spacing (60 cm) to promote air circulation'
+      'Remove affected lower leaves and stake plants so leaves dry faster',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
+      'Water at the base of the plant; avoid overhead watering',
+      'Mulch the soil so rain does not splash spores onto the leaves'
     ],
     preventativeMeasures: [
-      'Mulch soil with straw or plastic to prevent soil splash onto leaves',
-      'Rotate crops with non-solanaceous families'
-    ]
+      'Rotate crops for 2 to 3 years, and do not follow with potato or brinjal (eggplant)',
+      'Control weeds, space plants for good air flow, and remove plant debris after harvest'
+    ],
+    sources: [SRC.ukyVg25]
   },
 
   'tomato-late-blight': {
@@ -59,7 +126,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     generalManagement: [
       'Uproot and destroy heavily infected plants immediately away from fields',
       'Switch from overhead sprinkler to base drip irrigation',
-      'Apply systemic or protective copper fungicides immediately to surrounding plants'
+      'This disease can spread within days in cool, wet weather; contact your local agriculture officer (KVK) quickly for an approved fungicide and dose'
     ],
     preventativeMeasures: [
       'Plant certified disease-resistant varieties',
@@ -70,106 +137,116 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
   'tomato-leaf-mold': {
     id: 'tomato-leaf-mold',
     cropId: 'tomato',
-    name: 'Tomato Leaf Mold',
-    scientificName: 'Passalora fulva',
-    description: 'A fungal disease thriving in high relative humidity environments, particularly in greenhouses.',
+    name: "Tomato Leaf Mold",
+    scientificName: "Passalora fulva",
+    description: "A fungal leaf disease most common in greenhouses and polyhouses, favoured by warm (above about 21 °C) and humid (above 85%) air.",
     commonSymptoms: [
-      'Pale green to pale yellow chlorotic spots on upper leaf surfaces',
-      'Olive-green to dark velvety downy mold underneath affected leaves',
-      'Withering and premature dropping of infected foliage'
+      'Pale green or yellow spots on the upper side of older leaves first',
+      'Green, velvet-like mould on the underside below the spots',
+      'Affected leaves turn brown and shrivel'
     ],
     generalManagement: [
-      'Increase greenhouse or field ventilation to keep relative humidity below 85%',
-      'Prune dense canopy leaves to enhance light and internal airflow'
+      'Ventilate the greenhouse and space plants to lower humidity',
+      'Prune and stake plants, and remove infected leaves',
+      'Water at the base of the plant; avoid overhead watering'
     ],
     preventativeMeasures: [
-      'Use resistant tomato cultivars (e.g. Fulvia-resistant lines)',
-      'Avoid late evening irrigation'
-    ]
+      'Grow resistant varieties',
+      'After the crop, remove plant debris (do not compost it) and clean stakes'
+    ],
+    sources: [SRC.ukyVg52]
   },
 
   'tomato-septoria-leaf-spot': {
     id: 'tomato-septoria-leaf-spot',
     cropId: 'tomato',
-    name: 'Tomato Septoria Leaf Spot',
-    scientificName: 'Septoria lycopersici',
-    description: 'A fungal leaf disease causing small, circular spots with dark margins and light gray centers.',
+    name: "Tomato Septoria Leaf Spot",
+    scientificName: "Septoria lycopersici",
+    description: "A fungal leaf disease that usually appears on the lower leaves after the first fruits set.",
     commonSymptoms: [
-      'Small circular leaf spots (1.5–3 mm) with tan centers and dark borders',
-      'Tiny black specks (pycnidia) visible inside the center of mature spots',
-      'Progressive defoliation moving from lower leaves upwards'
+      'Small round spots with grey-tan centres and dark edges, often with a yellow halo',
+      'Tiny black dots (spore bodies) inside the spots',
+      'Spots join together and leaves drop, starting with the lower leaves'
     ],
     generalManagement: [
-      'Strip affected lower leaves early in infection cycle',
-      'Apply protective Mancozeb or copper hydroxide foliar sprays'
+      'Remove affected lower leaves early',
+      'Stay out of the crop while leaves are wet: people, tools and insects moving through wet plants spread it',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose'
     ],
     preventativeMeasures: [
-      'Practice 3-year crop rotation',
-      'Keep field area clear of nightshade weeds'
-    ]
+      'Rotate crops for 2 to 3 years',
+      'Control weeds and remove plant debris after harvest'
+    ],
+    sources: [SRC.ukyVg25]
   },
 
   'tomato-spider-mites': {
     id: 'tomato-spider-mites',
     cropId: 'tomato',
-    name: 'Two-Spotted Spider Mite Damage',
-    scientificName: 'Tetranychus urticae',
-    description: 'Microscopic arachnid pests feeding on plant sap on the undersides of leaves.',
+    name: "Two-Spotted Spider Mite Damage",
+    scientificName: "Tetranychus urticae",
+    description: "Tiny mites that feed on the underside of leaves. They increase quickly in hot, dusty, dry conditions.",
     commonSymptoms: [
-      'Fine white to yellow stippling or speckling on upper leaf surfaces',
-      'Fine silky webbing visible on undersides of leaves and leaf axils',
-      'Foliage turning bronzed, dry, and brittle under heavy feeding'
+      'Fine pale speckling (stippling) on the leaves',
+      'Leaves turn yellow, bronze or reddish and may drop',
+      'Fine webbing and groups of tiny mites on the underside of leaves'
     ],
     generalManagement: [
-      'Spray leaf undersides with strong water streams to dislodge webbing',
-      'Apply insecticidal soap or 1% Neem oil foliar spray'
+      'Spray the underside of leaves with a strong stream of water',
+      'Water plants enough: water-stressed plants are hit harder',
+      'If mites keep spreading, ask your KVK about an approved mite control product and how to use it safely'
     ],
     preventativeMeasures: [
-      'Maintain adequate moisture; avoid dry, dusty field conditions',
-      'Release predatory mites (Phytoseiulus persimilis)'
-    ]
+      'Reduce dust on and around the plants',
+      'Avoid broad-spectrum insect sprays, which also kill the natural enemies of mites'
+    ],
+    sources: [SRC.ucipmSpiderMites]
   },
 
   'tomato-target-spot': {
     id: 'tomato-target-spot',
     cropId: 'tomato',
-    name: 'Tomato Target Spot',
-    scientificName: 'Corynespora cassiicola',
-    description: 'A fungal pathogen causing brown leaf spots with subtle concentric rings under warm, humid conditions.',
+    name: "Tomato Target Spot",
+    scientificName: "Corynespora cassiicola",
+    description: "A fungal leaf disease favoured by long leaf wetness (16 hours or more). It looks almost the same as early blight.",
     commonSymptoms: [
-      'Pinpoint brown spots expanding into circular target-patterned lesions',
-      'Yellow chlorotic halos surrounding necrotic spots',
-      'Premature blighting of foliage in dense plant canopies'
+      'Starts on older leaves inside the plant canopy',
+      'Pinpoint water-soaked spots turn brown, then develop light centres, dark edges and rings',
+      'Some varieties show yellow halos; easily confused with early blight or bacterial spot'
     ],
     generalManagement: [
-      'Prune lower dense foliage to lower canopy humidity',
-      'Apply Azoxystrobin or Chlorothalonil protective spray'
+      'Remove lower leaves and space plants so the canopy dries quickly',
+      'Water at the base of the plant; avoid overhead watering',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose'
     ],
     preventativeMeasures: [
-      'Clean crop residues post-harvest',
-      'Rotate with non-host crop families'
-    ]
+      'Remove or plough in crop debris after harvest',
+      'Rotate crops; no resistant varieties are known'
+    ],
+    sources: [SRC.ukyVg25]
   },
 
   'tomato-yellow-leaf-curl-virus': {
     id: 'tomato-yellow-leaf-curl-virus',
     cropId: 'tomato',
-    name: 'Tomato Yellow Leaf Curl Virus (TYLCV)',
-    scientificName: 'Begomovirus (TYLCV)',
-    description: 'A viral disease transmitted by silverleaf whiteflies (Bemisia tabaci).',
+    name: "Tomato Yellow Leaf Curl Virus (TYLCV)",
+    scientificName: "Tomato yellow leaf curl virus (geminivirus)",
+    description: "A virus spread by whiteflies (Bemisia) and by moving infected seedlings. Symptoms can take up to 3 weeks to appear.",
     commonSymptoms: [
-      'Upward curling and cupping of leaf margins with prominent yellowing',
-      'Marked reduction in leaf blade size and leaf puckering',
-      'Stunted overall plant growth and blossom drop'
+      'Small leaves that curl upward and crumple, with yellowing between the veins and at the edges',
+      'Stunted, upright, bushy plants with short gaps between leaves',
+      'Flowers drop and fruit yield falls sharply'
     ],
     generalManagement: [
-      'Promptly uproot and destroy viral-infected plants',
-      'Deploy yellow sticky traps to monitor whitefly vector populations'
+      'Pull out diseased plants early, while only a few are infected',
+      'Control weeds in and around the field',
+      'Manage whiteflies; ask your KVK which methods are approved'
     ],
     preventativeMeasures: [
-      'Plant TYLCV-resistant hybrid varieties',
-      'Use 50-mesh insect-proof netting over nursery beds'
-    ]
+      'Grow TYLCV-resistant varieties and plant virus-free, whitefly-free seedlings',
+      'Cover young plants with fine-mesh net to keep whiteflies out, and remove old crop residue'
+    ],
+    sources: [SRC.ucipmTylcv]
   },
 
   'tomato-mosaic-virus': {
@@ -220,45 +297,47 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
   'potato-early-blight': {
     id: 'potato-early-blight',
     cropId: 'potato',
-    name: 'Potato Early Blight',
-    scientificName: 'Alternaria solani',
-    description: 'Fungal leaf pathogen causing dark brown lesions with concentric target rings on potato foliage.',
+    name: "Potato Early Blight",
+    scientificName: "Alternaria solani",
+    description: "A fungal disease that starts on the oldest leaves, mainly on stressed or ageing plants. Warm, wet leaves favour it.",
     commonSymptoms: [
-      'Circular to angular dark brown necrotic lesions on foliage',
-      'Concentric target-like rings visible within mature lesions',
-      'Chlorotic yellowing around spots leading to premature leaf drop'
+      'Dark brown round to angular spots, about 3 to 4 mm, on the oldest leaves',
+      'Rings inside the spots, like a target',
+      'Badly infected leaves turn yellow and drop; tubers can get a brown, corky dry rot'
     ],
     generalManagement: [
-      'Remove and destroy infected haulms to prevent tuber infection',
-      'Apply protective copper or chlorothalonil fungicides early in development',
-      'Avoid overhead irrigation to minimize leaf wetness duration'
+      'Keep plants growing well: proper fertiliser and watering, and control other pests',
+      'Check the crop routinely and keep records',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose'
     ],
     preventativeMeasures: [
-      'Plant certified disease-free seed tubers',
-      'Practice 3-year crop rotation with non-solanaceous crops'
-    ]
+      'Where possible, grow later-maturing, longer-season varieties',
+      'Dew, rain or sprinklers that keep leaves wet favour infection'
+    ],
+    sources: [SRC.ucipmPotatoEarlyBlight]
   },
 
   'potato-late-blight': {
     id: 'potato-late-blight',
     cropId: 'potato',
-    name: 'Potato Late Blight',
-    scientificName: 'Phytophthora infestans',
-    description: 'Highly destructive oomycete disease capable of rapid defoliation under cool, humid weather.',
+    name: "Potato Late Blight",
+    scientificName: "Phytophthora infestans",
+    description: "A fast-spreading disease favoured by humidity above 90% and mild temperatures (about 10 to 26 °C).",
     commonSymptoms: [
-      'Water-soaked dark lesions spreading rapidly across leaves',
-      'White downy fungal-like growth on leaf undersides during moist mornings',
-      'Rapid rotting of stems and browning of canopy'
+      'Pale to dark green, water-soaked, irregular spots with a yellowish border',
+      'Spots grow fast and turn brown to purplish-black',
+      'White mould at the spot edges on the leaf underside in humid weather; tubers get a firm brown rot'
     ],
     generalManagement: [
-      'Apply preventive systemic fungicides (e.g. cymoxanil or dimethomorph)',
-      'Destroy volunteer potato plants and cull piles',
-      'Ensure hill soil coverage to protect developing tubers from spores'
+      'This disease can spread within days in cool, wet weather; contact your local agriculture officer (KVK) quickly for an approved fungicide and dose',
+      'Remove cull piles (heaps of discarded potatoes) and volunteer potato plants',
+      'Where blight occurred, kill the vines fully and wait 2 to 3 weeks before harvest'
     ],
     preventativeMeasures: [
-      'Plant late blight-resistant potato cultivars',
-      'Ensure wide row spacing to facilitate air circulation'
-    ]
+      'Plant certified seed tubers',
+      'Allow good air movement so leaves dry every day; overhead watering can favour the disease'
+    ],
+    sources: [SRC.ucipmPotatoLateBlight]
   },
 
   'potato-healthy': {
@@ -297,7 +376,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Extensive yellowing and defoliation under warm, wet conditions'
     ],
     generalManagement: [
-      'Apply protective copper bactericide sprays mixed with mancozeb',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which bactericide is approved for this crop and the correct dose',
       'Avoid working among wet plants to prevent mechanical bacterial transmission',
       'Remove and destroy infected plant residues post-harvest'
     ],
@@ -343,7 +422,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Sunken scabby spots on green and ripe chilli pods'
     ],
     generalManagement: [
-      'Apply copper oxychloride (2 g/L) or copper hydroxide protective bactericides',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which bactericide is approved for this crop and the correct dose',
       'Avoid handling wet plants or using overhead sprinkler irrigation',
       'Safely remove and bury severely infected crop residue'
     ],
@@ -365,12 +444,12 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Extensive leaf chlorosis and leaf drop under warm, humid conditions'
     ],
     generalManagement: [
-      'Apply carbendazim (1 g/L) or difenoconazole (0.5 mL/L) at 10-12 day intervals',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Collect and safely burn fallen infected foliage to reduce inoculum',
       'Ensure good canopy airflow through proper plant spacing'
     ],
     preventativeMeasures: [
-      'Treat seeds prior to sowing with trichoderma or thiram',
+      'Use certified disease-free seed; ask your KVK about an approved seed treatment',
       'Avoid planting in low-lying, poorly drained fields'
     ]
   },
@@ -388,7 +467,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Deploy yellow sticky traps (15-20 per acre) to monitor and suppress whitefly vectors',
-      'Apply systemic insecticides such as imidacloprid (0.5 mL/L) or acetamiprid for vector suppression',
+      'Control whiteflies and thrips, which spread the virus; ask your KVK which insect control is approved and safe for chilli',
       'Rogue out and destroy infected viral reservoir plants immediately'
     ],
     preventativeMeasures: [
@@ -431,7 +510,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ],
     generalManagement: [
       'Conduct soil and foliar tissue testing to identify exact element deficiency',
-      'Apply foliar spray of balanced micronutrient mixture (chelated Fe, Zn, Boron, Mg)',
+      'Get a soil test (Soil Health Card) and apply nutrients only as advised by your KVK',
       'Side-dress with well-rotted compost and balanced water-soluble NPK fertilizers'
     ],
     preventativeMeasures: [
@@ -465,23 +544,24 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
   'chilli-powdery-mildew': {
     id: 'chilli-powdery-mildew',
     cropId: 'chilli',
-    name: 'Chilli Powdery Mildew',
-    scientificName: 'Leveillula taurica',
-    description: 'Obligate fungal pathogen flourishing under warm, dry days and humid nights, causing white patches on leaf undersides.',
+    name: "Chilli Powdery Mildew",
+    scientificName: "Leveillula taurica",
+    description: "A fungal disease of pepper and chilli leaves. High humidity favours it, and it can infect over a wide temperature range (about 18 to 33 °C).",
     commonSymptoms: [
-      'White powdery fungal patches on the undersides of leaves',
-      'Corresponding pale yellow or chlorotic blotches on upper leaf surfaces',
-      'Curling of leaf margins and premature shedding of older leaves'
+      'White powdery patches, mostly on the underside of leaves',
+      'Yellow or brown patches on the upper side, above the infected area',
+      'Leaf edges roll upward; leaves drop and fruit left exposed can get sunburnt'
     ],
     generalManagement: [
-      'Apply wettable sulfur (2 g/L) or hexaconazole / myclobutanil at earliest symptom onset',
-      'Ensure adequate plant spacing to facilitate air circulation throughout the crop canopy',
-      'Avoid excessive nitrogen fertilization which produces overly succulent foliage'
+      'Check plants regularly, especially in warm weather, so you can act early',
+      'Keep the field and its surroundings clean and weed-free (this alone may not be enough)',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose'
     ],
     preventativeMeasures: [
-      'Cultivate partially resistant chilli varieties in high-risk zones',
-      'Collect and safely compost or destroy fallen defoliated leaves'
-    ]
+      'Few varieties have good resistance; ask your KVK about varieties suited to your area',
+      'Remove weeds around the field: the fungus has many host plants'
+    ],
+    sources: [SRC.ucipmPepperPowderyMildew]
   },
 
   'chilli-white-spot': {
@@ -496,12 +576,12 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Dieback of twigs from branch tips downward'
     ],
     generalManagement: [
-      'Spray propiconazole (0.5 mL/L), azoxystrobin (1 mL/L), or copper oxychloride (2.5 g/L)',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Remove and destroy infected fruits and twigs to prevent spore dissemination',
       'Harvest ripe chilli pods promptly to minimize field exposure'
     ],
     preventativeMeasures: [
-      'Treat seed with carbendazim or thiram (2 g/kg seed) before sowing',
+      'Use certified disease-free seed; ask your KVK about an approved seed treatment',
       'Avoid overhead sprinkler irrigation during flowering and fruit ripening'
     ]
   },
@@ -521,7 +601,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Severe chlorosis and leaf death in susceptible maize lines'
     ],
     generalManagement: [
-      'Apply foliar strobilurin or triazole fungicides if pustules appear pre-tassel',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Ensure balanced soil nutrition to support natural plant defense'
     ],
     preventativeMeasures: [
@@ -542,7 +622,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Extensive blighting of entire leaves during grain fill'
     ],
     generalManagement: [
-      'Apply protective fungicides if disease appears prior to silk emergence',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Plow down infected residue to accelerate decomposition'
     ],
     preventativeMeasures: [
@@ -563,7 +643,7 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Premature canopy senescence leading to reduced grain yield'
     ],
     generalManagement: [
-      'Foliar fungicide application at VT-R1 growth stages if threshold exceeded',
+      'If spots keep spreading, ask your local agriculture officer (KVK) which fungicide is approved for this crop and the correct dose',
       'Improve field drainage to reduce canopy humidity'
     ],
     preventativeMeasures: [

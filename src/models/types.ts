@@ -23,6 +23,21 @@ export interface DiseaseKnowledge {
   commonSymptoms: string[];
   generalManagement: string[];
   preventativeMeasures: string[];
+  /**
+   * Published extension sources this entry was checked against, line by line.
+   * Empty or missing means the entry has NOT been checked against a source yet.
+   */
+  sources?: KnowledgeSource[];
+}
+
+export interface KnowledgeSource {
+  title: string;
+  publisher: string;
+  url: string;
+  /** Date the source itself shows (as printed on it). */
+  published: string;
+  /** Date we last read the source and compared the entry with it (YYYY-MM-DD). */
+  checked: string;
 }
 
 export interface ImageQualityStatus {
@@ -117,8 +132,17 @@ export interface ClassifierModelInfo {
   modelName: string;
   version: string;
   checkpoint: string;
-  plantVillageAccuracy: number;
-  plantDocAccuracy: number;
+  /** Lab-photo (PlantVillage-style) accuracy in %, or null when no documented evaluation exists. */
+  plantVillageAccuracy: number | null;
+  /** Field-photo (PlantDoc-style) accuracy in %, or null when no documented evaluation exists. */
+  plantDocAccuracy: number | null;
+  /**
+   * 'field-tested'  – documented evaluation exists in this repo.
+   * 'experimental'  – third-party or untested model; results must be confirmed by an expert.
+   */
+  evaluationStatus?: 'field-tested' | 'experimental';
+  /** Plain-language note on where the figures come from (or why there are none). */
+  evaluationNote?: string;
   description: string;
   executionProvider: string;
   inputShape: number[];

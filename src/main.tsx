@@ -2,6 +2,7 @@ import { Component, StrictMode, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
+import { registerServiceWorker } from './utils/offline';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -46,6 +47,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
                   if ('caches' in window) {
                     caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
                   }
+                  navigator.serviceWorker?.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
                 } catch {
                   // ignore
                 }
@@ -71,3 +73,5 @@ createRoot(document.getElementById('root')!).render(
     </ErrorBoundary>
   </StrictMode>,
 );
+
+registerServiceWorker();

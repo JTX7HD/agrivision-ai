@@ -3,6 +3,7 @@ import type {
   PipelineStageStatus,
   DetectedLeafAnalysis,
   LeafDetection,
+  LeafSegmentation,
   ImageQualityStatus
 } from '../../models/types';
 import { getCropById } from '../../data/cropsData';
@@ -63,7 +64,7 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
     imageDataUrl: string,
     options: PipelineRunOptions
   ): Promise<FullAnalysisResult> {
-    const { cropId, onProgress } = options;
+    const { cropId, onProgress, enableSegmentation = true } = options;
     const crop = getCropById(cropId);
     const scanId = `scan-${Date.now().toString().slice(-6)}`;
     const timestamp = new Date().toISOString();
@@ -158,10 +159,17 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
     };
     onProgress?.(stageSegmentation);
 
-    const segmentation = await this.segmenter.segmentLeaf(imageDataUrl, primaryDetection);
+    // SAM only feeds the diagnostics view (the classifier always uses the full photo), so the app can
+    // skip it during a scan and run it on demand. Saves ~20 MB of downloads and several seconds per scan.
+    const segmentation: LeafSegmentation = enableSegmentation
+      ? await this.segmenter.segmentLeaf(imageDataUrl, primaryDetection)
+      : { detectionId: primaryDetection.id, isRealSAM: false };
 
     stageSegmentation.status = 'completed';
-    if (segmentation.isRealSAM && segmentation.iou !== undefined) {
+    if (!enableSegmentation) {
+      stageSegmentation.durationMs = 0;
+      stageSegmentation.outputSummary = 'Skipped to save data. Open "How the AI decided" on the result to view the leaf outline.';
+    } else if (segmentation.isRealSAM && segmentation.iou !== undefined) {
       stageSegmentation.durationMs = segmentation.inferenceTimeMs || 90;
       stageSegmentation.outputSummary = `MobileSAM isolated leaf contour (IoU: ${(segmentation.iou * 100).toFixed(1)}%, Area: ${((segmentation.areaRatio || 0.85) * 100).toFixed(1)}%).`;
     } else {

@@ -6,14 +6,19 @@ export const useCameraStream = () => {
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
+  // Always-current handle on the live stream, so cleanup never works from a stale closure.
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const releaseStream = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+  };
 
   const stopCamera = useCallback(() => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-    }
+    releaseStream();
+    setStream(null);
     setIsCameraActive(false);
-  }, [stream]);
+  }, []);
 
   const startCamera = useCallback(async () => {
     setCameraError(null);
@@ -23,9 +28,7 @@ export const useCameraStream = () => {
     }
 
     try {
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
-      }
+      releaseStream();
 
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -36,13 +39,11 @@ export const useCameraStream = () => {
         audio: false
       });
 
+      streamRef.current = mediaStream;
       setStream(mediaStream);
       setIsCameraActive(true);
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-        await videoRef.current.play().catch((err) => console.warn('Autoplay prevented:', err));
-      }
+      // The <video> element is only rendered once isCameraActive is true, so the stream is
+      // attached in the effect below (after that render) rather than here.
       return true;
     } catch (err: any) {
       console.error('Camera access error:', err);
@@ -56,7 +57,7 @@ export const useCameraStream = () => {
       setIsCameraActive(false);
       return false;
     }
-  }, [facingMode, stream]);
+  }, [facingMode]);
 
   const toggleFacingMode = () => {
     setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'));
@@ -68,11 +69,16 @@ export const useCameraStream = () => {
     }
   }, [facingMode]);
 
+  // Attach the stream once the <video> element exists.
   useEffect(() => {
-    return () => {
-      stopCamera();
-    };
-  }, []);
+    const video = videoRef.current;
+    if (!video || !stream || !isCameraActive) return;
+    if (video.srcObject !== stream) video.srcObject = stream;
+    video.play().catch((err) => console.warn('Autoplay prevented:', err));
+  }, [stream, isCameraActive]);
+
+  // Turn the camera off when the screen using it goes away.
+  useEffect(() => releaseStream, []);
 
   const capturePhoto = useCallback((): string | null => {
     if (!videoRef.current || !isCameraActive) return null;

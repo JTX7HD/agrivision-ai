@@ -8,15 +8,17 @@ import { getCropClassifierAdapter, TomatoClassifierAdapter } from './cropAdapter
  * Baseline Production Candidate Classifier: MobileNetV3 V2 (Tomato)
  * Checkpoint: best_tomato_mobilenetv3_v2.pth
  * Benchmark Evaluations:
- * - PlantVillage test accuracy: 99.56%
- * - PlantDoc test accuracy: 47.54%
+ * - PlantVillage sample: 100/100; PlantDoc field sample: 29/63 (46.0%)
+ *   Source: docs/FIELD_ACCURACY_AUDIT_2026-11-15.md
  */
 export const MOBILENETV3_V2_METADATA: ClassifierModelInfo = {
   modelName: 'MobileNetV3 V2',
   version: '2.0-baseline',
   checkpoint: 'best_tomato_mobilenetv3_v2.pth',
-  plantVillageAccuracy: 99.56,
-  plantDocAccuracy: 47.54,
+  plantVillageAccuracy: 100,
+  plantDocAccuracy: 46.0,
+  evaluationStatus: 'field-tested',
+  evaluationNote: 'PlantVillage sample 100/100 and PlantDoc field sample 29/63 (46.0%), from docs/FIELD_ACCURACY_AUDIT_2026-11-15.md. Field accuracy is low; treat results as a first opinion.',
   description: 'MobileNetV3 V2 baseline production classifier trained for tomato leaf pathology identification.',
   executionProvider: 'ONNX Runtime WebAssembly (WASM)',
   inputShape: [1, 3, 224, 224],

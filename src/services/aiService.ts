@@ -20,7 +20,9 @@ export const analyzeLeafPipeline = async (
 ): Promise<FullAnalysisResult> => {
   return await defaultPipelineOrchestrator.run(imageDataUrl, {
     cropId,
-    onProgress
+    onProgress,
+    // Leaf outline (MobileSAM) is loaded on demand from the results page.
+    enableSegmentation: false
   });
 };
 

@@ -1,10 +1,96 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------
+   AgriVision design tokens
+   One calm neutral canvas, one confident field-green accent,
+   semantic colours reserved for status (healthy / caution / risk).
+--------------------------------------------------------- */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gurmukhi", "Noto Sans Gujarati",
+    "Noto Sans Oriya", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada",
+    "Noto Sans Malayalam", "Noto Nastaliq Urdu", "Noto Sans Arabic", "Noto Sans Ol Chiki",
+    "Noto Sans Meetei Mayek", sans-serif;
+  --font-display: "Manrope", var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-canvas: #f6f6f2;
+  --color-surface: #ffffff;
+  --color-subtle: #efefe9;
+  --color-line: #e4e3dc;
+  --color-line-strong: #d2d0c6;
+
+  --color-ink: #141a15;
+  --color-ink-2: #4b524c;
+  --color-ink-3: #7c837d;
+
+  --color-brand: #1f6b43;
+  --color-brand-strong: #164f32;
+  --color-brand-soft: #e6f0e9;
+  --color-brand-ink: #0e3a24;
+  --color-lime: #b9e07a;
+
+  --color-warn: #9a5b00;
+  --color-warn-soft: #fbf1df;
+  --color-danger: #b42318;
+  --color-danger-soft: #fcebe9;
+  --color-info: #1d5f8c;
+  --color-info-soft: #e7f0f7;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+
+  --shadow-soft: 0 1px 2px rgb(20 26 21 / 0.04), 0 4px 16px -4px rgb(20 26 21 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(20 26 21 / 0.04), 0 16px 40px -12px rgb(20 26 21 / 0.18);
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  --animate-scan: scan-line 2.4s ease-in-out infinite alternate;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    /* end on `none` so animated wrappers don't become containing blocks for fixed modals */
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scan-line {
+    0% { top: 4%; }
+    100% { top: 94%; }
+  }
+}
+
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
   body {
-    @apply bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500 selection:text-slate-950 font-sans min-h-screen;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    font-family: 'Manrope', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Gurmukhi', 'Noto Sans Gujarati', 'Noto Sans Oriya', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Nastaliq Urdu', 'Noto Sans Arabic', 'Noto Sans Ol Chiki', 'Noto Sans Meetei Mayek', sans-serif;
+    @apply bg-canvas text-ink antialiased font-sans min-h-screen;
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    @apply bg-brand text-white;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .pb-safe-nav {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -18,28 +104,28 @@
   display: inline-block;
 }
 
-/* Custom smooth animations & focus outlines */
-.animate-scan-line {
-  animation: scanLine 2s ease-in-out infinite alternate;
-}
-
-@keyframes scanLine {
-  0% { top: 5%; }
-  100% { top: 90%; }
-}
-
-/* Custom scrollbars */
+/* Quiet scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 4px;
+  background: var(--color-line-strong);
+  border-radius: 999px;
+  border: 3px solid var(--color-canvas);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #16a34a;
+  background: var(--color-ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
