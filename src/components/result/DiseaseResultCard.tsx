@@ -253,10 +253,11 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
         </Notice>
       )}
 
-      {isHealthy && !isUncertain && (
-        <Notice tone="info" icon={ShieldAlert} title="Worth a second look">
-          AI can miss early spots, mites under the leaf, or virus mottling in outdoor light. Check the underside of
-          leaves and nearby plants, and take another photo in 2–3 days.
+      {isHealthy && (
+        <Notice tone="info" icon={ShieldAlert} title="Looks healthy, but worth a second look">
+          If you see spots, yellowing or curling, check again with a clear photo or ask an expert. AI can miss early
+          spots, mites under the leaf, or virus mottling in outdoor light, so also check the underside of leaves and
+          nearby plants, and take another photo in 2–3 days.
         </Notice>
       )}
 
