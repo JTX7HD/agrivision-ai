@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
-  Info, ChevronRight, ArrowRight, Menu, X, RotateCcw, FileText, Download,
-  ExternalLink, MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
+  Info, ChevronRight, ArrowRight, Menu, X, RotateCcw, Download,
+  MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
   CalendarClock, Cpu, Languages, ShieldCheck, Trash2, AlertTriangle, ArrowLeft,
 } from "lucide-react";
 import type { CropId, FullAnalysisResult, ScanItem, PipelineStageStatus } from "./models/types";
@@ -21,13 +21,14 @@ import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
 import { AgriChatPanel } from "./components/chat/AgriChatPanel";
 import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
+import { SciFiAbout, type SciFiCrop } from "./components/about/SciFiAbout";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import type { TranslationDictionary } from "./i18n/types";
 import {
   Button, Card, Disclosure, Eyebrow, LeafMark, Notice, PageHeader, Pill, SectionTitle, Thumb,
 } from "./components/ui/primitives";
-import { buttonClasses, cn } from "./components/ui/styles";
+import { cn } from "./components/ui/styles";
 import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/assessmentStatus";
 
 /* ---------------------------------------------------------
@@ -1013,92 +1014,29 @@ function HistoryView({
 --------------------------------------------------------- */
 function AboutView() {
   const { t } = useTranslation();
-  const pipeline = ["Your photo", "Find the leaf", "Separate leaf", "Check for disease", "Guidance"];
-  const methods = [
-    { t: "YOLO11", d: "Locates the leaf within the photo." },
-    { t: "MobileSAM", d: "Separates the leaf from its background." },
-    { t: "MobileNetV3", d: "Identifies the likely condition, on-device." },
-    { t: "LIME", d: "Shows which parts of the leaf drove the result." },
-  ];
+  const crops: SciFiCrop[] = CROPS_DATA.map((crop) => ({
+    id: crop.id,
+    icon: crop.icon,
+    label: cropLabel(t, crop.id, crop.name),
+    scientificName: crop.scientificName,
+    supported: crop.supported,
+    count: crop.commonDiseasesCount,
+  }));
 
   return (
-    <div className="max-w-4xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
-      <PageHeader title={t.about.title} subtitle={t.about.desc} />
+    <div>
+      <SciFiAbout
+        title={t.about.title}
+        desc={t.about.desc}
+        howScanWorks={t.about.howScanWorks}
+        methodology={t.about.methodology}
+        researchBasis={t.about.researchBasis}
+        researchDesc={t.about.researchDesc}
+        crops={crops}
+        reportPdf={REPORT_PDF}
+      />
 
-      <section className="mb-12">
-        <SectionTitle title={t.about.howScanWorks} />
-        <ol className="flex flex-wrap items-center gap-2">
-          {pipeline.map((p, i) => (
-            <React.Fragment key={p}>
-              <li className="h-10 pl-1.5 pr-4 rounded-full bg-surface border border-line flex items-center gap-2 text-sm font-medium text-ink">
-                <span className="w-7 h-7 rounded-full bg-subtle text-ink-2 text-xs font-bold flex items-center justify-center">{i + 1}</span>
-                {p}
-              </li>
-              {i < pipeline.length - 1 && <ChevronRight size={16} className="text-ink-3" aria-hidden />}
-            </React.Fragment>
-          ))}
-        </ol>
-      </section>
-
-      <section className="mb-12">
-        <SectionTitle title="Crop coverage" subtitle="Supported today and on the roadmap." />
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {CROPS_DATA.map((crop) => (
-            <Card key={crop.id} className={cn("p-4", !crop.supported && "bg-transparent border-dashed")}>
-              <div className="flex items-start justify-between">
-                <span className="text-2xl">{crop.icon}</span>
-                {crop.supported
-                  ? <Pill tone="brand">{crop.commonDiseasesCount} conditions</Pill>
-                  : <Pill>Coming soon</Pill>}
-              </div>
-              <p className="mt-4 font-semibold text-ink">{cropLabel(t, crop.id, crop.name)}</p>
-              <p className="text-xs italic text-ink-3">{crop.scientificName}</p>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      <section className="mb-12">
-        <SectionTitle title={t.about.methodology} />
-        <div className="grid sm:grid-cols-2 gap-px bg-line border border-line rounded-3xl overflow-hidden">
-          {methods.map((m) => (
-            <div key={m.t} className="bg-surface p-5">
-              <p className="font-mono text-[13px] font-semibold text-brand">{m.t}</p>
-              <p className="text-sm text-ink-2 mt-1">{m.d}</p>
-            </div>
-          ))}
-        </div>
-        <Notice tone="neutral" className="mt-4" title={t.about.researchBasis}>{t.about.researchDesc}</Notice>
-      </section>
-
-      <section className="mb-12">
-        <Card className="p-6 sm:p-8">
-          <div className="flex items-start gap-4">
-            <span className="w-11 h-11 rounded-2xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
-              <FileText size={20} />
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-lg font-bold text-ink">Project report & technical specification</h2>
-              <p className="text-sm text-ink-2 mt-1 leading-relaxed">
-                The complete 56-page B.Tech capstone report (APJ Abdul Kalam Technological University) covering requirements,
-                architecture, MobileNetV3 / YOLO models, image-quality gating and LIME explainability.
-              </p>
-              <div className="flex flex-wrap gap-2 mt-5">
-                <a href={REPORT_PDF} download="AgriVision_AI_Project_Report.pdf" className={buttonClasses("primary", "sm")}>
-                  <Download size={14} /> Report PDF · 3.8 MB
-                </a>
-                <a href="/project_report.html" target="_blank" rel="noopener noreferrer" className={buttonClasses("secondary", "sm")}>
-                  <ExternalLink size={14} /> Read online
-                </a>
-                <a href="/AgriVision_AI_Implementation_Report.md" download="AgriVision_AI_Implementation_Report.md" className={buttonClasses("ghost", "sm")}>
-                  <FileText size={14} /> Technical spec (.md)
-                </a>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </section>
-
+      <div className="max-w-4xl mx-auto px-5 pt-10">
       <Disclosure
         icon={Cpu}
         title="Model training console"
@@ -1106,6 +1044,7 @@ function AboutView() {
       >
         <TrainingControlPanel />
       </Disclosure>
+      </div>
     </div>
   );
 }
