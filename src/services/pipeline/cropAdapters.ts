@@ -25,11 +25,30 @@ export interface ICropClassifierAdapter {
   readonly modelInfo: ClassifierModelInfo;
   readonly supportedClasses: ClassMappingEntry[];
   classify(imageDataUrl: string, uncertaintyConfig?: ResultFormatterOptions): Promise<FormattedONNXResult>;
+  /**
+   * Optional: re-run only the model that produced `reference` (for adapters that combine several models),
+   * so explanations perturb one model instead of switching between models.
+   */
+  classifyWithSameModel?(imageDataUrl: string, reference: FormattedONNXResult): Promise<FormattedONNXResult>;
   mapClassIndexToDisease(classIndex: number): DiseaseKnowledge;
 }
 
+const TOMATO_MAIN_MODEL = '/models/tomato_mobilenetv3_v2.onnx';
 /**
- * Production Candidate Tomato Classifier Adapter (MobileNetV3 V2)
+ * Healthy-leaf check: a copy of the main model fine-tuned on field photos (phone-camera and background augmentation).
+ * The main model almost never answers "Healthy" on real field photos; this one does.
+ * Rule ("Fix B"): if the check model's top answer is Healthy with at least HEALTHY_CHECK_MIN_PERCENT, show its result;
+ * otherwise show the main model's result. Threshold chosen on PlantDoc validation photos, measured with this
+ * browser preprocessing (the check model reacts more than the main model to how the browser resizes photos).
+ * Tested in the browser: PlantDoc field test 63/96 (main model alone 62), 323 Pakistan field photos 121 (main 105;
+ * all 16 of its "Healthy" answers there were right), lab photos 84/84. See docs/TOMATO_FIELD_CANDIDATE_RESULTS_2026-12-03.md.
+ */
+export const TOMATO_HEALTHY_CHECK_MODEL = '/models/tomato_field_healthy_check.onnx';
+const TOMATO_HEALTHY_INDEX = 9;
+const HEALTHY_CHECK_MIN_PERCENT = 60;
+
+/**
+ * Production Candidate Tomato Classifier Adapter (MobileNetV3 V2 + healthy-leaf check)
  */
 export class TomatoClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'tomato';
@@ -38,31 +57,52 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
 
   public readonly modelInfo: ClassifierModelInfo = {
     modelName: 'MobileNetV3 V2',
-    version: '2.0-baseline',
+    version: '2.1-healthy-check',
     checkpoint: 'best_tomato_mobilenetv3_v2.pth',
     plantVillageAccuracy: 100,
     plantDocAccuracy: 46.0,
     evaluationStatus: 'field-tested',
-    evaluationNote: 'PlantVillage sample 100/100 and PlantDoc field sample 29/63 (46.0%), from docs/FIELD_ACCURACY_AUDIT_2026-11-15.md. Field accuracy is low; treat results as a first opinion.',
-    description: 'Production tomato foliar disease classifier with dual-domain regularization and uncertainty gating.',
+    evaluationNote: 'PlantVillage sample 100/100 and PlantDoc field sample 29/63 (46.0%), from docs/FIELD_ACCURACY_AUDIT_2026-11-15.md. With the healthy-leaf check (2026-12-03, measured in the browser): PlantDoc field test 63/96, 323 Pakistan field photos 121/323 (37.5%, labels not expert-checked). Field accuracy is low; treat results as a first opinion.',
+    description: 'Production tomato foliar disease classifier with a field-trained healthy-leaf check and uncertainty gating.',
     executionProvider: 'ONNX Runtime WebAssembly (WASM)',
     inputShape: [1, 3, 224, 224],
     outputShape: [1, 10]
   };
 
-  public async classify(
-    imageDataUrl: string,
-    uncertaintyConfig?: ResultFormatterOptions
-  ): Promise<FormattedONNXResult> {
-    return await runONNXInference(imageDataUrl, '/models/tomato_mobilenetv3_v2.onnx', {
+  private runModel(imageDataUrl: string, modelPath: string, uncertaintyConfig?: ResultFormatterOptions): Promise<FormattedONNXResult> {
+    const label = modelPath === TOMATO_HEALTHY_CHECK_MODEL ? 'MobileNetV3 field healthy-leaf check' : this.modelInfo.modelName;
+    return runONNXInference(imageDataUrl, modelPath, {
       ...uncertaintyConfig,
-      modelName: `${this.modelInfo.modelName} (/models/tomato_mobilenetv3_v2.onnx)`,
+      modelName: `${label} (${modelPath})`,
       normalization: 'imagenet',
       expectedClassCount: 10,
       hasSoftmax: false,
       supportedClasses: this.supportedClasses,
       mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
     });
+  }
+
+  public async classify(
+    imageDataUrl: string,
+    uncertaintyConfig?: ResultFormatterOptions
+  ): Promise<FormattedONNXResult> {
+    // 1. Healthy-leaf check. If its model cannot load (e.g. offline before first download), fall back to the main model.
+    try {
+      const check = await this.runModel(imageDataUrl, TOMATO_HEALTHY_CHECK_MODEL, uncertaintyConfig);
+      if (check.predictedClassIndex === TOMATO_HEALTHY_INDEX && check.topConfidence >= HEALTHY_CHECK_MIN_PERCENT) {
+        return check;
+      }
+    } catch (err) {
+      console.warn('[AgriVision AI] Healthy-leaf check unavailable; using the main tomato model only.', err);
+    }
+
+    // 2. Main disease model.
+    return this.runModel(imageDataUrl, TOMATO_MAIN_MODEL, uncertaintyConfig);
+  }
+
+  public classifyWithSameModel(imageDataUrl: string, reference: FormattedONNXResult): Promise<FormattedONNXResult> {
+    const path = reference.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL) ? TOMATO_HEALTHY_CHECK_MODEL : TOMATO_MAIN_MODEL;
+    return this.runModel(imageDataUrl, path);
   }
 
   public mapClassIndexToDisease(classIndex: number): DiseaseKnowledge {

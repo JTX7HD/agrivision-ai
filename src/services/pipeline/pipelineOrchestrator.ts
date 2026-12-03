@@ -11,7 +11,7 @@ import { validateImageQuality } from '../onnx/imageQualityCheck';
 import { defaultLeafDetector } from './leafDetectionService';
 import { defaultLeafSegmenter } from './leafSegmentationService';
 import { defaultDiseaseClassifier } from './diseaseClassifierService';
-import { getCropClassifierAdapter } from './cropAdapters';
+import { getCropClassifierAdapter, TOMATO_HEALTHY_CHECK_MODEL } from './cropAdapters';
 import { defaultExplainabilityEngine } from '../explainability/limeExplainer';
 import type {
   ILeafDetector,
@@ -287,9 +287,12 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
       explanation: limeExplanation,
       classifierInfo: adapter.modelInfo,
       onnxInfo: {
-        modelPath: (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2.onnx',
+        modelPath: classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL)
+          ? TOMATO_HEALTHY_CHECK_MODEL
+          : (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2.onnx',
         modelName: classificationResult.modelName,
-        fileSizeBytes: cropId === 'potato' ? 21798793 : cropId === 'chilli' ? 6191953 : 17142352,
+        fileSizeBytes: cropId === 'potato' ? 21798793 : cropId === 'chilli' ? 6191953
+          : classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL) ? 16851600 : 17142352,
         inputShape: adapter.modelInfo.inputShape,
         outputShape: adapter.modelInfo.outputShape,
         executionProvider: 'ONNX Runtime WebAssembly (WASM)',

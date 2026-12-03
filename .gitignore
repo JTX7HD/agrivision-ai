@@ -35,3 +35,4 @@ data/corrections/images/
 *.njsproj
 *.sln
 *.sw?
+data/external_field/

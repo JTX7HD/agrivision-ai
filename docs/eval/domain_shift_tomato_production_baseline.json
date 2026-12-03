@@ -1,0 +1,464 @@
+{
+ "PlantDoc train split (field)": {
+  "n": 672,
+  "correct": 468,
+  "accuracy": 0.6964285714285714,
+  "macro_f1_present_classes": 0.7124929938719315,
+  "ece": 0.04727509431182402,
+  "wrong_with_confidence_over_90": 14,
+  "uncertain_rule": {
+   "wrong_total": 204,
+   "wrong_flagged": 127,
+   "correct_total": 468,
+   "correct_flagged": 79
+  },
+  "per_class": [
+   {
+    "class": "Bacterial Spot",
+    "support": 100,
+    "correct": 55,
+    "precision": 0.5612244897959183,
+    "recall": 0.55,
+    "f1": 0.5555555555555555
+   },
+   {
+    "class": "Early Blight",
+    "support": 79,
+    "correct": 56,
+    "precision": 0.7272727272727273,
+    "recall": 0.7088607594936709,
+    "f1": 0.717948717948718
+   },
+   {
+    "class": "Late Blight",
+    "support": 100,
+    "correct": 93,
+    "precision": 0.788135593220339,
+    "recall": 0.93,
+    "f1": 0.8532110091743119
+   },
+   {
+    "class": "Leaf Mold",
+    "support": 85,
+    "correct": 58,
+    "precision": 0.7733333333333333,
+    "recall": 0.6823529411764706,
+    "f1": 0.725
+   },
+   {
+    "class": "Septoria Leaf Spot",
+    "support": 138,
+    "correct": 114,
+    "precision": 0.6867469879518072,
+    "recall": 0.8260869565217391,
+    "f1": 0.75
+   },
+   {
+    "class": "Spider Mites",
+    "support": 2,
+    "correct": 0,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   },
+   {
+    "class": "Target Spot",
+    "support": 0,
+    "correct": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+   },
+   {
+    "class": "Yellow Leaf Curl Virus",
+    "support": 69,
+    "correct": 67,
+    "precision": 0.7528089887640449,
+    "recall": 0.9710144927536232,
+    "f1": 0.8481012658227848
+   },
+   {
+    "class": "Mosaic Virus",
+    "support": 44,
+    "correct": 25,
+    "precision": 0.5102040816326531,
+    "recall": 0.5681818181818182,
+    "f1": 0.5376344086021506
+   },
+   {
+    "class": "Healthy",
+    "support": 55,
+    "correct": 0,
+    "precision": null,
+    "recall": 0.0,
+    "f1": null
+   }
+  ],
+  "confusion_matrix": [
+   [
+    55,
+    6,
+    4,
+    6,
+    27,
+    0,
+    0,
+    0,
+    2,
+    0
+   ],
+   [
+    6,
+    56,
+    3,
+    2,
+    11,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   [
+    4,
+    1,
+    93,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    3,
+    3,
+    12,
+    58,
+    4,
+    0,
+    0,
+    2,
+    3,
+    0
+   ],
+   [
+    16,
+    7,
+    0,
+    1,
+    114,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    0,
+    67,
+    0,
+    0
+   ],
+   [
+    2,
+    3,
+    0,
+    2,
+    1,
+    0,
+    0,
+    11,
+    25,
+    0
+   ],
+   [
+    10,
+    0,
+    6,
+    5,
+    7,
+    0,
+    0,
+    8,
+    19,
+    0
+   ]
+  ],
+  "labels": [
+   "Bacterial Spot",
+   "Early Blight",
+   "Late Blight",
+   "Leaf Mold",
+   "Septoria Leaf Spot",
+   "Spider Mites",
+   "Target Spot",
+   "Yellow Leaf Curl Virus",
+   "Mosaic Virus",
+   "Healthy"
+  ],
+  "excluded_leaked_files": 5
+ },
+ "PlantVillage anchor set (lab)": {
+  "n": 560,
+  "correct": 560,
+  "accuracy": 1.0,
+  "macro_f1_present_classes": 1.0,
+  "ece": 0.0019628251928455465,
+  "wrong_with_confidence_over_90": 0,
+  "uncertain_rule": {
+   "wrong_total": 0,
+   "wrong_flagged": 0,
+   "correct_total": 560,
+   "correct_flagged": 0
+  },
+  "per_class": [
+   {
+    "class": "Bacterial Spot",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Early Blight",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Late Blight",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Leaf Mold",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Septoria Leaf Spot",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Spider Mites",
+    "support": 120,
+    "correct": 120,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Target Spot",
+    "support": 120,
+    "correct": 120,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Yellow Leaf Curl Virus",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Mosaic Virus",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   {
+    "class": "Healthy",
+    "support": 40,
+    "correct": 40,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  ],
+  "confusion_matrix": [
+   [
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    40,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    120,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    120,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    40,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    40
+   ]
+  ],
+  "labels": [
+   "Bacterial Spot",
+   "Early Blight",
+   "Late Blight",
+   "Leaf Mold",
+   "Septoria Leaf Spot",
+   "Spider Mites",
+   "Target Spot",
+   "Yellow Leaf Curl Virus",
+   "Mosaic Virus",
+   "Healthy"
+  ],
+  "excluded_leaked_files": 0
+ }
+}

@@ -216,7 +216,9 @@ export class LimeExplainabilityService implements IExplainabilityEngine {
       // Query actual model through dedicated crop classifier adapter
       let targetScore = 0.05;
       try {
-        const inf = await adapter.classify(perturbedDataUrl);
+        const inf = adapter.classifyWithSameModel
+          ? await adapter.classifyWithSameModel(perturbedDataUrl, classificationResult)
+          : await adapter.classify(perturbedDataUrl);
         const match = inf.classProbabilities.find(cp => cp.classIndex === selectedClassIdx);
         targetScore = match ? match.probability / 100.0 : 0.01;
       } catch {
