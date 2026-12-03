@@ -1,10 +1,8 @@
 import type { FullAnalysisResult } from '../../models/types';
 import type { Locale } from '../../i18n/types';
-import {
-  retrieveCuratedKnowledge,
-  type AgriChatCitation,
-  type AgriChatScanContext
-} from './knowledgeBase';
+import type { AgriChatCitation, AgriChatScanContext } from './knowledgeBase';
+import { buildGroundedReply } from './offlineReply';
+import { filterUnsafeAdvice } from './safetyFilter';
 
 export interface AgriChatMessage {
   id: string;
@@ -75,7 +73,15 @@ export function buildScanContextFromResult(result: FullAnalysisResult | null | u
     confidenceLevel: result.confidenceLevel,
     isUncertain: Boolean(result.uncertainty?.isUncertain),
     topMargin: result.topMargin,
-    secondCandidateName: result.secondPrediction?.displayName
+    secondCandidateName: result.secondPrediction?.displayName,
+    topCandidates: (result.classProbabilities || [])
+      .slice(0, 3)
+      .map((c) => ({ name: c.displayName, probability: Math.round(c.probability * 10) / 10 })),
+    isWeakConfidence: Boolean(result.uncertainty?.isWeakConfidence),
+    isAmbiguous: Boolean(result.uncertainty?.isAmbiguous),
+    // Older saved scans have no evaluationStatus; only tomato has a documented field test.
+    modelStatus:
+      result.classifierInfo?.evaluationStatus ?? (result.crop.id === 'tomato' ? 'field-tested' : 'experimental')
   };
 }
 
@@ -83,53 +89,8 @@ export function generateLocalOfflineReply(
   query: string,
   scanContext: AgriChatScanContext | null
 ): AgriChatResponse {
-  const { entries, citations } = retrieveCuratedKnowledge(query, scanContext, 2);
-  const parts: string[] = [];
-
-  parts.push(
-    '*Answer from the AgriVision guide (live AI is not connected).*'
-  );
-
-  if (scanContext) {
-    parts.push(
-      `**Your scan:** ${scanContext.cropName}, AI assessment **${scanContext.diseaseName}** (${scanContext.confidence.toFixed(1)}% confidence${scanContext.isUncertain ? ', uncertain' : ''}). This is not a confirmed diagnosis.`
-    );
-    if (scanContext.isUncertain) {
-      parts.push(
-        `Uncertainty Notice: This scan was flagged uncertain${scanContext.secondCandidateName ? ` (runner-up: ${scanContext.secondCandidateName})` : ''}. Retake a sharp single-leaf photo in natural daylight or consult an agricultural extension officer.`
-      );
-    }
-  }
-
-  if (entries.length === 0) {
-    parts.push(
-      'No matching entry found in the curated KB. Mention your crop (Tomato, Potato, or Chilli) and symptoms (spots, blight, mold, curl, mites) or attach a scan.'
-    );
-  } else {
-    const e = entries[0];
-    const bullets = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
-    parts.push(`**${e.name}** (*${e.scientificName}*)\n${e.description}`);
-    if (e.commonSymptoms.length > 0) {
-      parts.push(`**Check for these signs:**\n${bullets(e.commonSymptoms.slice(0, 3))}`);
-    }
-    if (e.generalManagement.length > 0) {
-      parts.push(`**What to do:**\n${bullets(e.generalManagement.slice(0, 3))}`);
-    }
-    if (e.preventativeMeasures.length > 0) {
-      parts.push(`**Prevention:**\n${bullets(e.preventativeMeasures.slice(0, 2))}`);
-    }
-  }
-
-  parts.push(
-    '*Safety: this is not a confirmed diagnosis or a chemical prescription. Ask your local agriculture officer (KVK) before using any product.*'
-  );
-
-  return {
-    mode: 'offline-kb',
-    reply: parts.join('\n\n'),
-    citations,
-    providerConfigured: false
-  };
+  const { reply, citations } = buildGroundedReply(query, scanContext);
+  return { mode: 'offline-kb', reply, citations, providerConfigured: false };
 }
 
 export async function sendAgriChatMessage(params: {
@@ -172,9 +133,11 @@ export async function sendAgriChatMessage(params: {
       throw new Error(data?.error || `AgriChat backend error (HTTP ${res.status}).`);
     }
 
+    const mode = data.mode === 'live-api' ? 'live-api' : 'offline-kb';
     return {
-      mode: data.mode === 'live-api' ? 'live-api' : 'offline-kb',
-      reply: data.reply,
+      mode,
+      // The server already filters live answers; filtering again here protects against an older or misconfigured server.
+      reply: mode === 'live-api' ? filterUnsafeAdvice(data.reply).text : data.reply,
       citations: Array.isArray(data.citations) ? data.citations : [],
       providerConfigured: Boolean(data.providerConfigured)
     };

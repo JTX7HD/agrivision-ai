@@ -20,6 +20,14 @@ export interface AgriChatScanContext {
   isUncertain: boolean;
   topMargin?: number;
   secondCandidateName?: string;
+  /** Up to three most likely classes with their probabilities (%), as shown on the result page. */
+  topCandidates?: Array<{ name: string; probability: number }>;
+  /** Top score below the confidence threshold. */
+  isWeakConfidence?: boolean;
+  /** Top two scores closer than the margin threshold. */
+  isAmbiguous?: boolean;
+  /** 'experimental' for models without a documented independent test (potato, chilli). */
+  modelStatus?: 'field-tested' | 'experimental';
 }
 
 export interface RetrievedKnowledge {
@@ -51,10 +59,20 @@ export function retrieveCuratedKnowledge(
   maxEntries = 3
 ): RetrievedKnowledge {
   const tokens = tokenize(query);
+  const queryLower = query.toLowerCase();
   const allEntries = Object.values(DISEASES_KNOWLEDGE_BASE);
 
   const scored = allEntries.map((entry) => {
     let score = 0;
+
+    // If the farmer names a disease outright ("late blight"), answer about that disease,
+    // even when the attached scan says something else.
+    const diseasePhrase = entry.name
+      .toLowerCase()
+      .replace(/\(.*?\)/g, '')
+      .replace(/^(tomato|potato|chilli|pepper|maize)\s+/, '')
+      .trim();
+    if (diseasePhrase.length >= 4 && queryLower.includes(diseasePhrase)) score += 40;
 
     if (scanContext) {
       if (entry.id === scanContext.diseaseId) score += 25;
@@ -103,7 +121,9 @@ export function retrieveCuratedKnowledge(
     title: e.name,
     scientificName: e.scientificName,
     cropId: e.cropId,
-    source: 'AgriVision Curated Pathology Knowledge Base'
+    source: e.sources && e.sources.length > 0
+      ? e.sources.map((src) => `${src.publisher}: ${src.title}`).join('; ')
+      : 'AgriVision guide (source check pending)'
   }));
 
   return { entries: selected, citations };

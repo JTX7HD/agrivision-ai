@@ -23,6 +23,21 @@ export interface DiseaseKnowledge {
   commonSymptoms: string[];
   generalManagement: string[];
   preventativeMeasures: string[];
+  /**
+   * Published extension sources this entry was checked against, line by line.
+   * Empty or missing means the entry has NOT been checked against a source yet.
+   */
+  sources?: KnowledgeSource[];
+}
+
+export interface KnowledgeSource {
+  title: string;
+  publisher: string;
+  url: string;
+  /** Date the source itself shows (as printed on it). */
+  published: string;
+  /** Date we last read the source and compared the entry with it (YYYY-MM-DD). */
+  checked: string;
 }
 
 export interface ImageQualityStatus {

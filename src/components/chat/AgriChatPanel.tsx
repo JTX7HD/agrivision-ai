@@ -12,6 +12,7 @@ import {
   type AgriChatMessage
 } from '../../services/agrichat/agrichatService';
 import { ChatMarkdown } from './ChatMarkdown';
+import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
 
 const CHAT_STORAGE_KEY = 'agrivision_agrichat_history_v1';
 
@@ -222,16 +223,32 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
                   {msg.role === 'assistant' ? <ChatMarkdown text={msg.content} /> : <span className="whitespace-pre-line">{msg.content}</span>}
                 </div>
                 {msg.citations && msg.citations.length > 0 && (
-                  <div className="pt-2 border-t border-line flex flex-wrap gap-1.5">
-                    {msg.citations.map((cit) => (
-                      <span
-                        key={cit.id}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-line text-[11px] font-medium text-ink-2"
-                      >
-                        <BookOpen className="w-3 h-3 text-brand" />
-                        {cit.title} ({cit.scientificName})
-                      </span>
-                    ))}
+                  <div className="pt-2 border-t border-line space-y-1.5">
+                    {msg.citations.map((cit) => {
+                      // Links come from the app's own knowledge base, never from the server response.
+                      const sources = DISEASES_KNOWLEDGE_BASE[cit.id]?.sources ?? [];
+                      return (
+                        <div key={cit.id} className="text-[11px] text-ink-2 leading-snug">
+                          <span className="inline-flex items-center gap-1 font-medium text-ink">
+                            <BookOpen className="w-3 h-3 text-brand" />
+                            {cit.title} ({cit.scientificName})
+                          </span>
+                          {sources.length > 0 ? (
+                            sources.map((src) => (
+                              <div key={src.url} className="pl-4">
+                                Source:{' '}
+                                <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline text-brand">
+                                  {src.publisher}, {src.title}
+                                </a>{' '}
+                                ({src.published}; checked {src.checked})
+                              </div>
+                            ))
+                          ) : (
+                            <div className="pl-4">Source check pending: not yet compared with a published guide.</div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
