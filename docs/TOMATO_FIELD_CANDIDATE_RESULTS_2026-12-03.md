@@ -175,3 +175,21 @@ left out for every model):
 
 On the PlantDoc test, Fix B gained 3 healthy leaves but turned 2 leaves the main model had right into wrong "Healthy"
 answers. The result card shows "Looks healthy, but worth a second look" with advice to re-check spots or yellowing.
+
+## Training with the Pakistan photos added (later the same day)
+
+PlantDoc validation photos were used as the judge, so the 323 Pakistan photos could be used for training
+(bottom 10% cropped to remove camera date stamps). Same training recipe as the field candidate
+(`scripts/train_tomato_field_candidate.py --with-pakistan [--pakistan-skip-classes 3]`).
+Selection score on the 98 PlantDoc validation field photos (0.7 × average F1 + 0.3 × healthy found):
+
+| Model | Best round | Field correct | Average F1 | Healthy found | Score |
+|---|---|---|---|---|---|
+| Main website model | – | 66% | 59% | 0/8 | 0.41 |
+| Healthy-check model already on the website | 5 | 68% | 67% | 6/8 | **0.693** |
+| + all 323 Pakistan photos | 1 | 63% | 56% | 6/8 | 0.614 |
+| + Pakistan without the 146 doubtful Leaf Mold photos | 2 | 65% | 64% | 6/8 | 0.670 |
+
+Neither beat the model already in use, so neither was exported or tested on the test photos (the test photos were not
+used). In both runs the deeper training rounds made PlantDoc results worse: photos from one region and season pull the
+model away from PlantDoc-style photos. Decision: keep the website as it is; stop retrying on the same validation photos.

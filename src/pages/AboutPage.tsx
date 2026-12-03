@@ -123,9 +123,9 @@ export const AboutPage: React.FC = () => {
               </code>
             </div>
             <div>
-              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">3. Potato Pathology Classifier (YOLO26s-cls — 3 Classes, Apache 2.0):</span>
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">3. Potato Field Classifier (MobileNetV3 — 3 Classes, trained on farm photos):</span>
               <code className="block bg-slate-950 p-2 rounded text-[11px] font-mono text-emerald-400 border border-slate-800">
-                public/models/potato_disease.onnx
+                public/models/potato_field_mixed.onnx
               </code>
             </div>
             <div>
@@ -145,7 +145,7 @@ export const AboutPage: React.FC = () => {
             </div>
           </div>
           <p className="text-[11px] text-slate-300">
-            Inference engine: <strong className="text-white">ONNX Runtime Web (WASM)</strong>. Runs end-to-end edge pipeline: YOLO11n detects and crops the target leaf ROI, then crop-specific neural classifiers (MobileNetV3 V2 for Tomato, YOLO26s for Potato, and YOLO26n for Chilli) evaluate pathology directly inside the browser at zero recurring data cost.
+            Inference engine: <strong className="text-white">ONNX Runtime Web (WASM)</strong>. Runs end-to-end edge pipeline: YOLO11n detects and crops the target leaf ROI, then crop-specific neural classifiers (MobileNetV3 V2 for Tomato, MobileNetV3 for Potato, and YOLO26n for Chilli) evaluate pathology directly inside the browser at zero recurring data cost.
           </p>
         </div>
 

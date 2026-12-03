@@ -291,7 +291,7 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
           ? TOMATO_HEALTHY_CHECK_MODEL
           : (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2.onnx',
         modelName: classificationResult.modelName,
-        fileSizeBytes: cropId === 'potato' ? 21798793 : cropId === 'chilli' ? 6191953
+        fileSizeBytes: cropId === 'potato' ? 16815730 : cropId === 'chilli' ? 6191953
           : classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL) ? 16851600 : 17142352,
         inputShape: adapter.modelInfo.inputShape,
         outputShape: adapter.modelInfo.outputShape,

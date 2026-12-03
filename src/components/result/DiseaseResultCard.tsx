@@ -143,7 +143,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
   const status = statusFromResult(result);
   const isUncertain = Boolean(uncertainty?.isUncertain);
   const isHealthy = status.kind === 'healthy';
-  // Potato and chilli models are third-party and not independently tested (see docs/AUDIT_MOBILE_CHATBOT_MODELS_2026-12-03.md).
+  // Potato and chilli models are marked experimental (see docs/AUDIT_MOBILE_CHATBOT_MODELS_2026-12-03.md and docs/eval/potato_tanzania_check.md).
   // Older saved scans have no evaluationStatus, so fall back to the crop.
   const isExperimentalModel = result.classifierInfo?.evaluationStatus
     ? result.classifierInfo.evaluationStatus === 'experimental'

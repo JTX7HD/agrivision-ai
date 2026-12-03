@@ -43,6 +43,7 @@ const KNOWN_MODEL_BYTES: Record<string, number> = {
   '/models/mobile_sam.decoder.quant.onnx': 8742607,
   '/models/mobile_sam.encoder.quant.onnx': 11018056,
   '/models/potato_disease.onnx': 21798793,
+  '/models/potato_field_mixed.onnx': 16815730,
   '/models/tomato_field_healthy_check.onnx': 16851600,
   '/models/tomato_mobilenetv3_v2.onnx': 17142352,
   '/models/yolo11n_leaf_v1_best.onnx': 10635095,
