@@ -126,7 +126,7 @@ export class YOLOLeafDetector implements ILeafDetector {
     }
 
     // Step 3: Run YOLO ONNX inference
-    const ort = await import('onnxruntime-web');
+    const ort = await import('onnxruntime-web/wasm');
     const inputTensor = new ort.Tensor('float32', float32Data, [1, 3, 640, 640]);
     const inputName = session.inputNames[0] || 'images';
     const feeds: Record<string, any> = { [inputName]: inputTensor };

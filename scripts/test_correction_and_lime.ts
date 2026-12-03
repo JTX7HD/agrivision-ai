@@ -193,7 +193,7 @@ async function runTests() {
     }
   };
   const tomatoExpl = await defaultExplainabilityEngine.explain('dummy', mockTomatoResult);
-  assert.ok(tomatoExpl.topFeatures && tomatoExpl.topFeatures.length > 0, 'Tomato LIME should return features');
+  assert.deepStrictEqual(tomatoExpl.topFeatures, [], 'Tomato quick explain() must not invent feature scores');
   assert.ok(tomatoExpl.summary?.includes('Tomato Late Blight'), 'Tomato LIME summary should name disease');
   console.log('✓ LIME explain() verified for Tomato leaf');
 
@@ -237,7 +237,7 @@ async function runTests() {
     }
   };
   const potatoExpl = await defaultExplainabilityEngine.explain('dummy', mockPotatoResult);
-  assert.ok(potatoExpl.topFeatures && potatoExpl.topFeatures.length > 0, 'Potato LIME should return features');
+  assert.deepStrictEqual(potatoExpl.topFeatures, [], 'Potato quick explain() must not invent feature scores');
   assert.ok(potatoExpl.summary?.includes('Potato Early Blight'), 'Potato LIME summary should name disease');
   console.log('✓ LIME explain() verified for Potato leaf');
 
@@ -280,13 +280,13 @@ async function runTests() {
     }
   };
   const chilliExpl = await defaultExplainabilityEngine.explain('dummy', mockChilliResult);
-  assert.ok(chilliExpl.topFeatures && chilliExpl.topFeatures.length > 0, 'Chilli LIME should return features');
+  assert.deepStrictEqual(chilliExpl.topFeatures, [], 'Chilli quick explain() must not invent feature scores');
   assert.ok(chilliExpl.summary?.includes('Chilli Bacterial Spot'), 'Chilli LIME summary should name disease');
   console.log('✓ LIME explain() verified for Chilli leaf');
 
   // Non-browser fallback for generateDetailedExplanation
   const detailedExpl = await defaultExplainabilityEngine.generateDetailedExplanation('dummy', mockPotatoResult, 0);
-  assert.ok(detailedExpl.topFeatures && detailedExpl.topFeatures.length > 0, 'generateDetailedExplanation fallback works');
+  assert.deepStrictEqual(detailedExpl.topFeatures, [], 'generateDetailedExplanation non-browser fallback must not invent feature scores');
   console.log('✓ LIME generateDetailedExplanation non-browser fallback verified');
 
   console.log('\n================================================================');

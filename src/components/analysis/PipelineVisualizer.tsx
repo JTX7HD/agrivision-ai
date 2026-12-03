@@ -2,6 +2,7 @@ import React from 'react';
 import type { PipelineStageStatus, Crop } from '../../models/types';
 import { Cpu, CheckCircle2, Loader2, ShieldCheck, Search, Scan, Layers, Eye } from 'lucide-react';
 import { useTranslation } from '../../i18n/i18nContext';
+import { useModelDownload } from '../../services/onnx/downloadProgress';
 
 interface PipelineVisualizerProps {
   crop: Crop;
@@ -15,6 +16,8 @@ export const PipelineVisualizer: React.FC<PipelineVisualizerProps> = ({
   stages
 }) => {
   const { t } = useTranslation();
+  const download = useModelDownload();
+  const mb = (b: number) => (b / 1048576).toFixed(1);
 
   const getStageIcon = (stageId: string) => {
     switch (stageId) {
@@ -99,6 +102,23 @@ export const PipelineVisualizer: React.FC<PipelineVisualizerProps> = ({
           {t.pipeline.evaluating.replace('...', '')}
         </h1>
         <p className="mt-2 text-[15px] text-ink-2">This usually takes a few seconds. Keep this screen open.</p>
+
+        {download && (
+          <div className="mt-5 rounded-2xl border border-line bg-surface p-4" role="status" aria-live="polite">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-semibold text-ink">Downloading AI model (first time only)</span>
+              <span className="font-mono text-ink-2 shrink-0">
+                {download.totalBytes ? `${mb(download.loadedBytes)} of ${mb(download.totalBytes)} MB` : `${mb(download.loadedBytes)} MB`}
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 rounded-full bg-subtle overflow-hidden">
+              <div
+                className={`h-full rounded-full bg-info transition-all duration-200 ${download.totalBytes ? '' : 'animate-pulse w-1/3'}`}
+                style={download.totalBytes ? { width: `${Math.min(100, (download.loadedBytes / download.totalBytes) * 100)}%` } : undefined}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="mt-6 h-1.5 rounded-full bg-subtle overflow-hidden">
           <div

@@ -180,6 +180,7 @@ export function Disclosure({
   icon: Icon,
   children,
   defaultOpen = false,
+  onToggle,
   className,
 }: {
   title: React.ReactNode;
@@ -187,10 +188,15 @@ export function Disclosure({
   icon?: React.ComponentType<{ className?: string }>;
   children: React.ReactNode;
   defaultOpen?: boolean;
+  /** Called with the new open state whenever the user opens or closes the panel. */
+  onToggle?: (open: boolean) => void;
   className?: string;
 }) {
   return (
-    <details open={defaultOpen} className={cn('group bg-surface border border-line rounded-3xl overflow-hidden', className)}>
+    <details
+      open={defaultOpen}
+      onToggle={onToggle ? (e) => onToggle((e.currentTarget as HTMLDetailsElement).open) : undefined}
+      className={cn('group bg-surface border border-line rounded-3xl overflow-hidden', className)}>
       <summary className="flex items-center gap-3 px-5 sm:px-6 py-4 cursor-pointer list-none select-none hover:bg-subtle/50 transition-colors [&::-webkit-details-marker]:hidden">
         {Icon && (
           <span className="w-9 h-9 rounded-xl bg-subtle text-ink-2 flex items-center justify-center shrink-0">

@@ -14,6 +14,8 @@ import { getReminderStatus } from "./services/diary/plantDiaryService";
 import { useScanHistory } from "./hooks/useScanHistory";
 import { usePlantDiary } from "./hooks/usePlantDiary";
 import { useCameraStream } from "./hooks/useCameraStream";
+import { prepareImageForAnalysis } from "./utils/resizeImage";
+import { isCropReadyOffline } from "./utils/offline";
 import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
@@ -550,24 +552,23 @@ function ScanView({
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const { videoRef, isCameraActive, cameraError, startCamera, stopCamera, capturePhoto } = useCameraStream();
+  const offlineReady = useOfflineReady(selectedCropId);
 
   const readFile = (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) return setFileError(t.scan.invalidFormat);
     if (file.size > MAX_UPLOAD_BYTES) return setFileError(t.scan.fileTooLarge);
     setFileError(null);
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      if (evt.target?.result) onImageSelected(evt.target.result as string);
-    };
-    reader.readAsDataURL(file);
+    prepareImageForAnalysis(file)
+      .then(onImageSelected)
+      .catch(() => setFileError(t.scan.invalidFormat));
   };
 
   const handleCapture = () => {
     const photo = capturePhoto();
     if (photo) {
-      onImageSelected(photo);
       stopCamera();
+      prepareImageForAnalysis(photo).then(onImageSelected).catch(() => onImageSelected(photo));
     }
   };
 
@@ -589,7 +590,12 @@ function ScanView({
 
       {/* Step 1 */}
       <section className="mb-8">
-        <StepLabel n={1} label={t.scan.step1} />
+        <div className="flex items-start justify-between gap-3">
+          <StepLabel n={1} label={t.scan.step1} />
+          {offlineReady && (
+            <Pill tone="brand" dot className="mt-0.5">Ready offline</Pill>
+          )}
+        </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
           {CROPS_DATA.map((c) => {
             const selected = selectedCropId === c.id;
@@ -759,6 +765,20 @@ function ScanView({
       </div>
     </div>
   );
+}
+
+/** Whether the selected crop can be scanned without internet (checked against the real caches). */
+function useOfflineReady(cropId: CropId): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setReady(false);
+    isCropReadyOffline(cropId).then((ok) => alive && setReady(ok));
+    return () => {
+      alive = false;
+    };
+  }, [cropId]);
+  return ready;
 }
 
 function StepLabel({ n, label }: { n: number; label: string }) {

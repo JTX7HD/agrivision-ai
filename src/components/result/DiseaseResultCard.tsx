@@ -131,6 +131,14 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     }
   };
 
+  // The leaf outline (MobileSAM, ~20 MB) is not computed during the scan; load it the first time
+  // someone opens "How the AI decided". Also restores outlines for scans reopened from history.
+  const handleTechnicalToggle = (open: boolean) => {
+    if (open && primaryLeaf && !currentSegmentation?.maskDataUrl && !isInteractiveSegmenting) {
+      void handleResetToYOLO();
+    }
+  };
+
   const label = (text: string) => text.replace(/[:：]\s*$/, '');
   const status = statusFromResult(result);
   const isUncertain = Boolean(uncertainty?.isUncertain);
@@ -329,7 +337,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
 
       {/* 5. How the AI decided (technical) */}
       {hasTechnical && (
-        <Disclosure icon={Layers} title="How the AI decided" subtitle="Leaf detection, top matches and visual explanation">
+        <Disclosure icon={Layers} onToggle={handleTechnicalToggle} title="How the AI decided" subtitle="Leaf detection, top matches and visual explanation">
           <div className="space-y-8">
             {/* Leaf views */}
             {primaryLeaf && (

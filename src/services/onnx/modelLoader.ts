@@ -1,3 +1,5 @@
+import { readWithProgress } from './downloadProgress';
+
 const cachedSessions = new Map<string, any>();
 const sessionLoadingPromises = new Map<string, Promise<any>>();
 
@@ -66,10 +68,10 @@ export async function loadInferenceSession(
 
   const promise = (async () => {
     try {
-      const ort = await import('onnxruntime-web');
+      const ort = await import('onnxruntime-web/wasm');
       ort.env.wasm.numThreads = 1;
-      // Configure wasmPaths to load official WebAssembly binaries in production (Vercel, Netlify, mobile)
-      ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/';
+      // The CPU-only ('wasm') build is bundled by Vite and served from our own origin, so the runtime
+      // always matches the installed package version and works without the jsDelivr CDN.
 
       const candidateUrls = getCandidateUrls(modelPath);
       let modelArrayBuffer: ArrayBuffer | null = null;
@@ -80,7 +82,7 @@ export async function loadInferenceSession(
           const response = await fetch(url);
           const contentType = response.headers.get('content-type') || '';
           if (response.ok && !contentType.includes('text/html')) {
-            modelArrayBuffer = await response.arrayBuffer();
+            modelArrayBuffer = await readWithProgress(response, modelPath);
             break;
           } else {
             lastFetchError = `HTTP ${response.status} (Content-Type: ${contentType || 'unknown'}) at ${url}`;
