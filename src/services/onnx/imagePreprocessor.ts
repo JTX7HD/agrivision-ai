@@ -62,7 +62,11 @@ export async function preprocessImageToTensor(
           sy = (srcHeight - sh) / 2;
         }
 
-        // Draw center-cropped aspect-preserved leaf image onto 224x224 canvas
+        // Draw center-cropped aspect-preserved leaf image onto 224x224 canvas.
+        // High-quality smoothing matches the Python/PIL bilinear resize much more closely than the
+        // browser default (measured: docs/STAGE4_MODEL_EVALUATION_2026-12-03.md, section 5).
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
         const imgData = ctx.getImageData(0, 0, targetWidth, targetHeight);
         const data = imgData.data;

@@ -1,0 +1,2299 @@
+{
+  "label": "Leaves library (sanity, not independent)",
+  "root": "Leaves",
+  "variant": "crop",
+  "run_at": "2026-12-03T12:48:33+00:00",
+  "crops": {
+    "Tomato": {
+      "metrics": {
+        "n": 106,
+        "correct": 90,
+        "accuracy": 0.8490566037735849,
+        "macro_f1_present_classes": 0.8469393987505442,
+        "ece": 0.07045319360840072,
+        "wrong_with_confidence_over_90": 3,
+        "uncertain_rule": {
+          "wrong_total": 16,
+          "wrong_flagged": 10,
+          "correct_total": 90,
+          "correct_flagged": 4
+        },
+        "per_class": [
+          {
+            "class": "Bacterial Spot",
+            "support": 10,
+            "correct": 10,
+            "precision": 0.7142857142857143,
+            "recall": 1.0,
+            "f1": 0.8333333333333333
+          },
+          {
+            "class": "Early Blight",
+            "support": 10,
+            "correct": 8,
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8000000000000002
+          },
+          {
+            "class": "Late Blight",
+            "support": 12,
+            "correct": 11,
+            "precision": 0.9166666666666666,
+            "recall": 0.9166666666666666,
+            "f1": 0.9166666666666666
+          },
+          {
+            "class": "Leaf Mold",
+            "support": 10,
+            "correct": 8,
+            "precision": 0.8888888888888888,
+            "recall": 0.8,
+            "f1": 0.8421052631578948
+          },
+          {
+            "class": "Septoria Leaf Spot",
+            "support": 11,
+            "correct": 10,
+            "precision": 0.9090909090909091,
+            "recall": 0.9090909090909091,
+            "f1": 0.9090909090909091
+          },
+          {
+            "class": "Spider Mites",
+            "support": 10,
+            "correct": 8,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.888888888888889
+          },
+          {
+            "class": "Target Spot",
+            "support": 10,
+            "correct": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "class": "Yellow Leaf Curl Virus",
+            "support": 11,
+            "correct": 11,
+            "precision": 0.7333333333333333,
+            "recall": 1.0,
+            "f1": 0.846153846153846
+          },
+          {
+            "class": "Mosaic Virus",
+            "support": 11,
+            "correct": 8,
+            "precision": 0.7272727272727273,
+            "recall": 0.7272727272727273,
+            "f1": 0.7272727272727273
+          },
+          {
+            "class": "Healthy",
+            "support": 11,
+            "correct": 6,
+            "precision": 1.0,
+            "recall": 0.5454545454545454,
+            "f1": 0.7058823529411764
+          }
+        ],
+        "confusion_matrix": [
+          [
+            10,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            8,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            11,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            8,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            0,
+            0,
+            8,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            11,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            8,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            3,
+            6
+          ]
+        ],
+        "labels": [
+          "Bacterial Spot",
+          "Early Blight",
+          "Late Blight",
+          "Leaf Mold",
+          "Septoria Leaf Spot",
+          "Spider Mites",
+          "Target Spot",
+          "Yellow Leaf Curl Virus",
+          "Mosaic Virus",
+          "Healthy"
+        ]
+      },
+      "unmapped_folders": [],
+      "by_source": {
+        "PlantDoc In-Field Split": [
+          34,
+          21
+        ],
+        "PlantVillage Anchor Split": [
+          66,
+          66
+        ],
+        "AgriVision Verified Field Feedback Archive": [
+          5,
+          2
+        ],
+        "AgriVision Demo Sample": [
+          1,
+          1
+        ]
+      },
+      "predictions": [
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pd_05-069f1.jpg",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 58.62,
+          "margin": 37.41,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pd_05-069f12.jpg",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 83.5,
+          "margin": 67.13,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pd_05-069f9.jpg",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 47.12,
+          "margin": 18.4,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pd_10-3-bacterial-speck-on-tomato-RON.jpg",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 91.69,
+          "margin": 83.72,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pv_0ab54691-ba9f-4c1f-a69b-ec0501df4401___GCREC_Bact.Sp 3170.JPG",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pv_0b37769a-a451-4507-a236-f46348e3a9ac___GCREC_Bact.Sp 3265.JPG",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pv_0f80595f-b712-4028-b7db-7627322ce019___GCREC_Bact.Sp 5712.JPG",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 99.99,
+          "margin": 99.98,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pv_1406a6e5-8aab-44df-997a-6386c01dc086___GCREC_Bact.Sp 5974.JPG",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pv_166a69a7-cae0-4e6e-ac75-bc207a5335f4___GCREC_Bact.Sp 5705.JPG",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Bacterial_spot\\pv_1a50d84b-c015-45ea-a041-500d5adcc339___UF.GRC_BS_Lab Leaf 8773.JPG",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pd_100_46341.jpg",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 92.97,
+          "margin": 90.28,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pd_1058_0.jpeg_itok_OQkdtxgv.jpg",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 91.33,
+          "margin": 82.82,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pd_126689-004-D622CD2F.jpg",
+          "true": "Early Blight",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 36.72,
+          "margin": 6.43,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pd_12July_mwnews_3-C.jpg",
+          "true": "Early Blight",
+          "pred": "Bacterial Spot",
+          "confidence": 52.38,
+          "margin": 32.13,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pv_0012b9d2-2130-4a06-a834-b1f3af34f57e___RS_Erly.B 8389.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 99.86,
+          "margin": 99.73,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pv_011aa278-a39e-40b0-b6e4-2e2f835889f0___RS_Erly.B 8251.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pv_0401adc0-0998-4d8e-90de-4eae8caf4248___RS_Erly.B 8446.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 99.83,
+          "margin": 99.74,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pv_0ba3d536-8732-4ea1-b3e1-a1be86e5dc6a___RS_Erly.B 9499.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 99.94,
+          "margin": 99.9,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pv_197fa869-c124-436e-b3cd-bced95f52a8e___RS_Erly.B 7834.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Early_blight\\pv_1bff3ab2-9e99-4d4b-ad0e-acd943324050___RS_Erly.B 6460.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\corr_tomato_Tomato___Late_blight_1792788473237_1b2f7b10.png",
+          "true": "Late Blight",
+          "pred": "Early Blight",
+          "confidence": 96.37,
+          "margin": 92.93,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\demo_tomato_sample.jpg",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 65.17,
+          "margin": 30.45,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pd_118A_Tom_Late.jpg",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 74.08,
+          "margin": 52.53,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pd_20150619d.jpg",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 99.88,
+          "margin": 99.82,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pd_2017-08-27_2B-_2BLate_2BBlight_2Bon_2BGypsy_2B1.jpg",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 98.15,
+          "margin": 96.69,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pd_5816170621_e1cce08736_z.jpg",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 99.9,
+          "margin": 99.8,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pv_03f008be-5b97-4827-a2e2-88136b3c8714___RS_Late.B 6290.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pv_048eddf2-6142-4031-b23a-654cc3803d01___RS_Late.B 6097.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 99.99,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pv_050ddb3f-1eb7-4905-8fa3-fc537dc50b7a___GHLB2 Leaf 9042.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pv_06913075-dad1-4047-b5a2-74fe680efa3b___RS_Late.B 6048.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 99.75,
+          "margin": 99.63,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pv_0a8967d4-bb72-4fe4-8096-55fc57437557___RS_Late.B 6974.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Late_blight\\pv_0c73c79f-a384-4729-83c7-72c9b04da20c___GHLB2 Leaf 8927.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pd_100_4542.jpg",
+          "true": "Leaf Mold",
+          "pred": "Early Blight",
+          "confidence": 56.05,
+          "margin": 36.99,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pd_119B_Tom_Mold.jpg",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 93.95,
+          "margin": 91.32,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pd_2195890.jpg",
+          "true": "Leaf Mold",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 48.19,
+          "margin": 33.3,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pd_23600077_1572609202782510_2145699867_o.jpg",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 83.42,
+          "margin": 73.51,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pv_041f3e00-0236-4d32-897f-8d13f3a9aa1f___Crnl_L.Mold 9135.JPG",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 99.97,
+          "margin": 99.96,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pv_08cdd6ec-9dd7-4fc2-a255-11a70adaffd4___Crnl_L.Mold 9177.JPG",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 100.0,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pv_113ae06c-f41b-47f3-a1a5-bffd33fcfac1___Crnl_L.Mold 8746.JPG",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pv_176dba1d-32f5-4050-a475-7beb5ce39245___Crnl_L.Mold 6797.JPG",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pv_2406a1dc-92d9-4cc9-a724-a67c73104717___Crnl_L.Mold 8750.JPG",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Leaf_Mold\\pv_2e84cbfc-af2c-4c2b-9273-8427546a5383___Crnl_L.Mold 8692.JPG",
+          "true": "Leaf Mold",
+          "pred": "Leaf Mold",
+          "confidence": 99.99,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\corr_tomato_Tomato___Septoria_leaf_spot_1792788391468_f8a092ff.png",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 82.26,
+          "margin": 64.84,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pd_128110613-56a6d3633df78cf7729070ad.jpg",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 70.73,
+          "margin": 54.44,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pd_140714+_2811_29.JPG.jpg",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 97.66,
+          "margin": 96.34,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pd_1b.jpg",
+          "true": "Septoria Leaf Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 47.34,
+          "margin": 3.27,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pd_1c421500ddd390c90596ad2cf12d5429.jpg",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 69.12,
+          "margin": 54.21,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pv_07a4190c-b0c0-4e03-9ad5-474938c837d2___Matt.S_CG 1242.JPG",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 99.98,
+          "margin": 99.97,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pv_13c2b73b-c37e-4ff8-b581-29776346a1cc___Matt.S_CG 0911.JPG",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pv_261666dc-32fb-43b2-93db-efc28e296df4___JR_Sept.L.S 8491.JPG",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pv_281ffdb0-227c-4f65-9f1b-f753034f83a3___Matt.S_CG 6172.JPG",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pv_2cb00d76-a875-4c94-a383-6e55534d1506___JR_Sept.L.S 8507.JPG",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 99.88,
+          "margin": 99.82,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Septoria_leaf_spot\\pv_360b7f05-4513-42cb-aaf2-03e1e5473fa3___Matt.S_CG 1258.JPG",
+          "true": "Septoria Leaf Spot",
+          "pred": "Septoria Leaf Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pd_SpotSpeckBlightMite-1l4v879.jpg",
+          "true": "Spider Mites",
+          "pred": "Bacterial Spot",
+          "confidence": 34.59,
+          "margin": 14.49,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pd_comparing-diseases-4-canker-tomato-1y51ejs.jpg",
+          "true": "Spider Mites",
+          "pred": "Bacterial Spot",
+          "confidence": 53.56,
+          "margin": 32.44,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_002835d1-c18e-4471-aa6e-8d8c29585e9b___Com.G_SpM_FL 8584.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_05138887-688c-4efe-a78f-f4416c1d63b0___Com.G_SpM_FL 8767.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_06e43f45-f56b-4979-b4a3-10eafeaddf3e___Com.G_SpM_FL 9534.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_09904a06-b32f-4db4-963f-c8dacfff6b9e___Com.G_SpM_FL 8456.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_0b891169-2116-431d-968f-d2a36bb69243___Com.G_SpM_FL 1743.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_0e74fa9e-a63f-46b3-a976-46510e7fdfba___Com.G_SpM_FL 8579.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_1384ca63-9181-4245-b7ab-7a1f0fec34a8___Com.G_SpM_FL 9269.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Spider_mites Two-spotted_spider_mite\\pv_14c0db1b-b549-4b15-82ae-9f88fe857365___Com.G_SpM_FL 9650.JPG",
+          "true": "Spider Mites",
+          "pred": "Spider Mites",
+          "confidence": 99.03,
+          "margin": 98.07,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_025510ac-15db-4861-b02b-21da82161100___Com.G_TgS_FL 0952.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_02b891ad-b252-4f46-8618-89a0c36193c2___Com.G_TgS_FL 0038.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_0352b802-bcae-4ced-b483-e9a14292fa3b___Com.G_TgS_FL 7872.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 99.96,
+          "margin": 99.94,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_0982f241-41b3-4905-83b9-f8c6cf846688___Com.G_TgS_FL 0034.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_14f4965f-3d48-49a6-9399-f6f3d7646630___Com.G_TgS_FL 7963.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_17cc92e0-8ca2-4917-8a55-1c4eb0e66182___Com.G_TgS_FL 9857.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 99.93,
+          "margin": 99.86,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_1a519d98-24e1-48bc-af8b-1e9c6ede95e8___Com.G_TgS_FL 9678.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_1b46f9fb-4e90-4cbf-bad5-78414e389be2___Com.G_TgS_FL 8001.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_1c986ad6-8c08-4b6e-ac23-184d3d8d84fa___Com.G_TgS_FL 8083.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Target_Spot\\pv_1d51081c-bd57-42aa-9a2b-c394912e87c7___Com.G_TgS_FL 9740.JPG",
+          "true": "Target Spot",
+          "pred": "Target Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\corr_tomato_Tomato___Tomato_Yellow_Leaf_Curl_Virus_1792788299520_92b6e933.png",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 97.63,
+          "margin": 96.25,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pd_072.jpg",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 66.72,
+          "margin": 50.06,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pd_1342017-162221-44540.jpg",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 97.63,
+          "margin": 95.87,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pd_14456.img.jpg",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 60.14,
+          "margin": 24.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pd_18071.img.jpg",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 57.88,
+          "margin": 16.52,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pv_00b814ee-cfa9-489a-bed3-c1f927bef05a___YLCV_NREC 0220.JPG",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pv_13037cc9-ffd8-4b9a-9077-f29346e47b9d___YLCV_NREC 2176.JPG",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pv_177dc2af-d1a0-4f62-a8a3-c5b0d1bbbaa6___UF.GRC_YLCV_Lab 02628.JPG",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pv_1cf49b23-0a6d-44b7-9a02-c7870d48527c___UF.GRC_YLCV_Lab 01496.JPG",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pv_26ceab35-2ce9-4c18-b415-383b2c3d0ee5___UF.GRC_YLCV_Lab 01711.JPG",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\pv_36a56875-19ce-4141-93ce-c32f18858bcc___UF.GRC_YLCV_Lab 08424.JPG",
+          "true": "Yellow Leaf Curl Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\corr_tomato_Tomato___Tomato_mosaic_virus_1792788567780_a29c4243.png",
+          "true": "Mosaic Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 76.43,
+          "margin": 55.76,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pd_1422_0.jpeg.jpg",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 78.06,
+          "margin": 56.21,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pd_3-tomato-mosaic-virus_web.jpg",
+          "true": "Mosaic Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 90.54,
+          "margin": 83.52,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pd_4b0bfd_df5a85f728c74cecbe908a24feadab02.jpg",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 30.75,
+          "margin": 7.02,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pd_51196-004-61703A1B.jpg",
+          "true": "Mosaic Virus",
+          "pred": "Yellow Leaf Curl Virus",
+          "confidence": 94.47,
+          "margin": 89.77,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pv_0c05f5bb-e38d-422f-8b1c-632d8c0d730c___PSU_CG 2133.JPG",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 99.99,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pv_1349c403-c930-42be-9bfd-39a099c66f4a___PSU_CG 2328.JPG",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 99.99,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pv_1588e951-b57d-47a2-8371-7be3a45fd2cc___PSU_CG 2121.JPG",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pv_17964172-e35d-45c6-8273-ae73dfab0cb3___PSU_CG 2074.JPG",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pv_1d89d788-438c-4cee-9403-6fd8ac9863de___PSU_CG 2254.JPG",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___Tomato_mosaic_virus\\pv_25857136-3515-4433-8129-c26f91e94cbe___PSU_CG 2233.JPG",
+          "true": "Mosaic Virus",
+          "pred": "Mosaic Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\corr_tomato_Tomato___healthy_1792788222799_7f1de36a.png",
+          "true": "Healthy",
+          "pred": "Mosaic Virus",
+          "confidence": 85.33,
+          "margin": 74.84,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pd_003.JPG.jpg",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 32.95,
+          "margin": 0.51,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pd_009-e1373768789869.jpg",
+          "true": "Healthy",
+          "pred": "Mosaic Virus",
+          "confidence": 82.71,
+          "margin": 71.24,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pd_100_8283.jpg",
+          "true": "Healthy",
+          "pred": "Mosaic Virus",
+          "confidence": 52.43,
+          "margin": 21.77,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pd_15481477375.jpg",
+          "true": "Healthy",
+          "pred": "Leaf Mold",
+          "confidence": 41.19,
+          "margin": 17.05,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pv_000bf685-b305-408b-91f4-37030f8e62db___GH_HL Leaf 308.1.JPG",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pv_0972d906-c7f6-4c30-80f5-6c665ea36770___RS_HL 0115.JPG",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pv_0cb10f98-491d-4e1f-b8ea-4fb0f1b3675f___GH_HL Leaf 333.JPG",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pv_0d932b2a-584e-4971-8590-70c5f0a049cf___RS_HL 9739.JPG",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 100.0,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pv_10126910-47a0-4b22-b3ee-ce9eb4d5d7b5___GH_HL Leaf 350.JPG",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Tomato\\Tomato___healthy\\pv_20249fbb-29c5-40fb-985e-5a0b9f0e67b1___RS_HL 0117.JPG",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        }
+      ]
+    },
+    "Potato": {
+      "metrics": {
+        "n": 30,
+        "correct": 20,
+        "accuracy": 0.6666666666666666,
+        "macro_f1_present_classes": 0.8333333333333333,
+        "ece": 0.33185720841089883,
+        "wrong_with_confidence_over_90": 10,
+        "uncertain_rule": {
+          "wrong_total": 10,
+          "wrong_flagged": 0,
+          "correct_total": 20,
+          "correct_flagged": 0
+        },
+        "per_class": [
+          {
+            "class": "Early Blight",
+            "support": 10,
+            "correct": 10,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          {
+            "class": "Healthy",
+            "support": 10,
+            "correct": 0,
+            "precision": null,
+            "recall": 0.0,
+            "f1": null
+          },
+          {
+            "class": "Late Blight",
+            "support": 10,
+            "correct": 10,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          }
+        ],
+        "confusion_matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            10
+          ],
+          [
+            0,
+            0,
+            10
+          ]
+        ],
+        "labels": [
+          "Early Blight",
+          "Healthy",
+          "Late Blight"
+        ]
+      },
+      "unmapped_folders": [],
+      "by_source": {
+        "KrishokTech Benchmark Anchor Split": [
+          3,
+          2
+        ],
+        "PlantDoc In-Field Split": [
+          1,
+          1
+        ],
+        "KrishokTech Verified Pathology Suite": [
+          1,
+          1
+        ],
+        "PlantVillage Anchor Split": [
+          25,
+          16
+        ]
+      },
+      "predictions": [
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\Potato___Early_blight_001187a0-57ab-4329-baff-e7246a9edeb0___RS_Early.B 8178.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\earlyblightpotato.jpg",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 97.96,
+          "margin": 96.12,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\potato_sample.jpg",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 97.64,
+          "margin": 95.28,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_002a55fb-7a3d-4a3a-aca8-ce2d5ebc6925___RS_Early.B 8170.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_009c8c31-f22d-4ffd-8f16-189c6f06c577___RS_Early.B 7885.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_00d8f10f-5038-4e0f-bb58-0b885ddc0cc5___RS_Early.B 8722.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_0182e991-97f0-4805-a1f7-6e1b4306d518___RS_Early.B 7015.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_02578b86-b234-4ac0-9bc3-691b5610e2bf___RS_Early.B 7562.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_0267d4ca-522e-4ca0-b1a2-ce925e5b54a2___RS_Early.B 7020.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Early_Blight\\pv_028f9b73-142f-499a-9c7b-d7c1ed5e5506___RS_Early.B 8546.JPG",
+          "true": "Early Blight",
+          "pred": "Early Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\Potato___healthy_00fc2ee5-729f-4757-8aeb-65c3355874f2___RS_HL 1864.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_03da9931-e514-4cc7-b04a-8f474a133ce5___RS_HL 1830.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_04481ca2-f94c-457e-b785-1ac05800b7ec___RS_HL 1930.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_046641c1-f837-49eb-b5f2-4109910a027c___RS_HL 1878.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_07dfb451-4378-49d1-b699-33a5fc49ff07___RS_HL 5399.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_0b3e5032-8ae8-49ac-8157-a1cac3df01dd___RS_HL 1817.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 99.98,
+          "margin": 99.96,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_0be9d721-82f5-42c3-b535-7494afe01dbe___RS_HL 1814.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_0f4ebc5a-d646-436a-919d-961342997cde___RS_HL 4183.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_1106c3fc-92cb-41a6-a6c6-8f08b9b45108___RS_HL 1914.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Healthy_Leaf\\pv_111cd9d8-4d27-4225-be9e-d29b21cf56b9___RS_HL 5419.JPG",
+          "true": "Healthy",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\Potato___Late_blight_0051e5e8-d1c4-4a84-bf3a-a426cdad6285___RS_LB 4640.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_00695906-210d-4a9d-822e-986a17384115___RS_LB 4026.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_006cc01a-1888-4326-9b62-a65cb55a6377___RS_LB 5207.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_0085ef03-aec3-431a-99a1-de286e10c0cf___RS_LB 2949.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_00b1f292-23dd-44d4-aad3-c1ffb6a6ad5a___RS_LB 4479.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_0114b195-844c-4978-93a9-b0d5aae010f1___RS_LB 2738.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_01270f5c-a44b-4da7-9398-289088c197ab___RS_LB 2517.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_01a8cc9f-074a-4866-87c8-bb5a9e3895b4___RS_LB 2968.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_01ad74ce-eb28-42c7-9204-778d17cfd45c___RS_LB 2669.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Potato\\Potato__Late_Blight\\pv_0201bf8e-27e3-4c92-ae97-2fb4f665b5d3___RS_LB 4320.JPG",
+          "true": "Late Blight",
+          "pred": "Late Blight",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        }
+      ]
+    },
+    "Chilli": {
+      "metrics": {
+        "n": 81,
+        "correct": 30,
+        "accuracy": 0.37037037037037035,
+        "macro_f1_present_classes": 0.3527236652236652,
+        "ece": 0.4698074331254135,
+        "wrong_with_confidence_over_90": 25,
+        "uncertain_rule": {
+          "wrong_total": 51,
+          "wrong_flagged": 13,
+          "correct_total": 30,
+          "correct_flagged": 3
+        },
+        "per_class": [
+          {
+            "class": "Bacterial Spot",
+            "support": 10,
+            "correct": 1,
+            "precision": 0.25,
+            "recall": 0.1,
+            "f1": 0.14285714285714288
+          },
+          {
+            "class": "Cercospora Leaf Spot",
+            "support": 10,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          {
+            "class": "Curl Virus",
+            "support": 10,
+            "correct": 4,
+            "precision": 0.3333333333333333,
+            "recall": 0.4,
+            "f1": 0.3636363636363636
+          },
+          {
+            "class": "Healthy",
+            "support": 10,
+            "correct": 4,
+            "precision": 0.36363636363636365,
+            "recall": 0.4,
+            "f1": 0.380952380952381
+          },
+          {
+            "class": "Nutrition Deficiency",
+            "support": 10,
+            "correct": 6,
+            "precision": 0.5,
+            "recall": 0.6,
+            "f1": 0.5454545454545454
+          },
+          {
+            "class": "Others",
+            "support": 11,
+            "correct": 7,
+            "precision": 0.4117647058823529,
+            "recall": 0.6363636363636364,
+            "f1": 0.5
+          },
+          {
+            "class": "Powdery Mildew",
+            "support": 10,
+            "correct": 8,
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.888888888888889
+          },
+          {
+            "class": "White Spot",
+            "support": 10,
+            "correct": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        ],
+        "confusion_matrix": [
+          [
+            1,
+            6,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0,
+            3,
+            2,
+            0,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            4,
+            1,
+            3,
+            2,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            2,
+            6,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            1,
+            7,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            8,
+            2
+          ],
+          [
+            0,
+            3,
+            7,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "labels": [
+          "Bacterial Spot",
+          "Cercospora Leaf Spot",
+          "Curl Virus",
+          "Healthy",
+          "Nutrition Deficiency",
+          "Others",
+          "Powdery Mildew",
+          "White Spot"
+        ]
+      },
+      "unmapped_folders": [],
+      "by_source": {
+        "AgriVision Field Feedback Archive": [
+          3,
+          0
+        ],
+        "KrishokTech Verified Pathology Suite": [
+          1,
+          1
+        ],
+        "Chili Leaf Disease Dataset": [
+          13,
+          4
+        ],
+        "Chilli Leaf Disease Classification Dataset": [
+          43,
+          18
+        ],
+        "Anthracnose Disease in Chilli Plant Mobile Dataset": [
+          10,
+          0
+        ],
+        "PlantDoc In-Field Split": [
+          1,
+          0
+        ],
+        "KrishokTech Benchmark Anchor Split": [
+          2,
+          1
+        ],
+        "PlantVillage Anchor Split": [
+          8,
+          6
+        ]
+      },
+      "predictions": [
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\chilli_Chili__Bacterial_Spot_1792840269086_fbd14170.jpg",
+          "true": "Bacterial Spot",
+          "pred": "Curl Virus",
+          "confidence": 46.5,
+          "margin": 16.83,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\chilli_sample.jpg",
+          "true": "Bacterial Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (1).jpeg",
+          "true": "Bacterial Spot",
+          "pred": "Others",
+          "confidence": 96.11,
+          "margin": 93.05,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (1).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 59.64,
+          "margin": 33.63,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (10).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 78.12,
+          "margin": 61.84,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (100).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 99.91,
+          "margin": 99.82,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (101).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 99.79,
+          "margin": 99.58,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (102).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 99.98,
+          "margin": 99.96,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (103).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 99.79,
+          "margin": 99.58,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Bacterial_Spot\\ulfa_Spot Leaf -  (104).jpg",
+          "true": "Bacterial Spot",
+          "pred": "Healthy",
+          "confidence": 98.92,
+          "margin": 98.04,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3420.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Nutrition Deficiency",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3421.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 95.85,
+          "margin": 91.8,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3423.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Bacterial Spot",
+          "confidence": 80.1,
+          "margin": 60.2,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3424.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Nutrition Deficiency",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3574.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Healthy",
+          "confidence": 77.72,
+          "margin": 57.14,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3575.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Healthy",
+          "confidence": 51.99,
+          "margin": 8.53,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3576.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "White Spot",
+          "confidence": 96.39,
+          "margin": 93.36,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3577.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "White Spot",
+          "confidence": 55.79,
+          "margin": 27.68,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3578.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "White Spot",
+          "confidence": 97.92,
+          "margin": 96.16,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Cercospora_Leaf_Spot\\aiagri_IMG_3579.JPG",
+          "true": "Cercospora Leaf Spot",
+          "pred": "Healthy",
+          "confidence": 56.83,
+          "margin": 23.08,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\aiagri_1.jpg",
+          "true": "Curl Virus",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\aiagri_7.jpg",
+          "true": "Curl Virus",
+          "pred": "Nutrition Deficiency",
+          "confidence": 40.37,
+          "margin": 3.44,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\aiagri_IMG_2972.jpg",
+          "true": "Curl Virus",
+          "pred": "Nutrition Deficiency",
+          "confidence": 56.76,
+          "margin": 25.94,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\aiagri_IMG_2972_1.jpg",
+          "true": "Curl Virus",
+          "pred": "Healthy",
+          "confidence": 64.8,
+          "margin": 31.09,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\aiagri_IMG_2972_2.jpg",
+          "true": "Curl Virus",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\ulfa_Leaf Curl (1).jpg",
+          "true": "Curl Virus",
+          "pred": "Curl Virus",
+          "confidence": 98.43,
+          "margin": 96.87,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\ulfa_Leaf Curl (1000).jpg",
+          "true": "Curl Virus",
+          "pred": "Nutrition Deficiency",
+          "confidence": 55.0,
+          "margin": 14.88,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\ulfa_Leaf Curl (1001).jpg",
+          "true": "Curl Virus",
+          "pred": "Curl Virus",
+          "confidence": 54.39,
+          "margin": 9.31,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\ulfa_Leaf Curl (1002).jpg",
+          "true": "Curl Virus",
+          "pred": "Curl Virus",
+          "confidence": 98.43,
+          "margin": 96.87,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Curl_Virus\\ulfa_Leaf Curl (1003).jpg",
+          "true": "Curl Virus",
+          "pred": "Curl Virus",
+          "confidence": 74.62,
+          "margin": 49.4,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2978_1.jpg",
+          "true": "Healthy",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2978_2.jpg",
+          "true": "Healthy",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2984_1.jpg",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 83.7,
+          "margin": 77.43,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2987.jpg",
+          "true": "Healthy",
+          "pred": "Others",
+          "confidence": 84.66,
+          "margin": 71.34,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2990.jpg",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 99.39,
+          "margin": 99.02,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2994.jpg",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 99.77,
+          "margin": 99.6,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2998.jpg",
+          "true": "Healthy",
+          "pred": "Others",
+          "confidence": 86.64,
+          "margin": 73.3,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_2999.jpg",
+          "true": "Healthy",
+          "pred": "Others",
+          "confidence": 91.61,
+          "margin": 83.22,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_3002.jpg",
+          "true": "Healthy",
+          "pred": "Healthy",
+          "confidence": 63.07,
+          "margin": 47.86,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Healthy_Leaf\\aiagri_IMG_3008.jpg",
+          "true": "Healthy",
+          "pred": "Others",
+          "confidence": 98.21,
+          "margin": 96.61,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3028_3.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Bacterial Spot",
+          "confidence": 82.41,
+          "margin": 64.91,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3029.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Others",
+          "confidence": 99.98,
+          "margin": 99.96,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3038.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Nutrition Deficiency",
+          "confidence": 63.09,
+          "margin": 34.53,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3038_3.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Nutrition Deficiency",
+          "confidence": 88.66,
+          "margin": 81.79,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3038_5.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Nutrition Deficiency",
+          "confidence": 99.7,
+          "margin": 99.5,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3038_6.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Nutrition Deficiency",
+          "confidence": 99.74,
+          "margin": 99.51,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3038_7.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Nutrition Deficiency",
+          "confidence": 96.93,
+          "margin": 94.97,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3040_2.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Nutrition Deficiency",
+          "confidence": 81.1,
+          "margin": 70.37,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\aiagri_IMG_3040_5.jpg",
+          "true": "Nutrition Deficiency",
+          "pred": "Healthy",
+          "confidence": 94.52,
+          "margin": 90.33,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Nutrition_Deficiency\\chilli_Chili__Nutrition_Deficiency_1792838876721_6703e098.png",
+          "true": "Nutrition Deficiency",
+          "pred": "Healthy",
+          "confidence": 54.52,
+          "margin": 26.36,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5483.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 98.39,
+          "margin": 97.23,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5483_1.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 95.82,
+          "margin": 91.65,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5484.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 99.67,
+          "margin": 99.34,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5486.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5487.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5488.jpg",
+          "true": "Powdery Mildew",
+          "pred": "White Spot",
+          "confidence": 55.05,
+          "margin": 10.25,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5489.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 65.76,
+          "margin": 31.69,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5490.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 97.54,
+          "margin": 95.22,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\aiagri_IMG_5491.jpg",
+          "true": "Powdery Mildew",
+          "pred": "Powdery Mildew",
+          "confidence": 99.02,
+          "margin": 98.43,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__Powdery_Mildew\\chilli_Chili__Powdery_Mildew_1792839072467_ba90793e.jpg",
+          "true": "Powdery Mildew",
+          "pred": "White Spot",
+          "confidence": 94.8,
+          "margin": 90.77,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_01.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 78.29,
+          "margin": 67.5,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_02.jpg",
+          "true": "White Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 68.72,
+          "margin": 40.34,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0107.jpg",
+          "true": "White Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 47.07,
+          "margin": 5.36,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0108.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0112.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 99.98,
+          "margin": 99.96,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0113.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0114.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 85.57,
+          "margin": 72.03,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0115.jpg",
+          "true": "White Spot",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 67.81,
+          "margin": 37.1,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0116.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 99.33,
+          "margin": 98.77,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Chili__White_Spot\\anthracnose_IMG-20231104-WA0117.jpg",
+          "true": "White Spot",
+          "pred": "Curl Virus",
+          "confidence": 99.04,
+          "margin": 98.08,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_potato_eblight_01.jpg",
+          "true": "Others",
+          "pred": "Cercospora Leaf Spot",
+          "confidence": 44.45,
+          "margin": 15.43,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_potato_healthy_01.jpg",
+          "true": "Others",
+          "pred": "Nutrition Deficiency",
+          "confidence": 89.64,
+          "margin": 81.29,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_potato_lblight_01.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 44.43,
+          "margin": 8.48,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_01.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 99.99,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_02.jpg",
+          "true": "Others",
+          "pred": "White Spot",
+          "confidence": 53.98,
+          "margin": 30.65,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_03.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_04.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 42.41,
+          "margin": 13.11,
+          "uncertain": true
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_06.jpg",
+          "true": "Others",
+          "pred": "White Spot",
+          "confidence": 82.56,
+          "margin": 70.92,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_07.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 100.0,
+          "margin": 100.0,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_08.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 98.43,
+          "margin": 97.65,
+          "uncertain": false
+        },
+        {
+          "file": "Leaves\\Chilli\\Others\\ood_tomato_leaf_09.jpg",
+          "true": "Others",
+          "pred": "Others",
+          "confidence": 95.88,
+          "margin": 93.28,
+          "uncertain": false
+        }
+      ]
+    }
+  },
+  "models_unchanged": true,
+  "model_sha256": {
+    "Tomato": "c1b55ccfa1dba3212649880a303d30019d4a4b1fa33fc4b822264297a06c5ab5",
+    "Potato": "a71016d001d25cca1d263d33ed284dcf9edecc9636d1ca97f525b80d29563a96",
+    "Chilli": "847674752701490177dc9261ae7b1ccacd30b7489ddca8fe4f9a21cae0b79bce"
+  }
+}
