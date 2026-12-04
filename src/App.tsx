@@ -25,6 +25,7 @@ import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import { HomeExperience } from "./components/home3d/HomeExperience";
 import { OfflinePanel } from "./components/offline/OfflinePanel";
+import { UpdateNotice } from "./components/offline/UpdateNotice";
 import { getOfflineCopy } from "./components/offline/offlineCopy";
 import type { TranslationDictionary } from "./i18n/types";
 import {
@@ -1073,6 +1074,7 @@ function AgriVisionAppContent() {
 
       {showChrome && <Footer />}
       {showChrome && <BottomNav view={view} setView={setView} />}
+      {showChrome && <UpdateNotice />}
     </div>
   );
 }

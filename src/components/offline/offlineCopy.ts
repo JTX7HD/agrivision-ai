@@ -8,6 +8,9 @@ import type { Locale } from '../../i18n/types';
 export interface OfflineCopy {
   menuLabel: string;
   saveForOffline: string;
+  updateReady: string;
+  updateBtn: string;
+  updateDismiss: string;
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -47,6 +50,9 @@ export interface OfflineCopy {
 const en: OfflineCopy = {
   menuLabel: 'Offline & install',
   saveForOffline: 'Save for offline',
+  updateReady: 'New version available.',
+  updateBtn: 'Update now',
+  updateDismiss: 'Later',
   eyebrow: 'Offline',
   title: 'Use AgriVision without internet',
   subtitle: 'Download the crops you grow while you have signal. Then you can scan them in the field with no internet.',
@@ -91,6 +97,9 @@ const en: OfflineCopy = {
 const hi: OfflineCopy = {
   menuLabel: 'ऑफ़लाइन और इंस्टॉल',
   saveForOffline: 'ऑफ़लाइन के लिए सहेजें',
+  updateReady: 'नया संस्करण उपलब्ध है।',
+  updateBtn: 'अभी अपडेट करें',
+  updateDismiss: 'बाद में',
   eyebrow: 'ऑफ़लाइन',
   title: 'बिना इंटरनेट एग्रीविज़न चलाएँ',
   subtitle: 'नेटवर्क रहते अपनी फसलें डाउनलोड कर लें। फिर खेत में बिना इंटरनेट भी उन्हें स्कैन कर सकते हैं।',

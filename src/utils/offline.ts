@@ -1,6 +1,7 @@
 import type { CropId } from '../models/types';
 import { SCAN_MODELS, OFFLINE_CROPS, type OfflineCropId } from '../services/pipeline/modelPaths';
 import { KNOWN_MODEL_BYTES } from '../services/onnx/downloadProgress';
+import { watchForUpdates } from './appUpdate';
 
 /**
  * Offline support helpers. The service worker (public/sw.js) saves the app itself on the first visit.
@@ -21,7 +22,10 @@ export function registerServiceWorker(): void {
   // Only in production builds: in development the worker would fight with Vite's live reload.
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('Offline support unavailable:', err));
+    navigator.serviceWorker
+      .register('/sw.js')
+      .then(watchForUpdates)
+      .catch((err) => console.warn('Offline support unavailable:', err));
     // Hand the worker the build files this page already loaded (they arrived before it was active).
     navigator.serviceWorker.ready
       .then((reg) => {
