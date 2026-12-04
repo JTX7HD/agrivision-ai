@@ -1,0 +1,19 @@
+{
+  // Used by Vercel when it compiles the serverless functions in api/.
+  // Vercel compiles each .ts file to a .js file but leaves import paths as written,
+  // so `import ... from './x.ts'` would point at a file that no longer exists.
+  // rewriteRelativeImportExtensions makes TypeScript change those to './x.js'.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "verbatimModuleSyntax": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts"]
+}

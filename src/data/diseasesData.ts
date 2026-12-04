@@ -9,7 +9,7 @@
  * could not be reached from the build environment); a local agriculture officer should confirm advice
  * for Indian conditions.
  */
-import type { DiseaseKnowledge, CropId, KnowledgeSource } from '../models/types';
+import type { DiseaseKnowledge, CropId, KnowledgeSource } from '../models/types.ts';
 
 const CHECKED = '2026-12-03';
 

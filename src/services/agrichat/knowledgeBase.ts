@@ -1,5 +1,5 @@
-import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
-import type { CropId, DiseaseKnowledge } from '../../models/types';
+import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData.ts';
+import type { CropId, DiseaseKnowledge } from '../../models/types.ts';
 
 export interface AgriChatCitation {
   id: string;

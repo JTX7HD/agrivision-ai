@@ -54,7 +54,21 @@ const DATA_DIR = path.join(ROOT_DIR, 'data', 'corrections');
 const LOCAL_IMAGES_DIR = path.join(DATA_DIR, 'images');
 const LOCAL_MANIFEST_PATH = path.join(DATA_DIR, 'manifest.json');
 
+// On Vercel the deployed files are read-only, so creating data/corrections fails.
+// Skip setup quietly there: reads then find nothing, and saving reports its own error.
 function ensureLocalDirs(): void {
+  try {
+    prepareLocalDirs();
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+      return;
+    }
+    throw err;
+  }
+}
+
+function prepareLocalDirs(): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
