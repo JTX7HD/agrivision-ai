@@ -378,8 +378,11 @@ export function ChapterPipeline({ copy }: { copy: HomeCopy }) {
       }
     >
       <div className="stage-pad h-full max-w-7xl mx-auto relative">
+        {/* Desktop: title, rail and stage text flow in one column, so a wrapped rail pushes the
+            text down instead of overlapping it. Mobile: the children keep their own positions. */}
+        <div className="max-lg:contents lg:absolute lg:left-[48vw] lg:right-12 lg:top-[92px] lg:bottom-10 lg:flex lg:flex-col">
         {/* Title: big intro, then a quiet header */}
-        <div className="lg:absolute lg:left-[48vw] lg:right-12 lg:top-[92px]">
+        <div>
           <Eyebrow className="hidden lg:inline-flex">{copy.pipelineEyebrow}</Eyebrow>
           <h2 className="beat lg:mt-3 font-serif text-[20px] sm:text-[30px] lg:text-[40px] leading-[1.08] tracking-[-0.01em] font-medium text-balance" data-at="0,0.9">
             {copy.pipelineTitle}
@@ -387,25 +390,26 @@ export function ChapterPipeline({ copy }: { copy: HomeCopy }) {
           {/* Stage rail */}
           <ol className="mt-4 hidden lg:flex flex-wrap gap-2">
             {copy.stages.map((s, i) => (
-              <li key={s.tag} className="rail-item inline-flex items-center gap-2 rounded-full border border-ivory/15 px-3 py-1 text-[12px]" data-at={at(i)}>
+              <li key={s.tag} className="rail-item inline-flex items-center gap-2 rounded-full border border-ivory/15 p-1 xl:px-3 xl:py-1 text-[12px]" data-at={at(i)} title={s.tech}>
                 <span className="w-5 h-5 rounded-full bg-lime/15 text-lime text-[11px] font-bold flex items-center justify-center">{s.tag}</span>
-                {s.tech}
+                {/* Narrower screens show letters only; the active stage's name is right below. */}
+                <span className="hidden xl:inline">{s.tech}</span>
               </li>
             ))}
           </ol>
         </div>
 
         {/* Stage text, stacked in one grid cell */}
-        <div className="absolute inset-x-5 top-[calc(132px+30svh+40px)] lg:inset-x-auto lg:left-[48vw] lg:right-12 lg:top-[42%] grid">
+        <div className="absolute inset-x-5 top-[calc(132px+30svh+40px)] lg:static lg:mt-[clamp(20px,5vh,56px)] grid">
           {copy.stages.map((s, i) => (
             <div key={s.tag} className="beat [grid-area:1/1]" data-at={at(i)}>
               <p className="inline-flex items-center gap-2 text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.16em] text-lime">
                 <span className="w-5 h-5 rounded-full bg-lime/15 flex items-center justify-center">{s.tag}</span> {s.tech}
               </p>
-              <h3 className="mt-2 font-serif text-[22px] sm:text-[30px] lg:text-[38px] leading-[1.08] font-medium">{s.body}</h3>
+              <h3 className="mt-2 font-serif text-[22px] sm:text-[30px] lg:text-[38px] lg:[@media(max-height:700px)]:text-[30px] leading-[1.08] font-medium">{s.body}</h3>
               <p className="mt-2 sm:mt-3 text-[13.5px] sm:text-[16px] leading-relaxed text-ivory/65 max-w-xl [@media(max-height:700px)]:hidden lg:[@media(max-height:700px)]:block">{s.detail}</p>
               {i === 4 && (
-                <div className="mt-4 hidden sm:grid sm:grid-cols-2 gap-3 max-w-xl">
+                <div className="mt-4 hidden sm:grid sm:grid-cols-2 gap-3 max-w-xl [@media(max-height:760px)]:!hidden">
                   <div className="rounded-2xl border border-ivory/15 p-3.5">
                     <p className="text-[13px] font-semibold text-lime">{copy.uncertaintyTitle}</p>
                     <p className="mt-1 text-[13px] leading-snug text-ivory/65">{copy.uncertaintyBody}</p>
@@ -421,6 +425,7 @@ export function ChapterPipeline({ copy }: { copy: HomeCopy }) {
           <p className="beat [grid-area:1/1] font-serif text-[28px] sm:text-[40px] lg:text-[54px] leading-[1.06] tracking-[-0.015em] text-balance" data-at="0.9,1">
             {copy.climax}
           </p>
+        </div>
         </div>
       </div>
     </Chapter>
