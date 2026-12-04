@@ -13,6 +13,14 @@
     "Noto Sans Meetei Mayek", sans-serif;
   --font-display: "Manrope", var(--font-sans);
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Editorial serif for the home page; other scripts fall through to the sans stack. */
+  --font-serif: "Fraunces", Georgia, var(--font-sans);
+
+  /* Botanical home palette */
+  --color-forest: #0f2b1d;
+  --color-forest-2: #17392a;
+  --color-ivory: #f5f0e4;
+  --color-ivory-2: #ece5d3;
 
   --color-canvas: #f6f6f2;
   --color-surface: #ffffff;
@@ -129,3 +137,139 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------------------------------------------------------
+   Cinematic home story (src/components/home3d)
+   Layering inside each pinned chapter:
+     bg layer (z-10)  <  visuals (z-20)  <  3D canvas (fixed, z-30)  <  text (z-40)  <  nav (z-50)
+   A sticky element always creates its own stacking context, so each layer is its own sticky
+   sibling rather than nesting text inside a single pinned stage.
+--------------------------------------------------------- */
+@layer components {
+  /* In the components layer so positioning utilities like 'absolute' still win. */
+  .over-3d {
+    position: relative;
+    z-index: 40;
+  }
+}
+
+.home3d .h-13 { height: 3.25rem; }
+
+/* Pinned chapter: --len / --len-m are heights in svh (desktop / phone). */
+/* All three layers share one grid cell, so each sticky layer is bounded by its own chapter. */
+.chapter { height: calc(var(--len, 200) * 1svh); display: grid; grid-template-rows: 1fr; grid-template-columns: 100%; }
+@media (max-width: 767px) {
+  .chapter { height: calc(var(--len-m, var(--len, 200)) * 1svh); }
+}
+.chapter-layer {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.chapter-text { pointer-events: none; }
+.chapter-text a, .chapter-text button, .chapter-text [data-interactive] { pointer-events: auto; }
+
+/* Usable area inside a pinned stage (clear of the sticky header and the phone bottom bar). */
+.stage-pad { padding: 76px 20px 92px; }
+@media (min-width: 1024px) { .stage-pad { padding: 92px 48px 40px; } }
+
+/* Scroll beats: toggled by the scroll engine (.on). Deterministic and reversible. */
+.beat {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.55s ease, transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.beat.on { opacity: 1; transform: none; }
+.beat-fade { opacity: 0; transition: opacity 0.6s ease; }
+.beat-fade.on { opacity: 1; }
+.beat:not(.on), .beat-fade:not(.on) { pointer-events: none !important; }
+.beat:not(.on) a, .beat:not(.on) button, .beat-fade:not(.on) a, .beat-fade:not(.on) button { visibility: hidden; transition: visibility 0s 0.6s; }
+
+.hero-glow {
+  background:
+    radial-gradient(55% 60% at 70% 45%, rgb(185 224 122 / 0.16), transparent 70%),
+    radial-gradient(40% 50% at 12% 90%, rgb(31 107 67 / 0.45), transparent 70%),
+    radial-gradient(120% 80% at 50% -10%, #1b4632, transparent 60%);
+}
+.lab-grid {
+  background-image:
+    linear-gradient(rgb(245 240 228 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(245 240 228 / 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: center;
+}
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Drifting, out-of-focus botanical leaves (cheap CSS depth of field). */
+@keyframes drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 14px -22px; rotate: 8deg; }
+}
+.drift { animation: drift 11s ease-in-out infinite; }
+
+/* Still renders drift gently (cheap compositor-only animation) */
+@keyframes still-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -8px, 0) rotate(-1.2deg); }
+}
+.still-float { animation: still-float 7s ease-in-out infinite; }
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+.scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
+
+/* Scanner sweep used in the problem and pipeline chapters */
+@keyframes sweep {
+  0% { transform: translateY(-10%); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translateY(1000%); opacity: 0; }
+}
+.sweep { animation: sweep 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+
+/* SVG strokes that draw in with the beat's local progress (--t). */
+.draw { stroke-dasharray: 1; stroke-dashoffset: calc(1 - min(1, var(--t, 0) * 2.2)); }
+
+/* CSS 3D phone */
+.phone-3d { transform-style: preserve-3d; will-change: transform; }
+
+.magnetic {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, box-shadow 0.3s;
+  will-change: transform;
+}
+.text-balance { text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .beat { transform: none; transition: opacity 0.3s ease; }
+  .still-float, .scroll-cue, .drift, .sweep { animation: none; }
+  .phone-3d, [data-motion] { transform: none !important; }
+}
+
+/* Pipeline stage rail: every stage stays listed; the current one lights up. */
+.rail-item { opacity: 0.38; transition: opacity 0.4s ease, border-color 0.4s ease; }
+.rail-item.on { opacity: 1; border-color: rgb(200 240 138 / 0.5); }
+
+/* Plant Diary: the step you're on is filled in; the others stay listed. */
+.diary-step { opacity: 0.45; transition: opacity 0.4s ease; }
+.diary-step > span:first-child { transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease; }
+.diary-step.on { opacity: 1; }
+.diary-step.on > span:first-child { background: var(--color-forest, #173d2a); border-color: transparent; color: var(--color-ivory, #f7f3e9); }
+.diary-ring { transform-origin: 50% 10%; animation: diary-ring 2.6s ease-in-out infinite; }
+@keyframes diary-ring {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); }
+  86% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .diary-ring { animation: none; } }

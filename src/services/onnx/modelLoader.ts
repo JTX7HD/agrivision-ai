@@ -43,6 +43,18 @@ function getCandidateUrls(modelPath: string): string[] {
 }
 
 /**
+ * Shown when this open tab is running an older build than the server has: its lazily loaded
+ * files (like the ONNX runtime) were replaced by a new deploy and now 404. Only a reload helps.
+ */
+export const APP_UPDATED_MESSAGE = 'AgriVision was just updated. Reload the page, then choose your photo again.';
+
+/** True when a lazy import failed because its file no longer exists on the server (new deploy). */
+export function isStaleBuildError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error);
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed/i.test(msg);
+}
+
+/**
  * Clears cached ONNX sessions and in-flight promises.
  */
 export function clearModelSessionCache(modelPath?: string): void {
@@ -112,6 +124,8 @@ export async function loadInferenceSession(
       sessionLoadingPromises.delete(modelPath);
       cachedSessions.delete(modelPath);
       console.warn(`ONNX Session creation warning for ${modelPath}:`, error);
+      // Not a missing model: the page is out of date. Say so instead of blaming the model file.
+      if (isStaleBuildError(error)) throw new Error(APP_UPDATED_MESSAGE);
       return null;
     }
   })();
