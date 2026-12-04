@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
-  Info, ChevronRight, ArrowRight, Menu, X, RotateCcw, Download,
+  ChevronRight, ArrowRight, Menu, X, RotateCcw, Download,
   MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
   CalendarClock, Cpu, Trash2, AlertTriangle, ArrowLeft,
 } from "lucide-react";
@@ -21,7 +21,6 @@ import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
 import { AgriChatPanel } from "./components/chat/AgriChatPanel";
 import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
-import { SciFiAbout, type SciFiCrop } from "./components/about/SciFiAbout";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import { HomeExperience } from "./components/home3d/HomeExperience";
@@ -35,7 +34,7 @@ import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/asses
 /* ---------------------------------------------------------
    ROUTING (hash based, so the browser Back button works)
 --------------------------------------------------------- */
-const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "about"] as const;
+const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history"] as const;
 type View = (typeof VIEWS)[number];
 type SetView = (v: View) => void;
 
@@ -80,7 +79,6 @@ function getNavItems(t: TranslationDictionary): NavItem[] {
     { id: "agrichat", label: "AgriChat", icon: MessageSquare },
     { id: "diary", label: "Diary", icon: Sprout },
     { id: "history", label: t.nav.history, icon: HistoryIcon },
-    { id: "about", label: t.nav.about, icon: Info },
   ];
 }
 
@@ -231,7 +229,7 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
   );
 }
 
-function Footer({ setView }: { setView: SetView }) {
+function Footer() {
   return (
     <footer className="hidden lg:block border-t border-line mt-8">
       <div className="max-w-6xl mx-auto px-5 py-8 flex items-center justify-between gap-6 text-sm text-ink-3">
@@ -240,7 +238,6 @@ function Footer({ setView }: { setView: SetView }) {
           <span>AgriVision AI — decision support for farmers. Not a substitute for an agronomist.</span>
         </div>
         <div className="flex items-center gap-5">
-          <button onClick={() => setView("about")} className="hover:text-ink">About</button>
           <a href={REPORT_PDF} download className="hover:text-ink">Project report</a>
         </div>
       </div>
@@ -394,6 +391,16 @@ function DashboardView({
             {scans.slice(0, 5).map((s) => <ScanRow key={s.id} scan={s} onClick={() => onSelectScan(s)} />)}
           </Card>
         )}
+      </section>
+
+      <section className="mt-10">
+        <Disclosure
+          icon={Cpu}
+          title="Model training console"
+          subtitle="For researchers: dataset corrections, retraining and model registry"
+        >
+          <TrainingControlPanel />
+        </Disclosure>
       </section>
     </div>
   );
@@ -875,46 +882,6 @@ function HistoryView({
 }
 
 /* ---------------------------------------------------------
-   ABOUT VIEW
---------------------------------------------------------- */
-function AboutView() {
-  const { t } = useTranslation();
-  const crops: SciFiCrop[] = CROPS_DATA.map((crop) => ({
-    id: crop.id,
-    icon: crop.icon,
-    label: cropLabel(t, crop.id, crop.name),
-    scientificName: crop.scientificName,
-    supported: crop.supported,
-    count: crop.commonDiseasesCount,
-  }));
-
-  return (
-    <div>
-      <SciFiAbout
-        title={t.about.title}
-        desc={t.about.desc}
-        howScanWorks={t.about.howScanWorks}
-        methodology={t.about.methodology}
-        researchBasis={t.about.researchBasis}
-        researchDesc={t.about.researchDesc}
-        crops={crops}
-        reportPdf={REPORT_PDF}
-      />
-
-      <div className="max-w-4xl mx-auto px-5 pt-10">
-      <Disclosure
-        icon={Cpu}
-        title="Model training console"
-        subtitle="For researchers: dataset corrections, retraining and model registry"
-      >
-        <TrainingControlPanel />
-      </Disclosure>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------
    ROOT APPLICATION
 --------------------------------------------------------- */
 function legacyResultFromScan(scan: ScanItem): FullAnalysisResult {
@@ -1066,10 +1033,9 @@ function AgriVisionAppContent() {
         {view === "history" && (
           <HistoryView scans={scans} onSelectScan={handleSelectScan} onClear={clearHistory} setView={setView} />
         )}
-        {view === "about" && <AboutView />}
       </main>
 
-      {showChrome && <Footer setView={setView} />}
+      {showChrome && <Footer />}
       {showChrome && <BottomNav view={view} setView={setView} />}
     </div>
   );

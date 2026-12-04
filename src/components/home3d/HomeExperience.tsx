@@ -9,7 +9,7 @@
  */
 import React, { Suspense, type ComponentType, createContext, lazy, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, Camera, ChevronDown, Languages, Leaf, MessageSquare, ShieldCheck, Sprout, WifiOff,
+  ArrowRight, Camera, ChevronDown, Cpu, Download, ExternalLink, FileText, Languages, Leaf, MessageSquare, ShieldCheck, Sprout, WifiOff,
 } from 'lucide-react';
 import type { CropId } from '../../models/types';
 import { CROPS_DATA } from '../../data/cropsData';
@@ -484,6 +484,75 @@ function OfflineStory({ copy, onScan }: { copy: HomeCopy; onScan: () => void }) 
   );
 }
 
+const REPORT_PDF = '/AgriVision_AI_Project_Report.pdf';
+
+function AboutProject({ copy }: { copy: HomeCopy }) {
+  const link = 'inline-flex items-center gap-2 h-11 px-5 rounded-full text-[14px] font-semibold transition-colors';
+  return (
+    <section id="about" className="relative bg-ivory-2 text-ink py-20 lg:py-28">
+      <ProduceAnchor kind="tomato" ghost className="absolute left-[4%] top-[8%] w-[10%] h-[10%]" />
+      <ProduceAnchor kind="chilli" ghost className="absolute right-[4%] top-[8%] w-[10%] h-[10%]" />
+      <ProduceAnchor kind="potato" ghost className="absolute right-[8%] bottom-[8%] w-[10%] h-[10%]" />
+      <div className="over-3d relative max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid lg:grid-cols-[1fr_1.15fr] gap-12 lg:gap-20">
+          <div>
+            <Reveal><Eyebrow>{copy.aboutEyebrow}</Eyebrow></Reveal>
+            <Reveal delay={80}>
+              <h2 className="mt-4 font-serif text-[34px] sm:text-[48px] leading-[1.04] tracking-[-0.015em] font-medium text-forest text-balance">{copy.aboutTitle}</h2>
+            </Reveal>
+            <Reveal delay={140}><p className="mt-4 text-[16.5px] leading-relaxed text-ink-2 max-w-lg">{copy.aboutBody}</p></Reveal>
+            <Reveal delay={200}>
+              <div className="mt-8 rounded-[22px] border border-forest/15 bg-white/60 p-5 sm:p-6 max-w-lg">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">{copy.researchBasis}</p>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{copy.researchDesc}</p>
+              </div>
+            </Reveal>
+          </div>
+
+          <div>
+            <Reveal><h3 className="font-serif text-[26px] sm:text-[30px] font-medium text-forest">{copy.modelsTitle}</h3></Reveal>
+            <ol className="mt-6 grid sm:grid-cols-2 gap-3 sm:gap-4">
+              {copy.models.map((m, i) => (
+                <li key={m.name}>
+                  <Reveal delay={i * 70} className="h-full">
+                    <div className="h-full rounded-[22px] bg-white border border-line p-5 shadow-[0_18px_40px_-30px_rgb(20_26_21/0.45)]">
+                      <p className="flex items-center gap-2 font-semibold text-[15px] text-forest">
+                        <Cpu size={16} className="shrink-0 text-brand" /> <span className="min-w-0 break-words">{m.name}</span>
+                      </p>
+                      <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{m.desc}</p>
+                    </div>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <Reveal className="mt-12 lg:mt-16">
+          <div className="rounded-[28px] bg-forest text-ivory p-6 sm:p-9 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
+            <span className="w-12 h-12 rounded-2xl bg-ivory/10 text-lime flex items-center justify-center shrink-0"><FileText size={22} /></span>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-serif text-[24px] sm:text-[28px] font-medium">{copy.reportTitle}</h3>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-ivory/70 max-w-2xl">{copy.reportBody}</p>
+            </div>
+            <div className="flex flex-wrap gap-2.5 lg:flex-col lg:items-stretch shrink-0">
+              <a href={REPORT_PDF} download="AgriVision_AI_Project_Report.pdf" className={cn(link, 'bg-ivory text-forest hover:bg-white justify-center')}>
+                <Download size={16} /> {copy.reportPdf}
+              </a>
+              <a href="/project_report.html" target="_blank" rel="noopener noreferrer" className={cn(link, 'border border-ivory/30 text-ivory hover:bg-ivory/10 justify-center')}>
+                <ExternalLink size={16} /> {copy.reportOnline}
+              </a>
+              <a href="/AgriVision_AI_Implementation_Report.md" download="AgriVision_AI_Implementation_Report.md" className={cn(link, 'text-ivory/80 hover:text-ivory hover:bg-ivory/10 justify-center')}>
+                <FileText size={16} /> {copy.reportSpec}
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function FinalCta({ copy, t, onScan }: { copy: HomeCopy; t: TranslationDictionary; onScan: () => void }) {
   return (
     <section className="relative bg-ivory text-ink py-20 lg:py-24">
@@ -538,6 +607,7 @@ export function HomeExperience({
         <ChatStory copy={copy} onOpen={() => setView('agrichat')} />
         <DiaryStory copy={copy} onOpen={() => setView('diary')} />
         <OfflineStory copy={copy} onScan={scan} />
+        <AboutProject copy={copy} />
         <FinalCta copy={copy} t={t} onScan={scan} />
       </div>
     </StillsVisible.Provider>

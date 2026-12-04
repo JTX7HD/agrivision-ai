@@ -44,6 +44,18 @@ export interface HomeCopy {
   offlineBody: string;
   offlineChip: string;
   phoneStatus: string;
+  aboutEyebrow: string;
+  aboutTitle: string;
+  aboutBody: string;
+  modelsTitle: string;
+  models: { name: string; desc: string }[];
+  researchBasis: string;
+  researchDesc: string;
+  reportTitle: string;
+  reportBody: string;
+  reportPdf: string;
+  reportOnline: string;
+  reportSpec: string;
   safety: string;
 }
 
@@ -94,6 +106,26 @@ const en: HomeCopy = {
     'After you scan a crop once with internet, its model is saved on your device. Out in the field without signal, you can keep scanning.',
   offlineChip: 'On-device model',
   phoneStatus: 'No signal · scanning still works',
+  aboutEyebrow: 'About the project',
+  aboutTitle: 'About AgriVision AI',
+  aboutBody:
+    'AgriVision AI helps farmers identify crop disease early using computer vision, so problems can be treated before they spread.',
+  modelsTitle: 'Methodology',
+  models: [
+    { name: 'YOLO11', desc: 'Locates the leaf within the photo.' },
+    { name: 'MobileSAM', desc: 'Separates the leaf from its background.' },
+    { name: 'MobileNetV3 · YOLO-cls', desc: 'Crop classifiers that identify the likely condition, on-device.' },
+    { name: 'LIME', desc: 'Highlights which parts of the leaf influenced the result.' },
+  ],
+  researchBasis: 'Research basis (IEEE Access 2025)',
+  researchDesc:
+    '"Hierarchical Multi-Stage Framework for Robust and Explainable Tomato Leaf Disease Identification." Built as an agricultural decision-support tool for smallholder farmers.',
+  reportTitle: 'Project report & technical specification',
+  reportBody:
+    'The complete 56-page B.Tech capstone report (APJ Abdul Kalam Technological University) covering requirements, architecture, MobileNetV3 / YOLO models, image-quality gating and LIME explainability.',
+  reportPdf: 'Report PDF · 3.8 MB',
+  reportOnline: 'Read online',
+  reportSpec: 'Technical spec (.md)',
   safety: 'Decision support only. For serious or spreading problems, confirm with an agronomist.',
 };
 
@@ -139,6 +171,17 @@ const hi: HomeCopy = {
   offlineBody: 'इंटरनेट के साथ किसी फसल को एक बार स्कैन करने के बाद उसका मॉडल आपके फोन में सहेज लिया जाता है। खेत में नेटवर्क न हो तब भी स्कैन कर सकते हैं।',
   offlineChip: 'फोन पर चलने वाला मॉडल',
   phoneStatus: 'नेटवर्क नहीं · स्कैन फिर भी चालू',
+  aboutEyebrow: 'परियोजना के बारे में',
+  models: [
+    { name: 'YOLO11', desc: 'फोटो में पत्ती की जगह ढूँढता है।' },
+    { name: 'MobileSAM', desc: 'पत्ती को उसकी पृष्ठभूमि से अलग करता है।' },
+    { name: 'MobileNetV3 · YOLO-cls', desc: 'फसल वर्गीकरण मॉडल, जो फोन पर ही संभावित स्थिति पहचानते हैं।' },
+    { name: 'LIME', desc: 'दिखाता है कि पत्ती के किन हिस्सों ने परिणाम को प्रभावित किया।' },
+  ],
+  reportTitle: 'परियोजना रिपोर्ट और तकनीकी विवरण',
+  reportPdf: 'रिपोर्ट PDF · 3.8 MB',
+  reportOnline: 'ऑनलाइन पढ़ें',
+  reportSpec: 'तकनीकी विवरण (.md)',
   safety: 'यह केवल निर्णय में सहायता है। गंभीर या फैलती समस्या के लिए कृषि विशेषज्ञ से पुष्टि करें।',
 };
 
@@ -157,8 +200,19 @@ function fromDictionary(t: TranslationDictionary): HomeCopy {
   };
 }
 
+/** The About background strings already exist, translated, in every locale. */
+function withAbout(copy: HomeCopy, t: TranslationDictionary): HomeCopy {
+  return {
+    ...copy,
+    aboutTitle: t.about.title,
+    aboutBody: t.about.desc,
+    modelsTitle: t.about.methodology,
+    researchBasis: t.about.researchBasis,
+    researchDesc: t.about.researchDesc,
+  };
+}
+
 export function getHomeCopy(locale: Locale, t: TranslationDictionary): HomeCopy {
   if (locale === 'en') return en;
-  if (locale === 'hi') return hi;
-  return fromDictionary(t);
+  return withAbout(locale === 'hi' ? hi : fromDictionary(t), t);
 }
