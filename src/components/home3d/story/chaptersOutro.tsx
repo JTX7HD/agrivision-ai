@@ -65,7 +65,8 @@ export function ChapterAction({ copy, onScan }: { copy: HomeCopy; onScan: () => 
             data-motion
             className="absolute left-5 right-5 top-[calc(76px+min(150px,24svh))] lg:left-12 lg:right-auto lg:top-[40%] lg:w-[min(30vw,420px)] rounded-[24px] bg-white border border-line shadow-[0_30px_70px_-35px_rgb(20_26_21/0.45)] p-3 lg:p-4 flex lg:block gap-3"
           >
-            <div className="relative w-16 h-16 lg:w-full lg:h-auto lg:aspect-[16/10] shrink-0 rounded-xl lg:rounded-2xl overflow-hidden">
+            {/* The photo gives up height on short screens so the whole card (and its button) stays on screen. */}
+            <div className="relative w-16 h-16 lg:w-full lg:h-[clamp(56px,calc(60svh-290px),240px)] shrink-0 rounded-xl lg:rounded-2xl overflow-hidden">
               <img src={SAMPLE_PHOTO} alt="" className="absolute inset-0 w-full h-full object-cover object-[50%_45%]" />
             </div>
             <div className="min-w-0 lg:mt-3">
