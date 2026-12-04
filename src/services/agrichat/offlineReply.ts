@@ -1,4 +1,4 @@
-import { retrieveCuratedKnowledge, type AgriChatCitation, type AgriChatScanContext } from './knowledgeBase';
+import { retrieveCuratedKnowledge, type AgriChatCitation, type AgriChatScanContext } from './knowledgeBase.ts';
 
 /**
  * Builds the knowledge-base answer used when no live AI is connected (and as the fallback when it fails).
