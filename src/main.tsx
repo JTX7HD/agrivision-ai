@@ -1,8 +1,15 @@
 import { Component, StrictMode, type ErrorInfo, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+// Fonts ship with the app (not from Google) so it looks the same offline.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/fraunces/opsz.css';
 import './index.css';
 import App from './App.tsx';
 import { registerServiceWorker } from './utils/offline';
+// Imported early: the browser's install offer can arrive before React renders.
+import './utils/installPrompt';
 
 interface ErrorBoundaryProps {
   children: ReactNode;

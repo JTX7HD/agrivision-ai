@@ -1,38 +1,81 @@
 /*
- * AgriVision AI service worker: lets the app open and analyse photos without internet
- * after the first successful scan.
+ * AgriVision AI service worker: lets the app open, and scan downloaded crops, without internet.
  *
  * Why the old worker caused blank screens: it served a cached index.html that pointed at
  * build files which no longer existed after a new deploy. This version avoids that:
  *  - Pages (index.html) are ALWAYS fetched from the network first; the cache is only used offline.
  *  - Build files under /assets/ have content hashes in their names, so a cached copy can never be stale.
- *  - AI models are cached on first use. If a model file is ever replaced under the SAME name,
- *    bump MODELS_CACHE below so phones download the new one.
+ *  - AI models are cached on first use, or all at once from the "Download for offline" screen.
+ *    If a model file is ever replaced under the SAME name, bump MODELS_CACHE (here and in
+ *    src/utils/offline.ts) so phones download the new one.
  *  - /api/ requests are never cached.
+ *
+ * BUILD is filled in by the build (offlineManifestPlugin in vite.config.ts) with this deploy's file list:
+ * `shell` (JS, CSS, fonts) is saved when the worker installs, so every screen opens offline after one
+ * visit. `engine` (the ~14 MB AI runtime) is saved only for people who downloaded a crop for offline use.
+ * Because the list changes with each deploy, this file changes too, so phones install the new worker.
  */
+const BUILD = /*__OFFLINE_BUILD__*/{ version: 'dev', shell: [], engine: [] }/*__END__*/;
+
 const SHELL_CACHE = 'agrivision-shell-v3';
 const ASSETS_CACHE = 'agrivision-assets-v3';
 const MODELS_CACHE = 'agrivision-models-v1';
 const KEEP = new Set([SHELL_CACHE, ASSETS_CACHE, MODELS_CACHE]);
 
-const SHELL_FILES = ['/', '/manifest.json', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png'];
+const SHELL_FILES = [
+  '/', '/manifest.json', '/favicon.svg',
+  '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png',
+  '/home3d/tomato.webp', '/home3d/chilli.webp', '/home3d/potato.webp', '/home3d/leaf.webp', '/home3d/leaf-spots.webp',
+  '/samples/tomato_sample.jpg', '/samples/potato_sample.jpg', '/samples/chilli_sample.jpg',
+];
+
+/** Requests the "Download for offline" screen makes itself; it stores them, so the worker stays out of the way. */
+const DOWNLOAD_HEADER = 'x-agrivision-download';
+
+// Cache each file separately so one missing file doesn't stop the rest.
+function addAll(cache, urls) {
+  return Promise.all(
+    urls.map((url) => cache.match(url, { ignoreVary: true }).then((hit) => hit || cache.add(url).catch(() => undefined)))
+  );
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      // Cache each file separately so one missing file doesn't break installation.
-      .then((cache) => Promise.all(SHELL_FILES.map((url) => cache.add(url).catch(() => undefined))))
-      .then(() => self.skipWaiting())
+    (async () => {
+      const shell = await caches.open(SHELL_CACHE);
+      await Promise.all(SHELL_FILES.map((url) => shell.add(url).catch(() => undefined)));
+      const assets = await caches.open(ASSETS_CACHE);
+      await addAll(assets, BUILD.shell);
+      // Someone who already downloaded crops for offline use keeps that working after an update.
+      const keys = await assets.keys();
+      if (keys.some((req) => new URL(req.url).pathname.endsWith('.wasm'))) await addAll(assets, BUILD.engine);
+      await self.skipWaiting();
+    })()
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => !KEEP.has(k)).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => !KEEP.has(k)).map((k) => caches.delete(k)));
+      // Drop build files from older deploys so storage doesn't grow with every update.
+      // (A tab still open on an old deploy gets the "AgriVision was just updated" reload screen.)
+      if (BUILD.version !== 'dev') {
+        const current = new Set([...BUILD.shell, ...BUILD.engine]);
+        const assets = await caches.open(ASSETS_CACHE);
+        const cached = await assets.keys();
+        await Promise.all(
+          cached
+            .filter((req) => {
+              const p = new URL(req.url).pathname;
+              return /\.(js|css|woff2|wasm)$/.test(p) && !current.has(p);
+            })
+            .map((req) => assets.delete(req))
+        );
+      }
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -54,7 +97,7 @@ function cacheFirst(request, cacheName) {
 
 // The page loads its main JS/CSS before this worker starts controlling it, so those requests never
 // pass through 'fetch' below. The page sends us the list of build files it already loaded; cache them
-// so the app can open offline after a single visit.
+// too (this also covers report images, which are not in BUILD.shell).
 self.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || data.type !== 'CACHE_LOADED_ASSETS' || !Array.isArray(data.urls)) return;
@@ -70,9 +113,7 @@ self.addEventListener('message', (event) => {
     Promise.all(
       urls.map((u) => {
         const cacheName = new URL(u, self.location.origin).pathname.startsWith('/models/') ? MODELS_CACHE : ASSETS_CACHE;
-        return caches.open(cacheName).then((cache) =>
-          cache.match(u, { ignoreVary: true }).then((hit) => hit || cache.add(u).catch(() => undefined))
-        );
+        return caches.open(cacheName).then((cache) => addAll(cache, [u]));
       })
     )
   );
@@ -81,10 +122,12 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
+  if (request.headers.get(DOWNLOAD_HEADER)) return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // fonts etc. fall back to system fonts offline
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  if (url.pathname === '/offline-manifest.json') return; // always this deploy's list, straight from the network
 
   // Pages: network first, cached shell when offline.
   if (request.mode === 'navigate') {
@@ -108,13 +151,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Hashed build output (JS, CSS, the AI runtime .wasm).
+  // Hashed build output (JS, CSS, fonts, the AI runtime .wasm).
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(cacheFirst(request, ASSETS_CACHE));
     return;
   }
 
-  // Other small static files (icons, demo samples): network first, cache as offline fallback.
+  // Other small static files (icons, home page images, demo samples): network first, cache as offline fallback.
   if (/\.(png|svg|jpg|jpeg|webp|json)$/.test(url.pathname)) {
     event.respondWith(
       fetch(request)

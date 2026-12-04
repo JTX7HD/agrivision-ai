@@ -2,6 +2,7 @@ import type { LeafDetection, BoundingBox } from '../../models/types';
 import type { ILeafDetector } from './types';
 import { loadInferenceSession } from '../onnx/modelLoader';
 import { cropLeafROI } from './imageUtils';
+import { LEAF_DETECTOR_MODEL } from './modelPaths';
 
 /**
  * Preprocesses an input image Data URL into a Float32 CHW tensor [1, 3, 640, 640]
@@ -117,7 +118,7 @@ export class YOLOLeafDetector implements ILeafDetector {
     );
 
     // Step 2: Load ONNX session for YOLO11n
-    const modelPath = '/models/yolo11n_leaf_v1_best.onnx';
+    const modelPath = LEAF_DETECTOR_MODEL;
     const session = await loadInferenceSession(modelPath);
     if (!session) {
       throw new Error(

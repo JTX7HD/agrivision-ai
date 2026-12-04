@@ -38,7 +38,7 @@ export function useModelDownload(): ModelDownload | null {
  * cannot tell the browser the real size up front. If a model is replaced, update its size here
  * (a wrong value is harmless: it is ignored once more bytes than expected arrive).
  */
-const KNOWN_MODEL_BYTES: Record<string, number> = {
+export const KNOWN_MODEL_BYTES: Record<string, number> = {
   '/models/chilli_disease.onnx': 6191953,
   '/models/mobile_sam.decoder.quant.onnx': 8742607,
   '/models/mobile_sam.encoder.quant.onnx': 11018056,

@@ -1,5 +1,43 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+
+/**
+ * Offline support: after each build, write the list of app files into dist/sw.js so the service
+ * worker saves all of them on install (every screen then opens without internet). Because the list
+ * and its version change with every deploy, sw.js changes too, which is what makes phones pick up
+ * the new worker. Also writes dist/offline-manifest.json for the "Download for offline" screen.
+ *
+ * - shell: JS, CSS and Latin font files (small; saved on the first visit).
+ * - engine: the AI runtime .wasm (~14 MB; saved only when the user downloads a crop for offline use).
+ * Report images in assets/ are left out; they are cached when first viewed.
+ */
+function offlineManifestPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'offline-manifest',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    writeBundle(_options, bundle) {
+      const files = Object.keys(bundle).map((f) => `/${f.split(path.sep).join('/')}`).sort();
+      const shell = files.filter((f) => /\.(js|css)$/.test(f) || (/\.woff2$/.test(f) && /-latin-(?!ext)/.test(f)));
+      const engine = files.filter((f) => /\.wasm$/.test(f));
+      const version = createHash('sha256').update(JSON.stringify({ shell, engine })).digest('hex').slice(0, 12);
+      const build = { version, shell, engine };
+
+      const swPath = path.join(outDir, 'sw.js');
+      const sw = fs.readFileSync(swPath, 'utf8');
+      const marker = /\/\*__OFFLINE_BUILD__\*\/[\s\S]*?\/\*__END__\*\//;
+      if (!marker.test(sw)) throw new Error('offline-manifest: placeholder not found in sw.js');
+      fs.writeFileSync(swPath, sw.replace(marker, `/*__OFFLINE_BUILD__*/${JSON.stringify(build)}/*__END__*/`));
+      fs.writeFileSync(path.join(outDir, 'offline-manifest.json'), JSON.stringify(build));
+    },
+  };
+}
 
 function apiDevServerPlugin(): Plugin {
   return {
@@ -95,7 +133,8 @@ function apiDevServerPlugin(): Plugin {
 export default defineConfig({
   plugins: [
     react(),
-    apiDevServerPlugin()
+    apiDevServerPlugin(),
+    offlineManifestPlugin()
   ],
   server: {
     host: true,

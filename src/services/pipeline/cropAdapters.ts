@@ -3,6 +3,8 @@ import type { FormattedONNXResult, ResultFormatterOptions } from '../onnx/result
 import { runONNXInference } from '../onnx/inferenceEngine';
 import { TOMATO_DISEASE_CLASSES, type ClassMappingEntry } from '../onnx/classMapper';
 import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
+import { TOMATO_MAIN_MODEL, TOMATO_HEALTHY_CHECK_MODEL, POTATO_MODEL, CHILLI_MODEL } from './modelPaths';
+export { TOMATO_HEALTHY_CHECK_MODEL };
 
 export class CropModelUnavailableError extends Error {
   public readonly cropId: CropId;
@@ -35,7 +37,6 @@ export interface ICropClassifierAdapter {
 
 // `_gradcam` files: same weights and identical class scores as the original files, plus a Grad-CAM output
 // (scripts/add_gradcam_output.py). The original files are kept unchanged.
-const TOMATO_MAIN_MODEL = '/models/tomato_mobilenetv3_v2_gradcam.onnx';
 /**
  * Healthy-leaf check: a copy of the main model fine-tuned on field photos (phone-camera and background augmentation).
  * The main model almost never answers "Healthy" on real field photos; this one does.
@@ -45,7 +46,7 @@ const TOMATO_MAIN_MODEL = '/models/tomato_mobilenetv3_v2_gradcam.onnx';
  * Tested in the browser: PlantDoc field test 63/96 (main model alone 62), 323 Pakistan field photos 121 (main 105;
  * all 16 of its "Healthy" answers there were right), lab photos 84/84. See docs/TOMATO_FIELD_CANDIDATE_RESULTS_2026-12-03.md.
  */
-export const TOMATO_HEALTHY_CHECK_MODEL = '/models/tomato_field_healthy_check_gradcam.onnx';
+
 const TOMATO_HEALTHY_INDEX = 9;
 const HEALTHY_CHECK_MIN_PERCENT = 60;
 
@@ -146,7 +147,7 @@ export class PotatoClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'potato';
   public readonly cropName = 'Potato (Solanum tuberosum)';
   public readonly supportedClasses = POTATO_DISEASE_CLASSES;
-  public readonly expectedModelPath = '/models/potato_field_mixed_gradcam.onnx';
+  public readonly expectedModelPath = POTATO_MODEL;
   public readonly modelInfo: ClassifierModelInfo = POTATO_MODEL_METADATA;
 
   public async classify(
@@ -217,7 +218,7 @@ export class ChilliClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'chilli';
   public readonly cropName = 'Chilli Pepper (Capsicum annuum)';
   public readonly supportedClasses = CHILLI_DISEASE_CLASSES;
-  public readonly expectedModelPath = '/models/chilli_disease.onnx';
+  public readonly expectedModelPath = CHILLI_MODEL;
   public readonly modelInfo: ClassifierModelInfo = CHILLI_MODEL_METADATA;
 
   public async classify(

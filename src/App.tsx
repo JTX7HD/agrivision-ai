@@ -3,7 +3,7 @@ import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
   ChevronRight, ArrowRight, Menu, X, RotateCcw, Download,
   MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
-  CalendarClock, Cpu, Trash2, AlertTriangle, ArrowLeft,
+  CalendarClock, Cpu, Trash2, AlertTriangle, ArrowLeft, CloudDownload,
 } from "lucide-react";
 import type { CropId, FullAnalysisResult, ScanItem, PipelineStageStatus } from "./models/types";
 import { CROPS_DATA, getCropById } from "./data/cropsData";
@@ -15,7 +15,7 @@ import { useScanHistory } from "./hooks/useScanHistory";
 import { usePlantDiary } from "./hooks/usePlantDiary";
 import { useCameraStream } from "./hooks/useCameraStream";
 import { prepareImageForAnalysis } from "./utils/resizeImage";
-import { isCropReadyOffline } from "./utils/offline";
+import { isCropReadyOffline, offlineSupported, OFFLINE_CROPS } from "./utils/offline";
 import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
@@ -24,6 +24,8 @@ import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import { HomeExperience } from "./components/home3d/HomeExperience";
+import { OfflinePanel } from "./components/offline/OfflinePanel";
+import { getOfflineCopy } from "./components/offline/offlineCopy";
 import type { TranslationDictionary } from "./i18n/types";
 import {
   Button, Card, Disclosure, Eyebrow, LeafMark, Notice, PageHeader, Pill, SectionTitle, Thumb,
@@ -34,7 +36,7 @@ import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/asses
 /* ---------------------------------------------------------
    ROUTING (hash based, so the browser Back button works)
 --------------------------------------------------------- */
-const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history"] as const;
+const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "offline"] as const;
 type View = (typeof VIEWS)[number];
 type SetView = (v: View) => void;
 
@@ -100,7 +102,7 @@ function Brand({ onClick }: { onClick: () => void }) {
 
 function TopNav({ view, setView }: { view: View; setView: SetView }) {
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const navItems = getNavItems(t).filter((i) => i.id !== "scan");
 
   useEffect(() => setOpen(false), [view]);
@@ -165,6 +167,17 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
                 </button>
               );
             })}
+            <button
+              onClick={() => setView("offline")}
+              aria-current={view === "offline" ? "page" : undefined}
+              className={cn(
+                "col-span-2 flex items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-medium text-left",
+                view === "offline" ? "bg-surface border border-line text-ink" : "text-ink-2 hover:bg-subtle"
+              )}
+            >
+              <CloudDownload size={18} className={view === "offline" ? "text-brand" : "text-ink-3"} />
+              {getOfflineCopy(locale).menuLabel}
+            </button>
             <a
               href={REPORT_PDF}
               download="AgriVision_AI_Project_Report.pdf"
@@ -238,6 +251,7 @@ function Footer() {
           <span>AgriVision AI — decision support for farmers. Not a substitute for an agronomist.</span>
         </div>
         <div className="flex items-center gap-5">
+          <a href="#/offline" className="hover:text-ink">Offline &amp; install</a>
           <a href={REPORT_PDF} download className="hover:text-ink">Project report</a>
         </div>
       </div>
@@ -412,15 +426,17 @@ function DashboardView({
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 function ScanView({
-  selectedCropId, onSelectCrop, selectedImage, onImageSelected, onStartAnalysis,
+  selectedCropId, onSelectCrop, selectedImage, onImageSelected, onStartAnalysis, onOpenOffline,
 }: {
   selectedCropId: CropId;
   onSelectCrop: (cropId: CropId) => void;
   selectedImage: string | null;
   onImageSelected: (img: string | null) => void;
   onStartAnalysis: () => void;
+  onOpenOffline: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const oc = getOfflineCopy(locale);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -465,8 +481,18 @@ function ScanView({
       <section className="mb-8">
         <div className="flex items-start justify-between gap-3">
           <StepLabel n={1} label={t.scan.step1} />
-          {offlineReady && (
-            <Pill tone="brand" dot className="mt-0.5">Ready offline</Pill>
+          {offlineReady ? (
+            <Pill tone="brand" dot className="mt-0.5">{oc.ready}</Pill>
+          ) : (
+            offlineSupported() && (OFFLINE_CROPS as string[]).includes(selectedCropId) && (
+              <button
+                type="button"
+                onClick={onOpenOffline}
+                className="mt-0.5 inline-flex items-center gap-1.5 h-6 text-[12px] font-semibold text-brand hover:underline underline-offset-4"
+              >
+                <CloudDownload size={14} /> {oc.saveForOffline}
+              </button>
+            )
           )}
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -982,6 +1008,7 @@ function AgriVisionAppContent() {
             onSelectCrop={setSelectedCropId}
             selectedImage={selectedImage}
             onImageSelected={setSelectedImage}
+            onOpenOffline={() => setView("offline")}
             onStartAnalysis={() => {
               if (!selectedImage) return;
               setActiveResult(null);
@@ -1038,6 +1065,7 @@ function AgriVisionAppContent() {
             onAddDiaryEntry={diary.addDiaryEntry}
           />
         )}
+        {view === "offline" && <OfflinePanel />}
         {view === "history" && (
           <HistoryView scans={scans} onSelectScan={handleSelectScan} onClear={clearHistory} setView={setView} />
         )}
