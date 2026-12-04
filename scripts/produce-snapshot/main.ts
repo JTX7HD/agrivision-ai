@@ -9,13 +9,16 @@
 import * as THREE from 'three';
 import { QUALITY, createProduce, disposeObject, type ProduceKind } from '../../src/components/home3d/three/produce';
 import { FRAME_FILL, addStudioLighting, visualBounds } from '../../src/components/home3d/three/stage';
+import { createHeroLeaf } from '../../src/components/home3d/three/heroLeaf';
+
+type Still = ProduceKind | 'leaf' | 'leaf-spots';
 
 const SIZE = Number(new URLSearchParams(location.search).get('size') || 640);
 const ONLY = new URLSearchParams(location.search).get('only');
-const POSE: Record<ProduceKind, number> = { tomato: 0.0, chilli: 0.4, potato: 0.0 };
+const POSE: Record<Still, number> = { tomato: 0.0, chilli: 0.4, potato: 0.0, leaf: 0.0, 'leaf-spots': 0.0 };
 
 const row = document.getElementById('row')!;
-for (const kind of (['tomato', 'chilli', 'potato'] as ProduceKind[]).filter((k) => !ONLY || k === ONLY)) {
+for (const kind of (['tomato', 'chilli', 'potato', 'leaf', 'leaf-spots'] as Still[]).filter((k) => !ONLY || k === ONLY)) {
   const canvas = document.createElement('canvas');
   row.appendChild(canvas);
   if (ONLY) Object.assign(canvas.style, { width: '96vmin', height: '96vmin' });
@@ -32,7 +35,15 @@ for (const kind of (['tomato', 'chilli', 'potato'] as ProduceKind[]).filter((k) 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   camera.position.set(0, 0, 12);
 
-  const spinner = createProduce(kind, QUALITY.high);
+  let spinner: THREE.Group;
+  if (kind === 'leaf' || kind === 'leaf-spots') {
+    const leaf = createHeroLeaf('high');
+    leaf.setSpots(kind === 'leaf-spots' ? 1 : 0);
+    spinner = new THREE.Group();
+    spinner.add(leaf.group);
+  } else {
+    spinner = createProduce(kind, QUALITY.high);
+  }
   const root = new THREE.Group();
   root.add(spinner);
   spinner.rotation.y = POSE[kind];

@@ -14,6 +14,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import {
   QUALITY, createLeaf, createProduce, disposeObject, releaseShadowTexture, shadowBlob, type ProduceKind,
 } from './produce';
+import { createHeroLeaf, type HeroLeaf } from './heroLeaf';
+
+/** The three produce plus the storytelling leaf. */
+export type StageKind = ProduceKind | 'leaf';
 
 export type StageTier = 'high' | 'mid';
 
@@ -28,12 +32,18 @@ export interface StageOptions {
 interface Anchor {
   el: HTMLElement;
   ghost: boolean;
-  fill: number;
-  yaw: number;
 }
 
+/** Per-anchor values are read live every frame, so chapters can animate them while pinned. */
+const num = (v: string | undefined, d: number) => {
+  const n = v === undefined ? NaN : parseFloat(v);
+  return Number.isFinite(n) ? n : d;
+};
+
 interface Body {
-  kind: ProduceKind;
+  kind: StageKind;
+  leaf?: HeroLeaf;
+  pitch: number;
   root: THREE.Group; // positioned/scaled by the stage
   spinner: THREE.Group; // rotated by the stage
   shadow: THREE.Mesh;
@@ -89,12 +99,13 @@ export function visualBounds(obj: THREE.Object3D): { center: THREE.Vector3; radi
 /** Leave a little room for perspective and spin so objects never clip their slot. */
 export const FRAME_FILL = 0.9;
 
-const KINDS: ProduceKind[] = ['tomato', 'chilli', 'potato'];
+const KINDS: StageKind[] = ['tomato', 'chilli', 'potato', 'leaf'];
 
-const PERSONALITY: Record<ProduceKind, Pick<Body, 'phase' | 'floatAmp' | 'floatSpeed' | 'baseSpin' | 'depth'>> = {
+const PERSONALITY: Record<StageKind, Pick<Body, 'phase' | 'floatAmp' | 'floatSpeed' | 'baseSpin' | 'depth'>> = {
   tomato: { phase: 0.0, floatAmp: 0.05, floatSpeed: 0.55, baseSpin: 0.16, depth: 1.0 },
   chilli: { phase: 2.1, floatAmp: 0.065, floatSpeed: 0.42, baseSpin: 0.24, depth: 1.4 },
   potato: { phase: 4.0, floatAmp: 0.045, floatSpeed: 0.63, baseSpin: -0.11, depth: 0.7 },
+  leaf: { phase: 1.3, floatAmp: 0.035, floatSpeed: 0.5, baseSpin: 0, depth: 1.1 },
 };
 
 const smooth = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
@@ -150,7 +161,15 @@ export class ProduceStage {
 
     const q = QUALITY[tier];
     for (const kind of KINDS) {
-      const spinner = createProduce(kind, q);
+      let leaf: HeroLeaf | undefined;
+      let spinner: THREE.Group;
+      if (kind === 'leaf') {
+        leaf = createHeroLeaf(tier);
+        spinner = new THREE.Group();
+        spinner.add(leaf.group);
+      } else {
+        spinner = createProduce(kind, q);
+      }
       const root = new THREE.Group();
       root.add(spinner);
       const { center, radius } = visualBounds(spinner);
@@ -159,7 +178,7 @@ export class ProduceStage {
       // camera-facing soft ellipse
       this.scene.add(root, shadow);
       this.bodies.push({
-        kind, root, spinner, shadow, radius, anchors: [],
+        kind, leaf, pitch: 0, root, spinner, shadow, radius, anchors: [],
         pos: new THREE.Vector2(), vel: new THREE.Vector2(), scale: 0, scaleVel: 0,
         tilt: new THREE.Vector2(), yaw: 0, yawTarget: 0, spinVel: 0, hovered: false, hoverAmt: 0,
         ...PERSONALITY[kind],
@@ -269,12 +288,7 @@ export class ProduceStage {
     for (const b of this.bodies) {
       b.anchors = all
         .filter((el) => el.dataset.produceAnchor === b.kind)
-        .map((el) => ({
-          el,
-          ghost: el.dataset.ghost === 'true',
-          fill: parseFloat(el.dataset.fill || '0.9'),
-          yaw: parseFloat(el.dataset.yaw || '0'),
-        }));
+        .map((el) => ({ el, ghost: el.dataset.ghost === 'true' }));
     }
   }
 
@@ -291,16 +305,25 @@ export class ProduceStage {
   }
 
   /** Where should this body be right now, in screen px, and how big (px diameter)? */
-  private target(b: Body): { x: number; y: number; size: number; yaw: number } | null {
-    const rects: { a: Anchor; cx: number; cy: number; size: number }[] = [];
+  private target(b: Body): { cx: number; cy: number; size: number; yaw: number; pitch: number; spots: number } | null {
+    const rects: { cx: number; cy: number; size: number; yaw: number; pitch: number; spots: number }[] = [];
     for (const a of b.anchors) {
       const r = a.el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue; // hidden at this breakpoint
-      rects.push({ a, cx: r.left + r.width / 2, cy: r.top + r.height / 2, size: a.ghost ? 0 : Math.min(r.width, r.height) * a.fill });
+      const d = a.el.dataset;
+      const fill = num(d.fill, 0.9);
+      rects.push({
+        cx: r.left + r.width / 2,
+        cy: r.top + r.height / 2,
+        size: a.ghost ? 0 : Math.min(r.width, r.height) * fill,
+        yaw: num(d.yaw, 0),
+        pitch: num(d.pitch, 0),
+        spots: num(d.spots, 0),
+      });
     }
     if (rects.length === 0) return null;
     const line = this.vh * 0.5;
-    if (line <= rects[0].cy) return { x: rects[0].cx, y: rects[0].cy, size: rects[0].size, yaw: rects[0].a.yaw };
+    if (line <= rects[0].cy) return rects[0];
     for (let i = 0; i < rects.length - 1; i++) {
       const A = rects[i], B = rects[i + 1];
       if (line >= A.cy && line <= B.cy) {
@@ -310,16 +333,18 @@ export class ProduceStage {
         const e = smooth(0.38, 0.66, t);
         // Shrink a little mid-flight so travelling produce crosses content quickly and lightly.
         const dip = A.size > 0 && B.size > 0 ? 1 - 0.6 * Math.sin(Math.PI * e) : 1;
+        const lerp = THREE.MathUtils.lerp;
         return {
-          x: THREE.MathUtils.lerp(A.cx, B.cx, e),
-          y: THREE.MathUtils.lerp(A.cy, B.cy, e),
-          size: THREE.MathUtils.lerp(A.size, B.size, e) * dip,
-          yaw: THREE.MathUtils.lerp(A.a.yaw, B.a.yaw, e),
+          cx: lerp(A.cx, B.cx, e),
+          cy: lerp(A.cy, B.cy, e),
+          size: lerp(A.size, B.size, e) * dip,
+          yaw: lerp(A.yaw, B.yaw, e),
+          pitch: lerp(A.pitch, B.pitch, e),
+          spots: lerp(A.spots, B.spots, e),
         };
       }
     }
-    const L = rects[rects.length - 1];
-    return { x: L.cx, y: L.cy, size: L.size, yaw: L.a.yaw };
+    return rects[rects.length - 1];
   }
 
   private toWorld(x: number, y: number) {
@@ -330,9 +355,11 @@ export class ProduceStage {
     for (const b of this.bodies) {
       const t = this.target(b);
       if (!t) continue;
-      b.pos.copy(this.toWorld(t.x, t.y));
+      b.pos.copy(this.toWorld(t.cx, t.cy));
       b.scale = (t.size * this.worldPerPx) / (2 * b.radius) * FRAME_FILL;
-      b.yaw = b.yawTarget = t.yaw;
+      b.yawTarget = t.yaw;
+      b.pitch = t.pitch;
+      b.leaf?.setSpots(t.spots);
     }
   }
 
@@ -365,7 +392,7 @@ export class ProduceStage {
 
     for (const b of this.bodies) {
       const tg = this.target(b);
-      const goal = tg ? this.toWorld(tg.x, tg.y) : b.pos.clone();
+      const goal = tg ? this.toWorld(tg.cx, tg.cy) : b.pos.clone();
       const goalScale = tg ? (tg.size * this.worldPerPx) / (2 * b.radius) * FRAME_FILL : 0;
 
       // Critically-damped-ish springs: weighty but never sloppy enough to drift over text.
@@ -407,18 +434,32 @@ export class ProduceStage {
         0,
       );
       b.root.scale.setScalar(Math.max(scaleNow, 1e-4));
-      b.root.visible = scaleNow > 0.003;
+      // Below ~16px an object reads as a stray dot over text, so hide it instead.
+      b.root.visible = (2 * b.radius * scaleNow) / this.worldPerPx > 16;
 
       // Rotation: slow natural spin + decaying impulse, tilt towards the pointer.
       b.spinVel *= Math.exp(-dt * 1.6);
       b.yaw += (b.baseSpin + b.spinVel) * dt;
-      if (tg) b.yawTarget = tg.yaw;
+      if (tg) {
+        b.yawTarget = tg.yaw;
+        b.pitch += (tg.pitch - b.pitch) * (1 - Math.exp(-dt * 4));
+        b.leaf?.setSpots(tg.spots);
+      }
+      // The leaf is posed by the story: after a playful spin it settles back to its pose.
+      if (b.leaf && Math.abs(b.spinVel) < 0.4) {
+        const turns = Math.round(b.yaw / (Math.PI * 2)) * Math.PI * 2;
+        b.yaw += (turns - b.yaw) * (1 - Math.exp(-dt * 2));
+      }
       const wobble = Math.sin(t * 0.5 + b.phase) * 0.1;
       const tiltX = -this.pointer.y * 0.22 * b.depth;
       const tiltY = this.pointer.x * 0.3 * b.depth;
       b.tilt.x += (tiltX - b.tilt.x) * (1 - Math.exp(-dt * 3));
       b.tilt.y += (tiltY - b.tilt.y) * (1 - Math.exp(-dt * 3));
-      b.spinner.rotation.set(b.tilt.x + wobble * 0.5, b.yaw + b.yawTarget + b.tilt.y, wobble * (b.kind === 'chilli' ? 1.4 : 0.6));
+      b.spinner.rotation.set(
+        b.tilt.x + b.pitch + wobble * (b.leaf ? 0.25 : 0.5),
+        b.yaw + b.yawTarget + b.tilt.y,
+        wobble * (b.kind === 'chilli' ? 1.4 : b.leaf ? 0.35 : 0.6),
+      );
 
       // Contact shadow follows below, softer and smaller as the object rises.
       const lift = fy * s * 2;
@@ -426,7 +467,7 @@ export class ProduceStage {
       const shW = b.radius * scaleNow * (b.kind === 'chilli' ? 1.1 : 1.5) * (1 - lift * 0.6);
       b.shadow.scale.set(shW, shW * 0.16, 1);
       (b.shadow.material as THREE.MeshBasicMaterial).opacity = 0.34 * Math.min(1, scaleNow * 4) * (1 - Math.min(0.5, lift * 2));
-      b.shadow.visible = b.root.visible;
+      b.shadow.visible = b.root.visible && !b.leaf;
 
       if (b.root.visible) {
         const cy = -b.pos.y / this.worldPerPx + this.vh / 2;
