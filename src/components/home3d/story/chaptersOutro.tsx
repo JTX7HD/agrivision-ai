@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowRight, Bell, BookOpen, CalendarPlus, Camera, Check, Cloud, Cpu, Download, ExternalLink, FileText, Leaf,
+  ArrowRight, Bell, BookOpen, CalendarPlus, Camera, Check, Cloud, Cpu, FileText, Leaf,
   Images, MessageSquare, ShieldCheck, Signal, Sprout, WifiOff,
 } from 'lucide-react';
 import type { CropId } from '../../../models/types';
@@ -467,10 +467,7 @@ function Reveal({ children, className, delay = 0 }: { children: ReactNode; class
   );
 }
 
-const REPORT_PDF = '/AgriVision_AI_Project_Report.pdf';
-
 export function AboutProject({ copy }: { copy: HomeCopy }) {
-  const link = 'inline-flex items-center gap-2 h-11 px-5 rounded-full text-[14px] font-semibold transition-colors justify-center';
   return (
     <section id="about" className="relative bg-ivory-2 text-ink py-20 lg:py-28">
       <Ghosts at={{ tomato: 'left-[4%] top-[8%]', chilli: 'right-[4%] top-[8%]', potato: 'right-[8%] bottom-[8%]', leaf: 'left-[50%] top-[10%]' }} />
@@ -507,26 +504,6 @@ export function AboutProject({ copy }: { copy: HomeCopy }) {
             </ol>
           </div>
         </div>
-        <Reveal className="mt-12 lg:mt-16">
-          <div className="rounded-[28px] bg-forest text-ivory p-6 sm:p-9 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
-            <span className="w-12 h-12 rounded-2xl bg-ivory/10 text-lime flex items-center justify-center shrink-0"><FileText size={22} /></span>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-serif text-[24px] sm:text-[28px] font-medium">{copy.reportTitle}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-ivory/70 max-w-2xl">{copy.reportBody}</p>
-            </div>
-            <div className="flex flex-wrap gap-2.5 lg:flex-col lg:items-stretch shrink-0">
-              <a href={REPORT_PDF} download="AgriVision_AI_Project_Report.pdf" className={cn(link, 'bg-ivory text-forest hover:bg-white')}>
-                <Download size={16} /> {copy.reportPdf}
-              </a>
-              <a href="/project_report.html" target="_blank" rel="noopener noreferrer" className={cn(link, 'border border-ivory/30 text-ivory hover:bg-ivory/10')}>
-                <ExternalLink size={16} /> {copy.reportOnline}
-              </a>
-              <a href="/AgriVision_AI_Implementation_Report.md" download="AgriVision_AI_Implementation_Report.md" className={cn(link, 'text-ivory/80 hover:text-ivory hover:bg-ivory/10')}>
-                <FileText size={16} /> {copy.reportSpec}
-              </a>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
-  ChevronRight, ArrowRight, Menu, X, RotateCcw, Download,
+  ChevronRight, ArrowRight, Menu, X, RotateCcw,
   MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
   CalendarClock, Cpu, Trash2, AlertTriangle, ArrowLeft, CloudDownload,
 } from "lucide-react";
@@ -70,8 +70,6 @@ function useHashView(): [View, SetView] {
 
   return [view, setView];
 }
-
-const REPORT_PDF = "/AgriVision_AI_Project_Report.pdf";
 
 type NavItem = { id: View; label: string; icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }> };
 
@@ -180,13 +178,6 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
               <CloudDownload size={18} className={view === "offline" ? "text-brand" : "text-ink-3"} />
               {getOfflineCopy(locale).menuLabel}
             </button>
-            <a
-              href={REPORT_PDF}
-              download="AgriVision_AI_Project_Report.pdf"
-              className="col-span-2 flex items-center gap-3 h-12 px-3.5 rounded-xl text-sm font-medium text-ink-2 hover:bg-subtle"
-            >
-              <Download size={18} className="text-ink-3" /> Project report (PDF)
-            </a>
             <p className="col-span-2 px-3.5 pt-1 text-[11.5px] text-ink-3">{getOfflineCopy(locale).version(APP_VERSION)}</p>
           </div>
         </div>
@@ -255,7 +246,6 @@ function Footer() {
         </div>
         <div className="flex items-center gap-5">
           <a href="#/offline" className="hover:text-ink">Offline, install &amp; updates</a>
-          <a href={REPORT_PDF} download className="hover:text-ink">Project report</a>
           <span className="font-mono text-xs">Version {APP_VERSION}</span>
         </div>
       </div>
