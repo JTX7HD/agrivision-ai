@@ -63,7 +63,7 @@ const en: HomeCopy = {
     chilli: 'Curling, spotting and discoloured leaves, with a quick second opinion.',
   },
   scanCrop: (crop) => `Scan ${crop}`,
-  conditions: (n) => `${n} conditions covered`,
+  conditions: (n) => `${n} leaf classes, incl. healthy`,
   comingSoon: 'Coming soon',
   scannerEyebrow: 'AI scanner',
   scannerTitle: 'One photo. A careful second look.',
@@ -72,9 +72,9 @@ const en: HomeCopy = {
   scannerStages: ['Finding the leaf', 'Looking for patterns', 'Checking confidence'],
   illustration: 'Illustration, not a real result',
   chatEyebrow: 'AgriChat',
-  chatTitle: 'Questions answered in your language.',
+  chatTitle: 'Plain answers to your crop questions.',
   chatBody:
-    'Ask about symptoms, watering or what to do after a scan. AgriChat explains in plain words and tells you when to talk to an expert.',
+    'Ask about symptoms, watering or what to do after a scan. AgriChat explains in plain words, replies in your chosen language when online, and tells you when to talk to an expert.',
   chatQ: 'The lower leaves on my tomato have brown rings. What should I do?',
   chatA:
     'Brown rings on lower leaves can be a sign of early blight. Remove the worst leaves, water at the base, and scan a leaf for a closer look. If it spreads quickly, contact your local agriculture officer.',
@@ -114,15 +114,15 @@ const hi: HomeCopy = {
     chilli: 'मुड़ती, धब्बेदार और बदरंग पत्तियों पर तुरंत दूसरी राय।',
   },
   scanCrop: (crop) => `${crop} स्कैन करें`,
-  conditions: (n) => `${n} स्थितियाँ शामिल`,
+  conditions: (n) => `${n} पत्ती वर्ग, स्वस्थ सहित`,
   comingSoon: 'जल्द आ रहा है',
   scannerEyebrow: 'एआई स्कैनर',
   scannerTitle: 'एक फोटो। ध्यान से दूसरी नज़र।',
   scannerBody: 'एग्रीविज़न पत्ती ढूँढता है, रोग के पैटर्न देखता है और बताता है कि वह कितना निश्चित है, और कब निश्चित नहीं है।',
   scannerStages: ['पत्ती ढूँढना', 'पैटर्न देखना', 'भरोसा जाँचना'],
   illustration: 'केवल चित्रण, असली परिणाम नहीं',
-  chatTitle: 'आपकी भाषा में सवालों के जवाब।',
-  chatBody: 'लक्षण, सिंचाई या स्कैन के बाद क्या करें, पूछें। एग्रीचैट सरल शब्दों में समझाता है और बताता है कि कब विशेषज्ञ से बात करनी चाहिए।',
+  chatTitle: 'फसल से जुड़े सवालों के सीधे जवाब।',
+  chatBody: 'लक्षण, सिंचाई या स्कैन के बाद क्या करें, पूछें। एग्रीचैट सरल शब्दों में समझाता है, ऑनलाइन होने पर आपकी चुनी भाषा में जवाब देता है, और बताता है कि कब विशेषज्ञ से बात करनी चाहिए।',
   chatQ: 'मेरे टमाटर की निचली पत्तियों पर भूरे छल्ले हैं। क्या करूँ?',
   chatA: 'निचली पत्तियों पर भूरे छल्ले अगेती झुलसा का संकेत हो सकते हैं। सबसे खराब पत्तियाँ हटाएँ, जड़ के पास पानी दें और ध्यान से देखने के लिए एक पत्ती स्कैन करें। तेज़ी से फैले तो अपने कृषि अधिकारी से संपर्क करें।',
   chatCta: 'एग्रीचैट खोलें',
@@ -152,6 +152,8 @@ function fromDictionary(t: TranslationDictionary): HomeCopy {
     seeHow: t.home.howItWorksBtn,
     cropsEyebrow: t.home.supportedCropsTitle,
     scanCrop: () => t.home.scanCropBtn,
+    // Closest existing translated caution; the new illustration labels stay English for now.
+    safety: t.results.aiDisclaimer,
   };
 }
 

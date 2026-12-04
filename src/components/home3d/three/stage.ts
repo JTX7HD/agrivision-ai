@@ -462,11 +462,13 @@ export class ProduceStage {
       this.opts.onReady?.();
     }
 
-    // Adaptive guard: if this device consistently can't hold ~25fps, fall back to still images.
-    if (anyVisible && this.sampledFrames < 240) {
+    // Adaptive guard: if this device can't hold ~25fps for most of ~90 frames, fall back to still images.
+    // Skip the first frames (shader compilation), then decide quickly so a struggling phone
+    // isn't left janky for long.
+    if (anyVisible && this.sampledFrames < 110) {
       this.sampledFrames++;
-      if (dt > 0.04) this.slowFrames++;
-      if (this.sampledFrames === 240 && this.slowFrames > 150) {
+      if (this.sampledFrames > 20 && dt > 0.04) this.slowFrames++;
+      if (this.sampledFrames === 110 && this.slowFrames > 54) {
         this.stop();
         this.opts.onFail?.('slow-device');
       }
