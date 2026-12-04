@@ -96,11 +96,6 @@ export interface HomeCopy {
   models: { name: string; desc: string }[];
   researchBasis: string;
   researchDesc: string;
-  reportTitle: string;
-  reportBody: string;
-  reportPdf: string;
-  reportOnline: string;
-  reportSpec: string;
   // 9 — finale
   finaleTitle: string;
   finaleBody: string;
@@ -246,11 +241,6 @@ const en: HomeCopy = {
   ],
   researchBasis: 'Research basis (IEEE Access 2025)',
   researchDesc: '"Hierarchical Multi-Stage Framework for Robust and Explainable Tomato Leaf Disease Identification." Built as an agricultural decision-support tool for smallholder farmers.',
-  reportTitle: 'Project report & technical specification',
-  reportBody: 'The complete 56-page B.Tech capstone report (APJ Abdul Kalam Technological University) covering requirements, architecture, MobileNetV3 / YOLO models, image-quality gating and LIME explainability.',
-  reportPdf: 'Report PDF · 3.8 MB',
-  reportOnline: 'Read online',
-  reportSpec: 'Technical spec (.md)',
 
   finaleTitle: 'Grow With Intelligence.',
   finaleBody: 'One connected experience for understanding crops, exploring guidance, and tracking plant health.',
@@ -371,10 +361,6 @@ const hi: HomeCopy = {
     { name: 'MobileNetV3 · YOLO-cls', desc: 'फसल वर्गीकरण मॉडल, जो फोन पर ही संभावित स्थिति पहचानते हैं।' },
     { name: 'LIME', desc: 'दिखाता है कि पत्ती के किन हिस्सों ने परिणाम को प्रभावित किया।' },
   ],
-  reportTitle: 'परियोजना रिपोर्ट और तकनीकी विवरण',
-  reportPdf: 'रिपोर्ट PDF · 3.8 MB',
-  reportOnline: 'ऑनलाइन पढ़ें',
-  reportSpec: 'तकनीकी विवरण (.md)',
 
   finaleTitle: 'समझ के साथ उगाएँ।',
   finaleBody: 'फसल समझने, सलाह देखने और पौधों की सेहत पर नज़र रखने का एक जुड़ा हुआ अनुभव।',
