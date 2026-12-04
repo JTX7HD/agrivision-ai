@@ -165,7 +165,8 @@ export function Phone({
       className={cn('phone-3d relative aspect-[9/18.6] rounded-[2.6rem] bg-[#0b0f0c] p-[9px] ring-1 ring-white/10 shadow-[0_50px_90px_-40px_rgb(0_0_0/0.75)]', className)}
       style={style}
     >
-      <div className={cn('relative h-full w-full rounded-[2.1rem] overflow-hidden', dark ? 'bg-[#0f1a13]' : 'bg-[linear-gradient(180deg,#f7f3e9,#ece5d3)]')}>
+      {/* container-type lets the screen's text use cqw units, so it scales with the phone, not the window. */}
+      <div className={cn('relative h-full w-full rounded-[2.1rem] overflow-hidden [container-type:inline-size]', dark ? 'bg-[#0f1a13]' : 'bg-[linear-gradient(180deg,#f7f3e9,#ece5d3)]')}>
         <div className="absolute top-2 left-1/2 -translate-x-1/2 w-[34%] h-[3.2%] rounded-full bg-[#0b0f0c] z-10" />
         {children}
       </div>

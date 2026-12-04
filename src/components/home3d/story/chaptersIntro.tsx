@@ -208,14 +208,14 @@ export function ChapterCapture({ copy }: { copy: HomeCopy }) {
           <div className="absolute left-1/2 -translate-x-1/2 bottom-[100px] h-[50svh] lg:left-[58%] lg:translate-x-0 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:h-[min(78vh,720px)]">
             <Phone phoneRef={phone} className="h-full">
               <div className="absolute inset-0 pt-[11%] px-[6%] flex flex-col text-ink">
-                <p className="font-serif text-[clamp(14px,2.3vh,20px)] font-medium text-forest">{ph.title}</p>
-                <p className="mt-[3%] text-[clamp(8px,1.15vh,11px)] font-semibold uppercase tracking-[0.12em] text-ink-3">{ph.selectCrop}</p>
+                <p className="font-serif text-[clamp(12px,8.5cqw,22px)] font-medium text-forest whitespace-nowrap">{ph.title}</p>
+                <p className="mt-[3%] text-[clamp(6.5px,3.9cqw,11px)] font-semibold uppercase tracking-[0.1em] text-ink-3 whitespace-nowrap truncate">{ph.selectCrop}</p>
                 <div className="mt-[2%] flex gap-[3%]">
                   {ph.crops.map((c, i) => (
-                    <span key={c} className={cn('rounded-full px-[6%] py-[2%] text-[clamp(8px,1.25vh,12px)] font-semibold', i === 0 ? 'bg-forest text-ivory' : 'bg-white border border-line text-ink-2')}>{c}</span>
+                    <span key={c} className={cn('flex-1 min-w-0 truncate text-center rounded-full py-[2%] text-[clamp(7.5px,4.6cqw,12px)] font-semibold', i === 0 ? 'bg-forest text-ivory' : 'bg-white border border-line text-ink-2')}>{c}</span>
                   ))}
                 </div>
-                <p className="mt-[4%] text-[clamp(8px,1.15vh,11px)] font-semibold uppercase tracking-[0.12em] text-ink-3">{ph.capture}</p>
+                <p className="mt-[4%] text-[clamp(6.5px,3.9cqw,11px)] font-semibold uppercase tracking-[0.1em] text-ink-3 whitespace-nowrap truncate">{ph.capture}</p>
                 <div className="relative mt-[2%] aspect-[4/5] rounded-[14px] overflow-hidden bg-[#1c2a20]">
                   {/* viewfinder */}
                   <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_45%,#2f4a33,#141f17)]" />
@@ -224,26 +224,26 @@ export function ChapterCapture({ copy }: { copy: HomeCopy }) {
                   ))}
                   <img src={SAMPLE_PHOTO} alt="" className="beat-fade absolute inset-0 w-full h-full object-cover" data-at="0.48,1" />
                   <span className="beat-fade absolute inset-0 bg-white" data-at="0.46,0.52" />
-                  <p className="beat-fade absolute inset-x-[8%] bottom-[12%] text-center text-[clamp(7px,1.05vh,10px)] leading-snug text-ivory/80" data-at="0,0.47">{ph.framing}</p>
+                  <p className="beat-fade absolute inset-x-[8%] bottom-[12%] text-center text-[clamp(7px,4cqw,10px)] leading-snug text-ivory/80" data-at="0,0.47">{ph.framing}</p>
                 </div>
                 <div className="beat mt-[4%] flex flex-wrap gap-[2%]" data-at="0.62,1">
                   {ph.quality.map((q, i) => {
                     const Icon = qualityIcons[i];
                     return (
-                      <span key={q} className="inline-flex items-center gap-1 rounded-full bg-brand/10 text-brand px-[4%] py-[1.5%] text-[clamp(7px,1.1vh,10.5px)] font-semibold">
+                      <span key={q} className="inline-flex items-center gap-1 rounded-full bg-brand/10 text-brand px-[4%] py-[1.5%] text-[clamp(6.5px,3.9cqw,10.5px)] font-semibold">
                         <Icon size={10} /> {q} <Check size={10} />
                       </span>
                     );
                   })}
                 </div>
-                <p className="beat mt-[2%] text-[clamp(7px,1.1vh,10.5px)] text-ink-2 inline-flex items-center gap-1" data-at="0.66,1"><ShieldCheck size={10} className="text-brand" /> {ph.qualityOk}</p>
-                <div className="relative mt-auto mb-[8%] h-[7%] rounded-[12px] overflow-hidden bg-forest/30 text-ivory text-[clamp(9px,1.4vh,13px)] font-semibold">
+                <p className="beat mt-[2%] text-[clamp(6.5px,3.9cqw,10.5px)] text-ink-2 inline-flex items-center gap-1" data-at="0.66,1"><ShieldCheck size={10} className="text-brand" /> {ph.qualityOk}</p>
+                <div className="relative mt-auto mb-[8%] h-[7%] rounded-[12px] overflow-hidden bg-forest/30 text-ivory text-[clamp(8px,5.2cqw,13px)] font-semibold">
                   <span className="beat-fade absolute inset-0 bg-forest" data-at="0.72,1" />
                   <span className="relative h-full flex items-center justify-center gap-1.5"><ScanLine size={12} /> {ph.check}</span>
                 </div>
               </div>
             </Phone>
-            <p className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap"><IllustrationTag className="text-[9px] sm:text-[10.5px] tracking-[0.08em] sm:tracking-[0.12em]">{copy.illustration}</IllustrationTag></p>
+            <p className="absolute -top-8 max-lg:[@media(max-height:700px)]:top-auto max-lg:[@media(max-height:700px)]:-bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap"><IllustrationTag className="text-[9px] sm:text-[10.5px] tracking-[0.08em] sm:tracking-[0.12em]">{copy.illustration}</IllustrationTag></p>
           </div>
           <Anchor
             anchorRef={leaf}
@@ -291,7 +291,7 @@ export function ChapterPipeline({ copy }: { copy: HomeCopy }) {
       visual={
         <>
           {/* The photo under analysis */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-[132px] h-[30svh] lg:left-[6vw] lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2 lg:h-[min(74vh,700px)] aspect-[400/532]">
+          <div className="absolute left-1/2 -translate-x-1/2 top-[148px] h-[32svh] lg:left-[6vw] lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2 lg:h-[min(74vh,700px)] aspect-[400/532]">
             <div className="relative w-full h-full rounded-[20px] lg:rounded-[28px] overflow-hidden ring-1 ring-ivory/15 shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]">
               <img src={SAMPLE_PHOTO} alt="" className="absolute inset-0 w-full h-full object-cover" />
               {/* A · quality sweep */}
@@ -384,7 +384,7 @@ export function ChapterPipeline({ copy }: { copy: HomeCopy }) {
         {/* Title: big intro, then a quiet header */}
         <div>
           <Eyebrow className="hidden lg:inline-flex">{copy.pipelineEyebrow}</Eyebrow>
-          <h2 className="beat lg:mt-3 font-serif text-[20px] sm:text-[30px] lg:text-[40px] leading-[1.08] tracking-[-0.01em] font-medium text-balance" data-at="0,0.9">
+          <h2 className="beat lg:mt-3 font-serif text-[24px] sm:text-[30px] lg:text-[40px] leading-[1.08] tracking-[-0.01em] font-medium text-balance" data-at="0,0.9">
             {copy.pipelineTitle}
           </h2>
           {/* Stage rail */}
@@ -400,7 +400,7 @@ export function ChapterPipeline({ copy }: { copy: HomeCopy }) {
         </div>
 
         {/* Stage text, stacked in one grid cell */}
-        <div className="absolute inset-x-5 top-[calc(132px+30svh+40px)] lg:static lg:mt-[clamp(20px,5vh,56px)] grid">
+        <div className="absolute inset-x-5 top-[calc(148px+32svh+36px)] lg:static lg:mt-[clamp(20px,5vh,56px)] grid">
           {copy.stages.map((s, i) => (
             <div key={s.tag} className="beat [grid-area:1/1]" data-at={at(i)}>
               <p className="inline-flex items-center gap-2 text-[11px] sm:text-[12px] font-semibold uppercase tracking-[0.16em] text-lime">

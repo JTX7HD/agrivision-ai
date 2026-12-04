@@ -63,7 +63,7 @@ export function ChapterAction({ copy, onScan }: { copy: HomeCopy; onScan: () => 
           <div
             ref={card}
             data-motion
-            className="absolute left-5 right-5 top-[calc(76px+min(150px,24svh))] lg:left-12 lg:right-auto lg:top-[40%] lg:w-[min(30vw,420px)] rounded-[24px] bg-white border border-line shadow-[0_30px_70px_-35px_rgb(20_26_21/0.45)] p-3 lg:p-4 flex lg:block gap-3"
+            className="absolute left-5 right-5 top-[calc(76px+min(150px,24svh))] max-lg:[@media(max-height:700px)]:top-[146px] lg:left-12 lg:right-auto lg:top-[40%] lg:w-[min(30vw,420px)] rounded-[24px] bg-white border border-line shadow-[0_30px_70px_-35px_rgb(20_26_21/0.45)] p-3 lg:p-4 flex lg:block gap-3"
           >
             {/* The photo gives up height on short screens so the whole card (and its button) stays on screen. */}
             <div className="relative w-16 h-16 lg:w-full lg:h-[clamp(56px,calc(60svh-290px),240px)] shrink-0 rounded-xl lg:rounded-2xl overflow-hidden">
@@ -89,15 +89,15 @@ export function ChapterAction({ copy, onScan }: { copy: HomeCopy; onScan: () => 
           <h2 className="font-serif text-[26px] sm:text-[40px] lg:text-[48px] leading-[1.04] tracking-[-0.015em] font-medium text-forest text-balance">{copy.actionTitle}</h2>
           <p className="mt-2 sm:mt-3 text-[14.5px] sm:text-[17px] leading-relaxed text-ink-2 [@media(max-height:700px)]:hidden">{copy.actionBody}</p>
         </div>
-        <div className="absolute inset-x-5 top-[calc(76px+min(150px,24svh)+100px)] lg:inset-x-auto lg:left-[44vw] lg:right-12 lg:top-[92px] lg:bottom-10 flex flex-col">
-          <div className="grid gap-2.5 lg:gap-4 lg:grid-cols-2">
+        <div className="absolute inset-x-5 top-[calc(76px+min(150px,24svh)+136px)] max-lg:[@media(max-height:700px)]:top-[282px] lg:inset-x-auto lg:left-[44vw] lg:right-12 lg:top-[92px] lg:bottom-10 flex flex-col">
+          <div className="grid grid-cols-2 gap-2 lg:gap-4">
             {groups.map((g, gi) => (
               <div key={g.title} className="beat rounded-2xl bg-white/80 border border-line p-3 lg:p-4" data-at={`${g.at},1`}>
                 <p className="text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.12em] text-brand">{g.title}</p>
                 <ul className="mt-1.5 space-y-1.5">
                   {g.items.map((it, ii) => (
-                    <li key={it} className={cn('flex gap-2 text-[13px] lg:text-[14px] leading-snug text-ink-2', ii > 0 && 'hidden lg:flex', gi === 3 && 'text-ink')}>
-                      <Check size={14} className="mt-0.5 shrink-0 text-brand" /> {it}
+                    <li key={it} className={cn('flex gap-2 text-[12.5px] lg:text-[14px] leading-snug text-ink-2', ii > 0 && 'hidden lg:flex', gi === 3 && 'text-ink')}>
+                      <Check size={14} className="mt-0.5 shrink-0 text-brand" /> <span className="max-lg:[@media(max-height:700px)]:line-clamp-2">{it}</span>
                     </li>
                   ))}
                 </ul>
@@ -150,7 +150,8 @@ export function ChapterChat({ copy, onOpen }: { copy: HomeCopy; onOpen: () => vo
           </div>
         </div>
 
-        <div className="absolute inset-x-5 top-[calc(76px+130px)] lg:inset-x-auto lg:left-[40vw] lg:w-[min(36vw,520px)] lg:top-1/2 lg:-translate-y-1/2">
+        {/* Mobile: the chat follows the intro text in normal flow, so it can never cover it. */}
+        <div className="mt-5 lg:mt-0 lg:absolute lg:left-[40vw] lg:w-[min(36vw,520px)] lg:top-1/2 lg:-translate-y-1/2">
           <div className="beat rounded-[24px] bg-white text-ink border border-line shadow-[0_30px_80px_-35px_rgb(0_0_0/0.6)] p-3.5 sm:p-5" data-at="0.04,1">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -377,32 +378,32 @@ export function ChapterOffline({ copy }: { copy: HomeCopy }) {
           </div>
           <div className={phoneBox}>
             <Phone className="h-full">
-              <div className="absolute inset-0 pt-[11%] px-[6%] flex flex-col text-ink">
-                <div className="absolute top-[3.2%] inset-x-[8%] flex items-center justify-between text-[clamp(8px,1.2vh,11px)] font-semibold text-forest/80">
+              <div className="absolute inset-0 pt-[17%] px-[6%] flex flex-col text-ink">
+                <div className="absolute top-[3.2%] inset-x-[8%] flex items-center justify-between text-[clamp(7px,4cqw,11px)] font-semibold text-forest/80">
                   <span>9:41</span>
                   <span className="relative inline-flex items-center gap-1">
                     <span className="beat-fade inline-flex" data-at="0,0.34"><Signal size={12} /></span>
-                    <span className="beat-fade absolute right-0 inline-flex items-center gap-1 whitespace-nowrap" data-at="0.34,1"><WifiOff size={12} /> {copy.noSignal}</span>
+                    <span className="beat-fade absolute right-0 inline-flex items-center gap-1 whitespace-nowrap" data-at="0.34,1"><WifiOff size={12} /> <span className="@max-[190px]:hidden">{copy.noSignal}</span></span>
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-serif text-[clamp(14px,2.3vh,20px)] font-medium text-forest">{ph.title}</p>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 text-brand px-2 py-0.5 text-[clamp(7px,1.05vh,10px)] font-semibold whitespace-nowrap">
-                    <span className="w-1.5 h-1.5 rounded-full bg-brand" /> {ph.readyOffline}
+                  <p className="font-serif text-[clamp(12px,8.5cqw,22px)] font-medium text-forest whitespace-nowrap">{ph.title}</p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 text-brand px-2 py-0.5 text-[clamp(6.5px,3.6cqw,10px)] font-semibold whitespace-nowrap">
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand" /> <span className="@max-[190px]:hidden">{ph.readyOffline}</span>
                   </span>
                 </div>
                 <div className="mt-[3%] flex gap-[3%]">
                   {ph.crops.map((c, i) => (
-                    <span key={c} className={cn('rounded-full px-[6%] py-[2%] text-[clamp(8px,1.25vh,12px)] font-semibold', i === 1 ? 'bg-forest text-ivory' : 'bg-white border border-line text-ink-2')}>{c}</span>
+                    <span key={c} className={cn('flex-1 min-w-0 truncate text-center rounded-full py-[2%] text-[clamp(7.5px,4.6cqw,12px)] font-semibold', i === 1 ? 'bg-forest text-ivory' : 'bg-white border border-line text-ink-2')}>{c}</span>
                   ))}
                 </div>
                 <div className="relative mt-[5%] flex-1 rounded-[14px] bg-white/70 border border-line" />
-                <div className="mt-[5%] mb-[8%] h-[7%] rounded-[12px] bg-forest text-ivory flex items-center justify-center gap-1.5 text-[clamp(9px,1.4vh,13px)] font-semibold">
+                <div className="mt-[5%] mb-[8%] h-[7%] rounded-[12px] bg-forest text-ivory flex items-center justify-center gap-1.5 text-[clamp(8px,5.2cqw,13px)] font-semibold">
                   <ShieldCheck size={12} /> {ph.check}
                 </div>
               </div>
             </Phone>
-            <p className="absolute -top-8 inset-x-0 text-center whitespace-nowrap"><IllustrationTag tone="light">{copy.illustration}</IllustrationTag></p>
+            <p className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap"><IllustrationTag tone="light" className="text-[9px] sm:text-[10.5px] tracking-[0.08em] sm:tracking-[0.12em]">{copy.illustration}</IllustrationTag></p>
           </div>
           <Anchor
             anchorRef={potato}
@@ -550,19 +551,19 @@ export function ChapterFinale({
         })}
       </svg>
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-12 items-center">
-        <div className="over-3d order-2 lg:order-1">
+        <div className="over-3d order-1">
           <Reveal><LeafMark size={40} /></Reveal>
           <Reveal delay={60}>
             <h2 className="mt-5 font-serif text-[38px] sm:text-[56px] lg:text-[68px] leading-[1.02] tracking-[-0.02em] font-medium text-balance">{copy.finaleTitle}</h2>
           </Reveal>
           <Reveal delay={120}><p className="mt-4 text-[16px] sm:text-[18px] leading-relaxed text-ivory/70 max-w-lg">{copy.finaleBody}</p></Reveal>
           <Reveal delay={180}>
-            <ol className="mt-8 grid grid-cols-3 gap-3 max-w-lg">
+            <ol className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 max-w-lg">
               {copy.pillars.map((pl, i) => (
-                <li key={pl.t} className="rounded-2xl border border-ivory/15 p-3 sm:p-4">
+                <li key={pl.t} className="rounded-2xl border border-ivory/15 px-4 py-3 sm:p-4 max-sm:grid max-sm:grid-cols-[1.75rem_6.5rem_1fr] max-sm:items-baseline max-sm:gap-x-2">
                   <p className="text-[11px] text-lime font-semibold">0{i + 1}</p>
-                  <p className="mt-1 font-serif text-[18px] sm:text-[22px] font-medium">{pl.t}</p>
-                  <p className="mt-1 text-[12px] sm:text-[13px] leading-snug text-ivory/60">{pl.d}</p>
+                  <p className="sm:mt-1 font-serif text-[18px] sm:text-[22px] font-medium">{pl.t}</p>
+                  <p className="sm:mt-1 text-[12.5px] sm:text-[13px] leading-snug text-ivory/60">{pl.d}</p>
                 </li>
               ))}
             </ol>
@@ -591,13 +592,13 @@ export function ChapterFinale({
         </div>
 
         {/* Produce settle around the phone */}
-        <div className="relative order-1 lg:order-2 h-[60svh] lg:h-[78vh]">
+        <div className="relative order-2 h-[56svh] lg:h-[78vh]">
           <div className="absolute left-1/2 -translate-x-1/2 top-[6%] h-[80%]">
             <Phone className="h-full" dark>
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-ivory">
                 <LeafMark size={46} />
-                <p className="font-serif text-[clamp(16px,2.6vh,24px)] font-medium">AgriVision AI</p>
-                <p className="text-[clamp(8px,1.2vh,11px)] uppercase tracking-[0.2em] text-ivory/50">Scan · Understand · Monitor</p>
+                <p className="font-serif text-[clamp(16px,11cqw,26px)] font-medium">AgriVision AI</p>
+                <p className="px-[8%] text-center text-[clamp(7px,4.2cqw,11px)] uppercase tracking-[0.16em] text-ivory/50 whitespace-nowrap">Scan · Understand · Monitor</p>
               </div>
             </Phone>
           </div>
