@@ -25,6 +25,8 @@ import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
 import { HomeExperience } from "./components/home3d/HomeExperience";
 import { OfflinePanel } from "./components/offline/OfflinePanel";
+import { DemoPhotosView } from "./components/demo/DemoPhotosView";
+import { useSecretDemoTap } from "./components/demo/useSecretDemoTap";
 import { UpdateNotice } from "./components/offline/UpdateNotice";
 import { getOfflineCopy } from "./components/offline/offlineCopy";
 import { APP_VERSION } from "./utils/appUpdate";
@@ -38,7 +40,7 @@ import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/asses
 /* ---------------------------------------------------------
    ROUTING (hash based, so the browser Back button works)
 --------------------------------------------------------- */
-const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "offline"] as const;
+const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "offline", "demo"] as const;
 type View = (typeof VIEWS)[number];
 type SetView = (v: View) => void;
 
@@ -104,6 +106,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
   const [open, setOpen] = useState(false);
   const { t, locale } = useTranslation();
   const navItems = getNavItems(t).filter((i) => i.id !== "scan");
+  const secretTap = useSecretDemoTap();
 
   useEffect(() => setOpen(false), [view]);
 
@@ -178,7 +181,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
               <CloudDownload size={18} className={view === "offline" ? "text-brand" : "text-ink-3"} />
               {getOfflineCopy(locale).menuLabel}
             </button>
-            <p className="col-span-2 px-3.5 pt-1 text-[11.5px] text-ink-3">{getOfflineCopy(locale).version(APP_VERSION)}</p>
+            <p className="col-span-2 px-3.5 pt-1 text-[11.5px] text-ink-3 select-none" onClick={secretTap}>{getOfflineCopy(locale).version(APP_VERSION)}</p>
           </div>
         </div>
       )}
@@ -237,6 +240,7 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
 }
 
 function Footer() {
+  const secretTap = useSecretDemoTap();
   return (
     <footer className="hidden lg:block border-t border-line mt-8">
       <div className="max-w-6xl mx-auto px-5 py-8 flex items-center justify-between gap-6 text-sm text-ink-3">
@@ -246,7 +250,7 @@ function Footer() {
         </div>
         <div className="flex items-center gap-5">
           <a href="#/offline" className="hover:text-ink">Offline, install &amp; updates</a>
-          <span className="font-mono text-xs">Version {APP_VERSION}</span>
+          <span className="font-mono text-xs select-none" onClick={secretTap}>Version {APP_VERSION}</span>
         </div>
       </div>
     </footer>
@@ -1060,6 +1064,15 @@ function AgriVisionAppContent() {
           />
         )}
         {view === "offline" && <OfflinePanel />}
+        {view === "demo" && (
+          <DemoPhotosView
+            onPick={(photo) => {
+              setSelectedCropId(photo.crop);
+              setSelectedImage(photo.url);
+              setView("scan");
+            }}
+          />
+        )}
         {view === "history" && (
           <HistoryView scans={scans} onSelectScan={handleSelectScan} onClear={clearHistory} setView={setView} />
         )}
