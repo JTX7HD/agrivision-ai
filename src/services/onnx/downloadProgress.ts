@@ -46,6 +46,9 @@ const KNOWN_MODEL_BYTES: Record<string, number> = {
   '/models/potato_field_mixed.onnx': 16815730,
   '/models/tomato_field_healthy_check.onnx': 16851600,
   '/models/tomato_mobilenetv3_v2.onnx': 17142352,
+  '/models/tomato_mobilenetv3_v2_gradcam.onnx': 17143155,
+  '/models/tomato_field_healthy_check_gradcam.onnx': 16852541,
+  '/models/potato_field_mixed_gradcam.onnx': 16816671,
   '/models/yolo11n_leaf_v1_best.onnx': 10635095,
 };
 

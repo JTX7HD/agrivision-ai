@@ -85,6 +85,8 @@ export interface LimeFeatureAttribution {
 }
 
 export interface LimeExplanation {
+  /** 'grad-cam' = computed inside the model during the scan (tomato, potato); 'lime' (default) = perturbation-based. */
+  method?: 'grad-cam' | 'lime';
   heatmapImageUrl?: string;
   topFeatures?: LimeFeatureAttribution[];
   positiveRegionsUrl?: string;

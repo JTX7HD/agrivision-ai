@@ -52,7 +52,12 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
   const [savedCorrection, setSavedCorrection] = useState<LeafCorrectionRecord | null>(null);
 
   // LIME State
-  const [limeExplanation, setLimeExplanation] = useState<LimeExplanation | null>(result.explanation || null);
+  // Grad-CAM arrives with the scan (tomato, potato); LIME is computed on demand.
+  const gradCamExplanation: LimeExplanation | null = result.explanation?.method === 'grad-cam' ? result.explanation : null;
+  const [showGradCam, setShowGradCam] = useState(true);
+  const [limeExplanation, setLimeExplanation] = useState<LimeExplanation | null>(
+    result.explanation && result.explanation.method !== 'grad-cam' ? result.explanation : null
+  );
   const [isComputingLime, setIsComputingLime] = useState(false);
   const [limeProgress, setLimeProgress] = useState(0);
   const [limeError, setLimeError] = useState<string | null>(null);
@@ -461,6 +466,60 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
               </div>
             )}
 
+            {/* Grad-CAM (computed inside the model during the scan) */}
+            {gradCamExplanation?.heatmapImageUrl && (
+              <div className="mb-6">
+                <div className="flex items-center justify-between gap-3 mb-1">
+                  <h3 className="text-sm font-bold text-ink">Grad-CAM heatmap</h3>
+                  <button onClick={() => setShowGradCam(!showGradCam)} className="text-[12.5px] font-medium text-brand hover:underline">
+                    {showGradCam ? 'Hide overlay' : 'Show overlay'}
+                  </button>
+                </div>
+                <p className="text-[13px] text-ink-2 mb-4">
+                  Shows which parts of the photo the AI relied on most for this answer. It is worked out from the same
+                  model run as the diagnosis, so it matches what the model actually saw (the centre square of your photo).
+                </p>
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <figure>
+                    <div className="rounded-2xl overflow-hidden bg-subtle aspect-square">
+                      <img src={imageUrl} alt="Original leaf" className="w-full h-full object-contain" />
+                    </div>
+                    <figcaption className="mt-1.5 text-[12px] text-ink-3 text-center">{t.results.imageAnalyzed}</figcaption>
+                  </figure>
+                  <figure>
+                    <div className="rounded-2xl overflow-hidden bg-subtle aspect-square">
+                      <img
+                        src={showGradCam ? gradCamExplanation.heatmapImageUrl : imageUrl}
+                        alt="Grad-CAM heatmap"
+                        className={cn('w-full h-full', showGradCam ? 'object-cover' : 'object-contain')}
+                      />
+                    </div>
+                    <figcaption className="mt-1.5 text-[12px] text-ink-3 text-center">{label(t.lime.explainedClass)} {disease.name}</figcaption>
+                  </figure>
+                </div>
+                {gradCamExplanation.topFeatures && gradCamExplanation.topFeatures.length > 0 && (
+                  <ul className="divide-y divide-line border border-line rounded-2xl mb-4">
+                    {gradCamExplanation.topFeatures.map((feat, idx) => (
+                      <li key={idx} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
+                        <span className="flex items-center gap-2 text-ink-2 min-w-0">
+                          <span className="w-2 h-2 rounded-full shrink-0 bg-danger" />
+                          <span className="truncate">{feat.description}</span>
+                        </span>
+                        <span className="font-mono font-semibold text-ink-2">{Math.round(feat.importance * 100)}%</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="text-[13px] text-ink-2 mb-2">
+                  Red and yellow = strongest influence, blue = little influence. Percentages are relative to the strongest area.
+                </p>
+                <p className="text-[12px] text-ink-3">
+                  Grad-CAM shows where the AI looked, not proof of disease. If the hot areas are on the background,
+                  soil or your hand instead of the leaf spots, treat the result with extra caution.
+                </p>
+              </div>
+            )}
+
             {/* LIME */}
             <div>
               <div className="flex items-center justify-between gap-3 mb-1">
@@ -471,7 +530,10 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
                   </button>
                 )}
               </div>
-              <p className="text-[13px] text-ink-2 mb-4">{t.lime.description}</p>
+              <p className="text-[13px] text-ink-2 mb-4">
+                {t.lime.description}
+                {gradCamExplanation && ' Optional second check: slower, and coarser than the Grad-CAM heatmap above.'}
+              </p>
 
               {limeExplanation?.heatmapImageUrl && (
                 <div className="grid grid-cols-2 gap-3 mb-4">

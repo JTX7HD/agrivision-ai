@@ -33,7 +33,9 @@ export interface ICropClassifierAdapter {
   mapClassIndexToDisease(classIndex: number): DiseaseKnowledge;
 }
 
-const TOMATO_MAIN_MODEL = '/models/tomato_mobilenetv3_v2.onnx';
+// `_gradcam` files: same weights and identical class scores as the original files, plus a Grad-CAM output
+// (scripts/add_gradcam_output.py). The original files are kept unchanged.
+const TOMATO_MAIN_MODEL = '/models/tomato_mobilenetv3_v2_gradcam.onnx';
 /**
  * Healthy-leaf check: a copy of the main model fine-tuned on field photos (phone-camera and background augmentation).
  * The main model almost never answers "Healthy" on real field photos; this one does.
@@ -43,7 +45,7 @@ const TOMATO_MAIN_MODEL = '/models/tomato_mobilenetv3_v2.onnx';
  * Tested in the browser: PlantDoc field test 63/96 (main model alone 62), 323 Pakistan field photos 121 (main 105;
  * all 16 of its "Healthy" answers there were right), lab photos 84/84. See docs/TOMATO_FIELD_CANDIDATE_RESULTS_2026-12-03.md.
  */
-export const TOMATO_HEALTHY_CHECK_MODEL = '/models/tomato_field_healthy_check.onnx';
+export const TOMATO_HEALTHY_CHECK_MODEL = '/models/tomato_field_healthy_check_gradcam.onnx';
 const TOMATO_HEALTHY_INDEX = 9;
 const HEALTHY_CHECK_MIN_PERCENT = 60;
 
@@ -129,7 +131,7 @@ export const POTATO_DISEASE_CLASSES: ClassMappingEntry[] = [
 export const POTATO_MODEL_METADATA: ClassifierModelInfo = {
   modelName: 'AgriVision Potato Field Model (MobileNetV3)',
   version: '2.0-field-mixed',
-  checkpoint: 'potato_field_mixed.onnx',
+  checkpoint: 'potato_field_mixed_gradcam.onnx',
   plantVillageAccuracy: null,
   plantDocAccuracy: 67.3,
   evaluationStatus: 'experimental',
@@ -144,7 +146,7 @@ export class PotatoClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'potato';
   public readonly cropName = 'Potato (Solanum tuberosum)';
   public readonly supportedClasses = POTATO_DISEASE_CLASSES;
-  public readonly expectedModelPath = '/models/potato_field_mixed.onnx';
+  public readonly expectedModelPath = '/models/potato_field_mixed_gradcam.onnx';
   public readonly modelInfo: ClassifierModelInfo = POTATO_MODEL_METADATA;
 
   public async classify(

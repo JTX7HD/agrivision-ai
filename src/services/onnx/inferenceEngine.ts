@@ -44,7 +44,8 @@ export async function runONNXInference(
   const feeds: Record<string, any> = { [inputName]: inputTensor };
 
   const results = await session.run(feeds);
-  const outputName = session.outputNames[0] || 'output0';
+  // Models with Grad-CAM have a second output named 'gradcam'; the class scores are the other output.
+  const outputName = session.outputNames.find((n: string) => n !== 'gradcam') || 'output0';
   const outputTensor = results[outputName];
 
   if (!outputTensor || !outputTensor.data || outputTensor.data.length !== expectedCount) {
@@ -102,9 +103,14 @@ export async function runONNXInference(
   console.groupEnd();
 
   // Step 6: Return formatted result
-  return formatInferenceResult(probabilities, rawLogitsArray, Math.max(1, durationMs), {
+  const formatted = formatInferenceResult(probabilities, rawLogitsArray, Math.max(1, durationMs), {
     ...options,
     modelName: options?.modelName || `MobileNetV3 V2 (${modelPath})`,
     supportedClasses: classes
   });
+  const camTensor = session.outputNames.includes('gradcam') ? results['gradcam'] : undefined;
+  if (camTensor?.data && camTensor.data.length === expectedCount * 49) {
+    formatted.gradCam = { size: 7, allClasses: Array.from(camTensor.data as Float32Array) };
+  }
+  return formatted;
 }

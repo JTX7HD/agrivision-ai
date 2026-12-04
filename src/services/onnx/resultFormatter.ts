@@ -47,6 +47,13 @@ export interface FormattedONNXResult {
   secondPrediction?: SecondClassPrediction;
   topMargin: number;
   uncertainty: UncertaintyEvaluation;
+  /** Grad-CAM maps from models that output them (`*_gradcam.onnx`): `allClasses` = classes x size x size values. */
+  gradCam?: GradCamMaps;
+}
+
+export interface GradCamMaps {
+  size: number;
+  allClasses: number[];
 }
 
 /**
