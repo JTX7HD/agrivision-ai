@@ -13,6 +13,7 @@ import { defaultLeafSegmenter } from './leafSegmentationService';
 import { defaultDiseaseClassifier } from './diseaseClassifierService';
 import { getCropClassifierAdapter, TOMATO_HEALTHY_CHECK_MODEL } from './cropAdapters';
 import { defaultExplainabilityEngine } from '../explainability/limeExplainer';
+import { buildGradCamExplanation, hasGradCam } from '../explainability/gradCam';
 import type {
   ILeafDetector,
   ILeafSegmenter,
@@ -192,7 +193,7 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
       id: 'onnx',
       name: `4. ${adapter.modelInfo.modelName}`,
       modelName: `${adapter.modelInfo.modelName} (${adapter.modelInfo.checkpoint})`,
-      description: `Evaluating ${cropId === 'tomato' ? 'ImageNet-normalized' : '[0, 1] normalized'} Float32 tensor [1, 3, 224, 224] via client-side WASM runtime...`,
+      description: `Evaluating ${cropId === 'chilli' ? '[0, 1] normalized' : 'ImageNet-normalized'} Float32 tensor [1, 3, 224, 224] via client-side WASM runtime...`,
       status: 'running',
       durationMs: 450
     };
@@ -223,21 +224,28 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
     // -------------------------------------------------------------
     const stageExplainability: PipelineStageStatus = {
       id: 'lime',
-      name: '5. LIME Visual Explainability',
+      name: '5. Explainability (Grad-CAM / LIME)',
       modelName: this.explainer.modelIdentifier,
-      description: 'Computing superpixel feature importance and diagnostic attributions...',
+      description: 'Working out which parts of the photo drove the result...',
       status: 'running',
       durationMs: 110
     };
     onProgress?.(stageExplainability);
 
-    const limeExplanation = await this.explainer.explain(
-      targetLeafImage,
-      classificationResult
-    );
+    // Grad-CAM comes free with the scan for models that output it; otherwise keep the LIME placeholder
+    // (LIME itself runs on demand from the result page because it needs many extra model runs).
+    let limeExplanation = hasGradCam(classificationResult)
+      ? await buildGradCamExplanation(targetLeafImage, classificationResult).catch(() => null)
+      : null;
+    const usedGradCam = Boolean(limeExplanation);
+    if (!limeExplanation) {
+      limeExplanation = await this.explainer.explain(targetLeafImage, classificationResult);
+    }
 
     stageExplainability.status = 'completed';
-    stageExplainability.outputSummary = 'Diagnostic feature attribution completed.';
+    stageExplainability.outputSummary = usedGradCam
+      ? 'Grad-CAM heatmap computed from the same model run.'
+      : 'Diagnostic feature attribution completed.';
     stages.push({ ...stageExplainability });
     onProgress?.({ ...stageExplainability });
 
@@ -289,10 +297,10 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
       onnxInfo: {
         modelPath: classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL)
           ? TOMATO_HEALTHY_CHECK_MODEL
-          : (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2.onnx',
+          : (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2_gradcam.onnx',
         modelName: classificationResult.modelName,
-        fileSizeBytes: cropId === 'potato' ? 16815730 : cropId === 'chilli' ? 6191953
-          : classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL) ? 16851600 : 17142352,
+        fileSizeBytes: cropId === 'potato' ? 16816671 : cropId === 'chilli' ? 6191953
+          : classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL) ? 16852541 : 17143155,
         inputShape: adapter.modelInfo.inputShape,
         outputShape: adapter.modelInfo.outputShape,
         executionProvider: 'ONNX Runtime WebAssembly (WASM)',
