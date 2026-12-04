@@ -27,6 +27,7 @@ import { HomeExperience } from "./components/home3d/HomeExperience";
 import { OfflinePanel } from "./components/offline/OfflinePanel";
 import { UpdateNotice } from "./components/offline/UpdateNotice";
 import { getOfflineCopy } from "./components/offline/offlineCopy";
+import { APP_VERSION } from "./utils/appUpdate";
 import type { TranslationDictionary } from "./i18n/types";
 import {
   Button, Card, Disclosure, Eyebrow, LeafMark, Notice, PageHeader, Pill, SectionTitle, Thumb,
@@ -186,6 +187,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
             >
               <Download size={18} className="text-ink-3" /> Project report (PDF)
             </a>
+            <p className="col-span-2 px-3.5 pt-1 text-[11.5px] text-ink-3">{getOfflineCopy(locale).version(APP_VERSION)}</p>
           </div>
         </div>
       )}
@@ -254,6 +256,7 @@ function Footer() {
         <div className="flex items-center gap-5">
           <a href="#/offline" className="hover:text-ink">Offline, install &amp; updates</a>
           <a href={REPORT_PDF} download className="hover:text-ink">Project report</a>
+          <span className="font-mono text-xs">Version {APP_VERSION}</span>
         </div>
       </div>
     </footer>
