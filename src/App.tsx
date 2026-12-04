@@ -3,7 +3,7 @@ import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
   Info, ChevronRight, ArrowRight, Menu, X, RotateCcw, Download,
   MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
-  CalendarClock, Cpu, Languages, ShieldCheck, Trash2, AlertTriangle, ArrowLeft,
+  CalendarClock, Cpu, Trash2, AlertTriangle, ArrowLeft,
 } from "lucide-react";
 import type { CropId, FullAnalysisResult, ScanItem, PipelineStageStatus } from "./models/types";
 import { CROPS_DATA, getCropById } from "./data/cropsData";
@@ -24,6 +24,7 @@ import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { SciFiAbout, type SciFiCrop } from "./components/about/SciFiAbout";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
+import { HomeExperience } from "./components/home3d/HomeExperience";
 import type { TranslationDictionary } from "./i18n/types";
 import {
   Button, Card, Disclosure, Eyebrow, LeafMark, Notice, PageHeader, Pill, SectionTitle, Thumb,
@@ -107,7 +108,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
   useEffect(() => setOpen(false), [view]);
 
   return (
-    <header className="sticky top-0 z-40 bg-canvas/80 backdrop-blur-xl border-b border-line/70 supports-[backdrop-filter]:bg-canvas/70">
+    <header className="sticky top-0 z-50 bg-canvas/80 backdrop-blur-xl border-b border-line/70 supports-[backdrop-filter]:bg-canvas/70">
       <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
         <Brand onClick={() => setView("home")} />
 
@@ -206,7 +207,7 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas/90 backdrop-blur-xl border-t border-line/80"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-canvas/90 backdrop-blur-xl border-t border-line/80"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Quick navigation"
     >
@@ -291,142 +292,6 @@ function EmptyState({
       <p className="text-sm text-ink-2 mt-1 max-w-sm mx-auto">{body}</p>
       {action && <div className="mt-5">{action}</div>}
     </Card>
-  );
-}
-
-/* ---------------------------------------------------------
-   HOME / LANDING
---------------------------------------------------------- */
-function HomeView({ setView, onPickCrop }: { setView: SetView; onPickCrop: (id: CropId) => void }) {
-  const { t } = useTranslation();
-  const howRef = useRef<HTMLElement>(null);
-
-  const steps = [
-    { n: "1", t: t.home.step1Title, d: t.home.step1Desc, icon: Camera },
-    { n: "2", t: t.home.step2Title, d: t.home.step2Desc, icon: Focus },
-    { n: "3", t: t.home.step3Title, d: t.home.step3Desc, icon: Leaf },
-    { n: "4", t: t.home.step4Title, d: t.home.step4Desc, icon: ShieldCheck },
-  ];
-
-  return (
-    <div className="animate-fade-up">
-      {/* Hero */}
-      <section className="max-w-6xl mx-auto px-5 pt-10 sm:pt-16 pb-14 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
-        <div>
-          <Pill tone="brand" dot className="mb-6">{t.home.badge}</Pill>
-          <h1 className="text-[40px] sm:text-[56px] leading-[1.02] font-extrabold text-ink tracking-[-0.03em]">
-            {t.home.heroTitle}
-          </h1>
-          <p className="mt-6 text-[17px] leading-relaxed text-ink-2 max-w-lg">{t.home.heroDesc}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" onClick={() => setView("scan")}>
-              <Camera size={18} /> {t.home.scanCropBtn}
-            </Button>
-            <Button size="lg" variant="secondary" onClick={() => howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-              {t.home.howItWorksBtn}
-            </Button>
-          </div>
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[13px] text-ink-2">
-            <li className="flex items-center gap-2"><ShieldCheck size={15} className="text-brand" /> Photos are analysed on your phone</li>
-            <li className="flex items-center gap-2"><Languages size={15} className="text-brand" /> 23 languages</li>
-            <li className="flex items-center gap-2"><Sprout size={15} className="text-brand" /> Care plans & follow-ups</li>
-          </ul>
-        </div>
-
-        {/* Product preview */}
-        <div className="relative">
-          <div className="absolute -inset-6 bg-[radial-gradient(60%_60%_at_60%_40%,var(--color-brand-soft),transparent)] -z-10" />
-          <Card className="p-3 shadow-lift">
-            <div className="relative aspect-[4/3.4] rounded-2xl overflow-hidden bg-subtle">
-              <img src="/samples/tomato_sample.jpg" alt="Tomato leaf with early blight spots" className="w-full h-full object-cover" />
-              <div className="absolute inset-x-0 h-0.5 bg-lime shadow-[0_0_16px_4px_rgb(185_224_122/0.6)] animate-scan" />
-              <div className="absolute top-3 left-3"><Pill className="bg-white/90 text-ink backdrop-blur">🍅 Tomato</Pill></div>
-            </div>
-            <div className="p-4 pt-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <Eyebrow>{t.home.sampleConfidence}</Eyebrow>
-                  <p className="font-display text-lg leading-snug font-bold text-ink mt-1">{t.home.sampleDetected}</p>
-                </div>
-                <Pill tone="danger" dot>Needs attention</Pill>
-              </div>
-              <div className="mt-4 space-y-2.5">
-                {["Remove infected lower leaves", "Keep foliage dry, water at the base", "Check again in 3 days"].map((s, i) => (
-                  <div key={s} className="flex items-center gap-3 text-sm text-ink-2">
-                    <span className="w-5 h-5 rounded-full bg-brand-soft text-brand-ink text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
-                    {s}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section ref={howRef} className="max-w-6xl mx-auto px-5 py-16 scroll-mt-20">
-        <div className="max-w-xl mb-10">
-          <Eyebrow className="mb-2">{t.home.howItWorksTitle}</Eyebrow>
-          <h2 className="text-3xl font-bold text-ink">{t.home.howItWorksSubtitle}</h2>
-        </div>
-        <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-line rounded-3xl overflow-hidden border border-line">
-          {steps.map((s) => (
-            <li key={s.n} className="bg-surface p-6 sm:p-7">
-              <div className="flex items-center justify-between mb-10">
-                <span className="w-10 h-10 rounded-xl bg-brand-soft text-brand flex items-center justify-center">
-                  <s.icon size={19} />
-                </span>
-                <span className="font-display text-sm font-bold text-ink-3">0{s.n}</span>
-              </div>
-              <h3 className="text-[17px] font-bold text-ink">{s.t}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{s.d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Supported crops */}
-      <section className="max-w-6xl mx-auto px-5 py-10">
-        <SectionTitle title={t.home.supportedCropsTitle} subtitle={t.home.supportedCropsSubtitle} />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {CROPS_DATA.map((c) => (
-            <button
-              key={c.id}
-              disabled={!c.supported}
-              onClick={() => onPickCrop(c.id)}
-              className={cn(
-                "group relative flex items-center gap-3 p-3.5 rounded-2xl border text-left transition-all",
-                c.supported
-                  ? "bg-surface border-line hover:border-ink/30 hover:shadow-soft"
-                  : "border-dashed border-line-strong/70 bg-transparent opacity-60 cursor-not-allowed"
-              )}
-            >
-              <span className="w-10 h-10 rounded-xl bg-subtle flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
-                {c.icon}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-ink leading-tight">{cropLabel(t, c.id, c.name).replace(/\s*\(.*\)/, "")}</span>
-                <span className="block text-[11.5px] text-ink-3">{c.supported ? `${c.commonDiseasesCount} conditions` : "Coming soon"}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="max-w-6xl mx-auto px-5 pt-10 pb-16">
-        <div className="relative overflow-hidden rounded-3xl bg-ink px-8 py-12 sm:px-12 sm:py-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-brand/40 blur-3xl" />
-          <div className="relative">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white">{t.home.readyTitle}</h2>
-            <p className="mt-2 text-white/65">{t.home.readySubtitle}</p>
-          </div>
-          <Button size="lg" className="relative bg-white text-ink hover:bg-white/90 shadow-none" onClick={() => setView("scan")}>
-            {t.home.scanCropBtn} <ArrowRight size={17} />
-          </Button>
-        </div>
-      </section>
-    </div>
   );
 }
 
@@ -1125,7 +990,7 @@ function AgriVisionAppContent() {
       {showChrome && <TopNav view={view} setView={setView} />}
 
       <main className={cn("flex-1", showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
-        {view === "home" && <HomeView setView={setView} onPickCrop={pickCrop} />}
+        {view === "home" && <HomeExperience setView={setView} onPickCrop={pickCrop} />}
         {view === "dashboard" && (
           <DashboardView
             setView={setView}

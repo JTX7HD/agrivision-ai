@@ -13,6 +13,14 @@
     "Noto Sans Meetei Mayek", sans-serif;
   --font-display: "Manrope", var(--font-sans);
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Editorial serif for the home page; other scripts fall through to the sans stack. */
+  --font-serif: "Fraunces", Georgia, var(--font-sans);
+
+  /* Botanical home palette */
+  --color-forest: #0f2b1d;
+  --color-forest-2: #17392a;
+  --color-ivory: #f5f0e4;
+  --color-ivory-2: #ece5d3;
 
   --color-canvas: #f6f6f2;
   --color-surface: #ffffff;
@@ -128,4 +136,86 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------------------------------------------------------
+   Cinematic home (src/components/home3d)
+--------------------------------------------------------- */
+/* Text and controls sit above the fixed 3D canvas (z-30) so they always stay readable;
+   the navigation bars sit above both (z-50). */
+@layer components {
+  /* In the components layer so positioning utilities like 'absolute' still win. */
+  .over-3d {
+    position: relative;
+    z-index: 40;
+  }
+}
+
+.home3d .h-13 { height: 3.25rem; }
+
+.hero-glow {
+  background:
+    radial-gradient(55% 60% at 72% 42%, rgb(185 224 122 / 0.16), transparent 70%),
+    radial-gradient(40% 50% at 12% 90%, rgb(31 107 67 / 0.45), transparent 70%),
+    radial-gradient(120% 80% at 50% -10%, #1b4632, transparent 60%);
+}
+.scanner-glow {
+  background: radial-gradient(50% 60% at 25% 50%, rgb(185 224 122 / 0.1), transparent 70%);
+}
+.scanner-grid {
+  background-image:
+    linear-gradient(rgb(245 240 228 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(245 240 228 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Magnetic buttons ease back smoothly */
+.magnetic {
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, box-shadow 0.3s;
+  will-change: transform;
+}
+
+/* Still renders drift gently (cheap compositor-only animation) */
+@keyframes still-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -8px, 0) rotate(-1.2deg); }
+}
+.still-float { animation: still-float 7s ease-in-out infinite; }
+
+@keyframes scroll-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+.scroll-cue { animation: scroll-cue 2.2s ease-in-out infinite; }
+
+@keyframes stage-chip {
+  0%, 12% { opacity: 0.35; }
+  22%, 70% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+.stage-chip { animation: stage-chip 3.3s ease-in-out infinite; }
+
+@keyframes chat-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.reveal.is-in .chat-bubble { animation: chat-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+
+.text-balance { text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .still-float, .scroll-cue, .stage-chip { animation: none; }
 }
