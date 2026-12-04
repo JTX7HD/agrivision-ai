@@ -11,6 +11,23 @@ export interface OfflineCopy {
   updateReady: string;
   updateBtn: string;
   updateDismiss: string;
+  updatesTitle: string;
+  updatesBody: string;
+  version: (v: string) => string;
+  checkBtn: string;
+  checking: string;
+  upToDate: string;
+  updateFound: string;
+  checkOffline: string;
+  checkUnsupported: string;
+  notifyTitle: string;
+  notifyBody: string;
+  notifyOn: string;
+  notifyOff: string;
+  notifyDenied: string;
+  notifyNeedsInstall: string;
+  notifyUnsupported: string;
+  notification: { title: string; body: string };
   eyebrow: string;
   title: string;
   subtitle: string;
@@ -48,11 +65,28 @@ export interface OfflineCopy {
 }
 
 const en: OfflineCopy = {
-  menuLabel: 'Offline & install',
+  menuLabel: 'Offline, install & updates',
   saveForOffline: 'Save for offline',
   updateReady: 'New version available.',
   updateBtn: 'Update now',
   updateDismiss: 'Later',
+  updatesTitle: 'App updates',
+  updatesBody: 'New versions install by themselves when you open the app with internet. You can also check now.',
+  version: (v) => `Version ${v}`,
+  checkBtn: 'Check for updates',
+  checking: 'Checking…',
+  upToDate: 'You have the latest version.',
+  updateFound: 'A new version is ready.',
+  checkOffline: 'No internet. Connect and try again.',
+  checkUnsupported: 'Update checks work in the published app, not in this development preview.',
+  notifyTitle: 'Notify me about updates',
+  notifyBody: 'Get a phone notification when a new version is out. The phone finds out while AgriVision is open or in the background; installed apps on Android may also check now and then on their own.',
+  notifyOn: 'Notifications on',
+  notifyOff: 'Turn on',
+  notifyDenied: 'Notifications are blocked for AgriVision. Allow them in your browser’s site settings, then try again.',
+  notifyNeedsInstall: 'On iPhone, add AgriVision to your Home Screen first (see “Install the app” above), then turn this on from the installed app.',
+  notifyUnsupported: 'This browser can’t show update notifications. The app will still tell you when you open it.',
+  notification: { title: 'AgriVision update available', body: 'A new version is ready. Open AgriVision to start using it.' },
   eyebrow: 'Offline',
   title: 'Use AgriVision without internet',
   subtitle: 'Download the crops you grow while you have signal. Then you can scan them in the field with no internet.',
@@ -95,11 +129,28 @@ const en: OfflineCopy = {
 };
 
 const hi: OfflineCopy = {
-  menuLabel: 'ऑफ़लाइन और इंस्टॉल',
+  menuLabel: 'ऑफ़लाइन, इंस्टॉल और अपडेट',
   saveForOffline: 'ऑफ़लाइन के लिए सहेजें',
   updateReady: 'नया संस्करण उपलब्ध है।',
   updateBtn: 'अभी अपडेट करें',
   updateDismiss: 'बाद में',
+  updatesTitle: 'ऐप अपडेट',
+  updatesBody: 'इंटरनेट रहते ऐप खोलने पर नए संस्करण अपने आप इंस्टॉल हो जाते हैं। आप अभी भी जाँच सकते हैं।',
+  version: (v) => `संस्करण ${v}`,
+  checkBtn: 'अपडेट जाँचें',
+  checking: 'जाँच हो रही है…',
+  upToDate: 'आपके पास नया संस्करण है।',
+  updateFound: 'नया संस्करण तैयार है।',
+  checkOffline: 'इंटरनेट नहीं है। कनेक्ट करके फिर कोशिश करें।',
+  checkUnsupported: 'अपडेट जाँच प्रकाशित ऐप में काम करती है, इस डेवलपमेंट प्रीव्यू में नहीं।',
+  notifyTitle: 'अपडेट की सूचना दें',
+  notifyBody: 'नया संस्करण आने पर फोन पर सूचना पाएँ। एग्रीविज़न खुला या बैकग्राउंड में होने पर फोन को पता चलता है; एंड्रॉइड पर इंस्टॉल ऐप कभी-कभी खुद भी जाँच सकता है।',
+  notifyOn: 'सूचनाएँ चालू हैं',
+  notifyOff: 'चालू करें',
+  notifyDenied: 'एग्रीविज़न के लिए सूचनाएँ बंद हैं। ब्राउज़र की साइट सेटिंग में अनुमति दें, फिर कोशिश करें।',
+  notifyNeedsInstall: 'iPhone पर पहले एग्रीविज़न को होम स्क्रीन पर जोड़ें (ऊपर “ऐप इंस्टॉल करें” देखें), फिर इंस्टॉल ऐप से इसे चालू करें।',
+  notifyUnsupported: 'यह ब्राउज़र अपडेट सूचनाएँ नहीं दिखा सकता। ऐप खोलने पर आपको फिर भी बताया जाएगा।',
+  notification: { title: 'एग्रीविज़न अपडेट उपलब्ध है', body: 'नया संस्करण तैयार है। इसे इस्तेमाल करने के लिए एग्रीविज़न खोलें।' },
   eyebrow: 'ऑफ़लाइन',
   title: 'बिना इंटरनेट एग्रीविज़न चलाएँ',
   subtitle: 'नेटवर्क रहते अपनी फसलें डाउनलोड कर लें। फिर खेत में बिना इंटरनेट भी उन्हें स्कैन कर सकते हैं।',

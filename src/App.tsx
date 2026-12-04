@@ -252,7 +252,7 @@ function Footer() {
           <span>AgriVision AI — decision support for farmers. Not a substitute for an agronomist.</span>
         </div>
         <div className="flex items-center gap-5">
-          <a href="#/offline" className="hover:text-ink">Offline &amp; install</a>
+          <a href="#/offline" className="hover:text-ink">Offline, install &amp; updates</a>
           <a href={REPORT_PDF} download className="hover:text-ink">Project report</a>
         </div>
       </div>

@@ -3,6 +3,22 @@ import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { execSync } from 'node:child_process';
+
+/**
+ * The commit this build comes from, shown as the app version on the "Offline, install & updates" screen.
+ * A commit id (not a build time) so rebuilding the same commit gives byte-identical files and phones
+ * are not told about an "update" that changes nothing.
+ */
+function appCommit(): string {
+  const fromVercel = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (fromVercel) return fromVercel.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'dev';
+  } catch {
+    return 'dev';
+  }
+}
 
 /**
  * Offline support: after each build, write the list of app files into dist/sw.js so the service
@@ -136,6 +152,9 @@ export default defineConfig({
     apiDevServerPlugin(),
     offlineManifestPlugin()
   ],
+  define: {
+    'import.meta.env.VITE_APP_COMMIT': JSON.stringify(appCommit()),
+  },
   server: {
     host: true,
     port: 3000
