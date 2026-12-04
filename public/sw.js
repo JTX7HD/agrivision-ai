@@ -20,7 +20,12 @@ const BUILD = /*__OFFLINE_BUILD__*/{ version: 'dev', shell: [], engine: [] }/*__
 const SHELL_CACHE = 'agrivision-shell-v3';
 const ASSETS_CACHE = 'agrivision-assets-v3';
 const MODELS_CACHE = 'agrivision-models-v1';
-const KEEP = new Set([SHELL_CACHE, ASSETS_CACHE, MODELS_CACHE]);
+/** Small settings the page shares with this worker (e.g. the update-notification opt-in). */
+const SETTINGS_CACHE = 'agrivision-settings-v1';
+const KEEP = new Set([SHELL_CACHE, ASSETS_CACHE, MODELS_CACHE, SETTINGS_CACHE]);
+/** Must match src/utils/appUpdate.ts. */
+const NOTIFY_KEY = '/__agrivision/update-notify';
+const PERIODIC_TAG = 'agrivision-update-check';
 
 const SHELL_FILES = [
   '/', '/manifest.json', '/favicon.svg',
@@ -49,6 +54,7 @@ self.addEventListener('install', (event) => {
       // Someone who already downloaded crops for offline use keeps that working after an update.
       const keys = await assets.keys();
       if (keys.some((req) => new URL(req.url).pathname.endsWith('.wasm'))) await addAll(assets, BUILD.engine);
+      await notifyUpdate();
       await self.skipWaiting();
     })()
   );
@@ -77,6 +83,53 @@ self.addEventListener('activate', (event) => {
       await self.clients.claim();
     })()
   );
+});
+
+/**
+ * Tell the person a new version is out, if they turned update notifications on. Only for updates
+ * (not the first install), and only when no AgriVision window is on screen: an open app shows its
+ * own "New version available" bar instead. Never lets a notification problem stop the update.
+ */
+async function notifyUpdate() {
+  try {
+    if (!self.registration.active) return; // first install, not an update
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const optIn = await (await caches.open(SETTINGS_CACHE)).match(NOTIFY_KEY);
+    if (!optIn) return;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.some((w) => w.visibilityState === 'visible')) return;
+    const text = await optIn.json().catch(() => ({}));
+    await self.registration.showNotification(text.title || 'AgriVision update available', {
+      body: text.body || 'A new version is ready. Open AgriVision to start using it.',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      tag: 'agrivision-update', // a newer update replaces an older notification instead of stacking
+    });
+  } catch {
+    // ignore
+  }
+}
+
+// Tapping the notification opens AgriVision (or brings an open one forward and reloads it).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const win = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (win) {
+        await win.focus();
+        await win.navigate(win.url).catch(() => undefined);
+        return;
+      }
+      await self.clients.openWindow('/');
+    })()
+  );
+});
+
+// Installed apps on some Android browsers get an occasional background check; use it to look for updates.
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === PERIODIC_TAG) event.waitUntil(self.registration.update().catch(() => undefined));
 });
 
 function cacheFirst(request, cacheName) {

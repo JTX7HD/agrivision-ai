@@ -9,6 +9,7 @@ import {
 } from '../../utils/offline';
 import { promptInstall, useInstallState } from '../../utils/installPrompt';
 import { getOfflineCopy, type OfflineCopy } from './offlineCopy';
+import { UpdatesCard } from './UpdatesCard';
 
 const MB = 1024 * 1024;
 const CROP_IMAGE: Record<OfflineCropId, string> = {
@@ -167,6 +168,8 @@ export function OfflinePanel() {
       </section>
 
       <InstallCard c={c} />
+
+      <UpdatesCard c={c} />
 
       {/* What works offline */}
       <section className="mb-10 grid sm:grid-cols-2 gap-3">
