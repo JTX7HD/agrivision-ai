@@ -9,7 +9,7 @@ import type { CropId, FullAnalysisResult, ScanItem, PipelineStageStatus } from "
 import { CROPS_DATA, getCropById } from "./data/cropsData";
 import { DISEASES_KNOWLEDGE_BASE } from "./data/diseasesData";
 import { analyzeLeafPipeline } from "./services/aiService";
-import { clearModelSessionCache } from "./services/onnx/modelLoader";
+import { APP_UPDATED_MESSAGE, clearModelSessionCache } from "./services/onnx/modelLoader";
 import { getReminderStatus } from "./services/diary/plantDiaryService";
 import { useScanHistory } from "./hooks/useScanHistory";
 import { usePlantDiary } from "./hooks/usePlantDiary";
@@ -722,14 +722,21 @@ function AnalysisView({
   }, [selectedImage, cropId, retryCount]);
 
   if (analysisError) {
+    // A new version was deployed while this tab was open; retrying can't work, only a reload can.
+    const appUpdated = analysisError.includes(APP_UPDATED_MESSAGE);
     return (
       <div className="max-w-md mx-auto px-5 pt-16 text-center animate-fade-up">
         <div className="w-14 h-14 rounded-2xl bg-warn-soft text-warn flex items-center justify-center mx-auto mb-5">
           <AlertTriangle size={26} />
         </div>
-        <h2 className="text-2xl font-bold text-ink">We couldn't check this photo</h2>
-        <p className="mt-3 text-[15px] text-ink-2 leading-relaxed">{analysisError}</p>
+        <h2 className="text-2xl font-bold text-ink">{appUpdated ? 'AgriVision was just updated' : "We couldn't check this photo"}</h2>
+        <p className="mt-3 text-[15px] text-ink-2 leading-relaxed">{appUpdated ? 'Reload the page to get the latest version, then choose your photo again. Your saved scans and diary are not affected.' : analysisError}</p>
         <div className="mt-8 flex flex-col sm:flex-row gap-2.5 justify-center">
+          {appUpdated ? (
+            <Button onClick={() => window.location.reload()}>
+              <RotateCcw size={16} /> Reload
+            </Button>
+          ) : (
           <Button
             onClick={() => {
               clearModelSessionCache();
@@ -739,6 +746,7 @@ function AnalysisView({
           >
             <RotateCcw size={16} /> Try again
           </Button>
+          )}
           <Button variant="secondary" onClick={onCancel}>Use another photo</Button>
         </div>
       </div>
