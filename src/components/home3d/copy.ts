@@ -76,7 +76,8 @@ export interface HomeCopy {
   diaryTitle: string;
   diaryBody: string;
   diaryDays: [{ day: string; title: string; body: string }, { day: string; title: string; body: string }, { day: string; title: string; body: string }];
-  diaryChecklist: [string, string, string];
+  diaryRemind: string;
+  diarySaved: string;
   diaryCompare: string;
   diaryYourPhoto: string;
   diaryCta: string;
@@ -208,17 +209,14 @@ const en: HomeCopy = {
   chatNote: 'Example conversation',
 
   diaryTitle: 'Every Plant Has a Journey.',
-  diaryBody: 'Track observations, revisit care plans, and follow changes over time.',
+  diaryBody: 'Three simple steps to keep an eye on one plant.',
   diaryDays: [
-    { day: 'Day 1', title: 'First observation', body: 'The scan is saved to the plant with its result and a care plan.' },
-    { day: 'Day 4', title: 'Follow-up photo', body: 'A reminder asks you to check again: in 3 days, or 2 if the result was uncertain.' },
-    { day: 'Day 7', title: 'Notes and monitoring', body: 'Add notes, tick off care tasks and compare photos side by side.' },
+    { day: 'Step 1', title: 'Save the scan', body: 'Your photo, result and care plan stay together.' },
+    { day: 'Step 2', title: 'Get a reminder', body: 'The app asks you to check again in 2–3 days.' },
+    { day: 'Step 3', title: 'See what changed', body: 'Put the old and new photos side by side.' },
   ],
-  diaryChecklist: [
-    'Inspect leaf undersides and neighbouring plants',
-    'Water at the base instead of overhead',
-    'Capture a follow-up photo to compare',
-  ],
+  diaryRemind: 'Check again',
+  diarySaved: 'Saved to Plant Diary',
   diaryCompare: 'Compare photos',
   diaryYourPhoto: 'Your next photo',
   diaryCta: 'Open Plant Diary',
@@ -341,13 +339,14 @@ const hi: HomeCopy = {
   chatNote: 'उदाहरण बातचीत',
 
   diaryTitle: 'हर पौधे का अपना सफ़र होता है।',
-  diaryBody: 'निरीक्षण दर्ज करें, देखभाल योजना दोबारा देखें, और समय के साथ बदलाव पर नज़र रखें।',
+  diaryBody: 'एक पौधे पर नज़र रखने के तीन आसान कदम।',
   diaryDays: [
-    { day: 'दिन 1', title: 'पहला निरीक्षण', body: 'स्कैन अपने परिणाम और देखभाल योजना के साथ पौधे में सहेजा जाता है।' },
-    { day: 'दिन 4', title: 'फॉलो-अप फोटो', body: 'रिमाइंडर दोबारा जाँचने को कहता है: 3 दिन में, या परिणाम अनिश्चित हो तो 2 दिन में।' },
-    { day: 'दिन 7', title: 'नोट्स और निगरानी', body: 'नोट्स जोड़ें, देखभाल के काम पूरे करें और फोटो की तुलना करें।' },
+    { day: 'कदम 1', title: 'स्कैन सहेजें', body: 'आपकी फोटो, परिणाम और देखभाल योजना एक साथ रहते हैं।' },
+    { day: 'कदम 2', title: 'रिमाइंडर पाएँ', body: 'ऐप 2–3 दिन में दोबारा जाँचने को कहता है।' },
+    { day: 'कदम 3', title: 'बदलाव देखें', body: 'पुरानी और नई फोटो साथ-साथ रखें।' },
   ],
-  diaryChecklist: ['पत्तियों के नीचे और आसपास के पौधे देखें', 'ऊपर से नहीं, जड़ के पास पानी दें', 'तुलना के लिए फॉलो-अप फोटो लें'],
+  diaryRemind: 'दोबारा जाँचें',
+  diarySaved: 'पौधा डायरी में सहेजा गया',
   diaryCompare: 'फोटो की तुलना',
   diaryYourPhoto: 'आपकी अगली फोटो',
   diaryCta: 'पौधा डायरी खोलें',

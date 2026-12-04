@@ -4,8 +4,8 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ArrowRight, BookOpen, CalendarPlus, Camera, Check, Cloud, Cpu, Download, ExternalLink, FileText, Leaf,
-  MessageSquare, ShieldCheck, Signal, Sprout, WifiOff,
+  ArrowRight, Bell, BookOpen, CalendarPlus, Camera, Check, Cloud, Cpu, Download, ExternalLink, FileText, Leaf,
+  Images, MessageSquare, ShieldCheck, Signal, Sprout, WifiOff,
 } from 'lucide-react';
 import type { CropId } from '../../../models/types';
 import { DISEASES_KNOWLEDGE_BASE } from '../../../data/diseasesData';
@@ -13,7 +13,7 @@ import { LeafMark } from '../../ui/primitives';
 import { cn } from '../../ui/styles';
 import type { HomeCopy } from '../copy';
 import { Anchor, Chapter, Eyebrow, Ghosts, IllustrationTag, MagneticButton, Phone } from './parts';
-import { move } from './motion';
+import { move, reducedMotion } from './motion';
 import { ramp } from './scroll';
 import { RECORDED_RESULT, SAMPLE_PHOTO } from './sample';
 
@@ -190,92 +190,133 @@ export function ChapterChat({ copy, onOpen }: { copy: HomeCopy; onOpen: () => vo
 /* ---------------------------------------------------------
    7 · The Plant Diary
 --------------------------------------------------------- */
+/** Where each diary layer becomes the front card (chapter progress). */
+const DIARY_STEPS = [0.06, 0.38, 0.68];
+
 export function ChapterDiary({ copy, onOpen }: { copy: HomeCopy; onOpen: () => void }) {
-  const tl = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const leaf = useRef<HTMLDivElement>(null);
+
   const onProgress = (p: number) => {
-    // Pull back once the whole history is visible.
-    const k = ramp(p, 0.6, 0.75);
-    move(tl.current, 0, -2 * k, 1 - 0.06 * k);
+    const reduce = reducedMotion();
+    const enter = DIARY_STEPS.map((a, i) => (i === 0 ? ramp(p, 0, a) : ramp(p, a - 0.08, a + 0.02)));
+    cards.current.forEach((el, i) => {
+      if (!el) return;
+      // How many newer layers sit on top of this one (0 = front card).
+      const depth = enter.slice(i + 1).reduce((s, v) => s + v, 0);
+      el.style.opacity = reduce
+        ? String(enter[i] > 0.5 && depth < 0.5 ? 1 : 0)
+        : String(Math.max(0, enter[i] * (1 - 0.32 * depth)));
+      move(el, 0, 7 * (1 - enter[i]) - 3.4 * depth, 1 - 0.07 * depth, `rotateX(${(depth * 7).toFixed(2)}deg)`);
+    });
+    // The 3D leaf turns a little with every step, like a plant you keep coming back to.
+    if (leaf.current) {
+      leaf.current.dataset.yaw = (-0.5 + Math.PI * 2 * ramp(p, 0.04, 0.9)).toFixed(3);
+      leaf.current.dataset.pitch = (0.15 - 0.25 * ramp(p, 0.3, 0.8)).toFixed(3);
+    }
   };
+
   const days = copy.diaryDays;
+  const stepRange = (i: number) => `${i === 0 ? 0 : DIARY_STEPS[i] - 0.03},${i === 2 ? 1 : DIARY_STEPS[i + 1] - 0.03}`;
+  const Icons = [Check, Bell, Images];
+
+  const layer = (i: number, body: ReactNode) => (
+    <div
+      key={i}
+      ref={(el) => { cards.current[i] = el; }}
+      data-motion
+      className="[grid-area:1/1] self-start origin-top rounded-[26px] bg-white border border-line p-4 sm:p-5 shadow-[0_30px_60px_-34px_rgb(20_26_21/0.55)]"
+      style={{ zIndex: i + 1, opacity: i === 0 ? 1 : 0 }}
+    >
+      <div className="flex items-center gap-3">
+        <span className="w-9 h-9 rounded-full bg-forest text-ivory font-serif text-[17px] flex items-center justify-center shrink-0">{i + 1}</span>
+        <div className="min-w-0">
+          <p className="font-serif text-[19px] sm:text-[22px] leading-tight text-forest">{days[i].title}</p>
+          <p className="text-[13px] sm:text-[14px] leading-snug text-ink-2">{days[i].body}</p>
+        </div>
+      </div>
+      <div className="mt-4">{body}</div>
+    </div>
+  );
+
   return (
     <Chapter
       id="story-diary"
       label={copy.diaryTitle}
-      len={230}
-      lenM={190}
+      len={260}
+      lenM={220}
       className="bg-ivory-2 text-ink"
       onProgress={onProgress}
+      bg={<div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_72%_55%,#fffaf0,transparent_70%)]" />}
       visual={
         <>
-          <Anchor kind="leaf" spots={1} yaw={0.6} pitch={0.1} fill={0.95}
-            className="right-[4%] top-[74px] w-[20vw] h-[20vw] lg:right-auto lg:left-[38vw] lg:top-[16%] lg:w-[8vw] lg:h-[8vw]" />
+          <div className="absolute inset-x-5 bottom-[156px] lg:inset-x-auto lg:bottom-auto lg:left-[50vw] lg:w-[min(30rem,40vw)] lg:top-1/2 lg:-translate-y-1/2 [perspective:1400px]">
+            <div className="grid">
+              {layer(0, (
+                <div className="flex items-center gap-3 rounded-2xl bg-ivory-2 p-2.5">
+                  <img src={SAMPLE_PHOTO} alt="" className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0" />
+                  <div className="min-w-0">
+                    <ResultChip copy={copy} />
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-brand"><Check size={13} /> {copy.diarySaved}</p>
+                  </div>
+                </div>
+              ))}
+              {layer(1, (
+                <div className="flex items-center gap-4 rounded-2xl bg-ivory-2 p-3">
+                  <span className="relative w-14 h-14 rounded-2xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
+                    <Bell size={26} className="diary-ring" />
+                  </span>
+                  <div className="flex gap-1.5">
+                    {[0, 1, 2].map((d) => (
+                      <span key={d} className={cn('w-10 h-11 rounded-lg flex flex-col items-center justify-center text-[11px] font-semibold', d === 2 ? 'bg-forest text-ivory' : 'bg-white border border-line text-ink-3')}>
+                        {d === 2 ? <Camera size={14} /> : <span className="w-1.5 h-1.5 rounded-full bg-forest/25" />}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="hidden sm:inline text-[13px] font-semibold text-forest">{copy.diaryRemind}</span>
+                </div>
+              ))}
+              {layer(2, (
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="aspect-[4/3] rounded-xl overflow-hidden"><img src={SAMPLE_PHOTO} alt="" className="w-full h-full object-cover" /></div>
+                  <div className="aspect-[4/3] rounded-xl border-2 border-dashed border-forest/25 bg-ivory-2 flex flex-col items-center justify-center gap-1 text-forest/60">
+                    <Camera size={18} />
+                    <span className="text-[11.5px] px-2 text-center">{copy.diaryYourPhoto}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-center lg:text-left"><IllustrationTag>{copy.diaryNote}</IllustrationTag></p>
+          </div>
+          <Anchor anchorRef={leaf} kind="leaf" spots={1} yaw={-0.5} pitch={0.15} fill={0.95}
+            className="right-[8%] top-[29%] w-[34vw] h-[34vw] lg:right-[6vw] lg:top-[11%] lg:w-[28vh] lg:h-[28vh]" />
           <Ghosts except={['leaf']} at={{ tomato: 'left-[4%] bottom-[10%]', chilli: 'right-[4%] top-[10%]' }} />
         </>
       }
     >
       <div className="stage-pad h-full max-w-7xl mx-auto relative">
-        <div className="beat lg:absolute lg:left-12 lg:top-1/2 lg:-translate-y-1/2 max-w-[26rem] pr-[22vw] lg:pr-0" data-at="0.02,1">
+        <div className="lg:absolute lg:left-12 lg:top-1/2 lg:-translate-y-1/2 max-w-[24rem] pr-[26vw] lg:pr-0">
           <Eyebrow tone="dark">Plant Diary</Eyebrow>
-          <h2 className="mt-3 font-serif text-[26px] sm:text-[40px] lg:text-[52px] leading-[1.04] tracking-[-0.015em] font-medium text-forest text-balance">{copy.diaryTitle}</h2>
-          <p className="mt-2 sm:mt-4 text-[14.5px] sm:text-[17px] leading-relaxed text-ink-2 [@media(max-height:740px)]:hidden lg:[@media(max-height:740px)]:block">{copy.diaryBody}</p>
-          <div className="beat mt-6 hidden lg:block" data-at="0.7,1">
+          <h2 className="mt-3 font-serif text-[28px] sm:text-[40px] lg:text-[52px] leading-[1.04] tracking-[-0.015em] font-medium text-forest text-balance">{copy.diaryTitle}</h2>
+          <p className="mt-2 sm:mt-3 text-[15px] sm:text-[17px] leading-relaxed text-ink-2">{copy.diaryBody}</p>
+          {/* Which layer you're on */}
+          <ol className="mt-4 sm:mt-6 flex lg:flex-col gap-2 lg:gap-3">
+            {days.map((d, i) => {
+              const Icon = Icons[i];
+              return (
+                <li key={d.day} className="diary-step flex items-center gap-2.5" data-at={stepRange(i)}>
+                  <span className="w-8 h-8 rounded-full border border-forest/25 text-forest flex items-center justify-center shrink-0"><Icon size={15} /></span>
+                  <span className="hidden lg:inline text-[15px] font-semibold text-forest">{d.title}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="beat mt-6 hidden lg:block" data-at="0.72,1">
             <MagneticButton onClick={onOpen} variant="dark"><Sprout size={18} /> {copy.diaryCta}</MagneticButton>
           </div>
         </div>
-
-        <div className="absolute inset-x-5 top-[calc(76px+120px)] bottom-[92px] lg:inset-x-auto lg:left-[46vw] lg:right-12 lg:top-[92px] lg:bottom-10 grid">
-          {/* Timeline */}
-          <div ref={tl} data-motion className="beat-fade [grid-area:1/1] relative pl-7 origin-top" data-at="0,0.64">
-            <span className="absolute left-[9px] top-2 bottom-6 w-px bg-forest/20" />
-            {days.map((d, i) => (
-              <div key={d.day} className={cn('beat relative', i > 0 && 'mt-3 lg:mt-5')} data-at={`${0.08 + i * 0.16},1`}>
-                <span className="absolute -left-7 top-3 w-[19px] h-[19px] rounded-full bg-ivory-2 border-2 border-brand" />
-                <div className="rounded-2xl bg-white border border-line p-3 lg:p-4 shadow-[0_18px_40px_-30px_rgb(20_26_21/0.45)] flex gap-3">
-                  {i === 0 && <img src={SAMPLE_PHOTO} alt="" className="w-12 h-12 lg:w-16 lg:h-16 rounded-xl object-cover shrink-0" />}
-                  {i === 1 && <span className="w-12 h-12 lg:w-16 lg:h-16 rounded-xl border-2 border-dashed border-forest/25 flex items-center justify-center text-forest/50 shrink-0"><Camera size={18} /></span>}
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{d.day} · {d.title}</p>
-                    <p className="mt-0.5 text-[13px] lg:text-[14px] leading-snug text-ink-2">{d.body}</p>
-                    {i === 0 && <ResultChip copy={copy} className="mt-1.5 hidden sm:inline-flex" />}
-                    {i === 2 && (
-                      <ul className="mt-2 space-y-1">
-                        {copy.diaryChecklist.map((c, ci) => (
-                          <li key={c} className="flex items-center gap-2 text-[12.5px] lg:text-[13.5px] text-ink-2">
-                            <span className={cn('w-4 h-4 rounded-[5px] border flex items-center justify-center shrink-0', ci < 2 ? 'bg-brand border-brand text-white' : 'border-forest/30')}>
-                              {ci < 2 && <Check size={11} />}
-                            </span>
-                            {c}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          {/* Side-by-side comparison */}
-          <div className="beat [grid-area:1/1] self-start" data-at="0.64,1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{copy.diaryCompare}</p>
-            <div className="mt-2 grid grid-cols-2 gap-3">
-              <figure>
-                <div className="aspect-[4/5] rounded-2xl overflow-hidden"><img src={SAMPLE_PHOTO} alt="" className="w-full h-full object-cover" /></div>
-                <figcaption className="mt-1.5 text-[12px] font-medium text-ink-2">{days[0].day}</figcaption>
-              </figure>
-              <figure>
-                <div className="aspect-[4/5] rounded-2xl border-2 border-dashed border-forest/25 bg-white/60 flex flex-col items-center justify-center gap-2 text-forest/60">
-                  <Camera size={22} />
-                  <span className="text-[12px] px-3 text-center">{copy.diaryYourPhoto}</span>
-                </div>
-                <figcaption className="mt-1.5 text-[12px] font-medium text-ink-2">{days[1].day}</figcaption>
-              </figure>
-            </div>
-            <div className="mt-4 lg:hidden">
-              <MagneticButton onClick={onOpen} variant="dark" size="md"><Sprout size={17} /> {copy.diaryCta}</MagneticButton>
-            </div>
-          </div>
-          <p className="absolute -bottom-1 left-0 lg:left-7"><IllustrationTag>{copy.diaryNote}</IllustrationTag></p>
+        <div className="beat absolute inset-x-5 bottom-[100px] lg:hidden flex justify-center" data-at="0.72,1">
+          <MagneticButton onClick={onOpen} variant="dark" size="md"><Sprout size={17} /> {copy.diaryCta}</MagneticButton>
         </div>
       </div>
     </Chapter>

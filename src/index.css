@@ -260,3 +260,16 @@
 /* Pipeline stage rail: every stage stays listed; the current one lights up. */
 .rail-item { opacity: 0.38; transition: opacity 0.4s ease, border-color 0.4s ease; }
 .rail-item.on { opacity: 1; border-color: rgb(200 240 138 / 0.5); }
+
+/* Plant Diary: the step you're on is filled in; the others stay listed. */
+.diary-step { opacity: 0.45; transition: opacity 0.4s ease; }
+.diary-step > span:first-child { transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease; }
+.diary-step.on { opacity: 1; }
+.diary-step.on > span:first-child { background: var(--color-forest, #173d2a); border-color: transparent; color: var(--color-ivory, #f7f3e9); }
+.diary-ring { transform-origin: 50% 10%; animation: diary-ring 2.6s ease-in-out infinite; }
+@keyframes diary-ring {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); }
+  86% { transform: rotate(8deg); } 92% { transform: rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .diary-ring { animation: none; } }
