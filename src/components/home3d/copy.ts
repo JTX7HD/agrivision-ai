@@ -223,11 +223,11 @@ const en: HomeCopy = {
   diaryNote: 'Example entries, not a real plant’s history',
 
   offlineTitle: 'Intelligence That Travels With You.',
-  offlineBody: 'Scan a crop once while connected. Its model is saved on your phone, so you can keep scanning in the field without internet.',
+  offlineBody: 'Download your crops once while connected. Their AI models are saved on your phone, so you can keep scanning in the field without internet.',
   offlineSteps: [
-    'Scan each crop once while online. Its AI model is saved on your device.',
+    'Open “Offline & install” and download your crops (or scan each crop once while online).',
     'Look for “Ready offline” on the scan page.',
-    'Add AgriVision to your home screen from your browser menu.',
+    'Tap “Install app” there, or add AgriVision to your home screen from your browser menu.',
     'Out of signal, open it and scan with the saved model.',
     'Scans and diary entries are saved on this device.',
   ],
@@ -353,11 +353,11 @@ const hi: HomeCopy = {
   diaryNote: 'उदाहरण प्रविष्टियाँ, किसी असली पौधे का इतिहास नहीं',
 
   offlineTitle: 'समझ जो आपके साथ चलती है।',
-  offlineBody: 'इंटरनेट रहते किसी फसल को एक बार स्कैन करें। उसका मॉडल आपके फोन में सहेजा जाता है, ताकि खेत में बिना इंटरनेट भी स्कैन कर सकें।',
+  offlineBody: 'इंटरनेट रहते अपनी फसलें एक बार डाउनलोड करें। उनके एआई मॉडल आपके फोन में सहेजे जाते हैं, ताकि खेत में बिना इंटरनेट भी स्कैन कर सकें।',
   offlineSteps: [
-    'हर फसल को एक बार ऑनलाइन स्कैन करें। उसका एआई मॉडल आपके फोन में सहेजा जाता है।',
+    '“ऑफ़लाइन और इंस्टॉल” खोलकर अपनी फसलें डाउनलोड करें (या हर फसल को एक बार ऑनलाइन स्कैन करें)।',
     'स्कैन पेज पर “ऑफ़लाइन तैयार” देखें।',
-    'ब्राउज़र मेनू से एग्रीविज़न को होम स्क्रीन पर जोड़ें।',
+    'वहाँ “ऐप इंस्टॉल करें” दबाएँ, या ब्राउज़र मेनू से एग्रीविज़न को होम स्क्रीन पर जोड़ें।',
     'नेटवर्क न हो तब भी खोलें और सहेजे मॉडल से स्कैन करें।',
     'स्कैन और डायरी प्रविष्टियाँ इसी फोन में सहेजी जाती हैं।',
   ],

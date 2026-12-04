@@ -20,7 +20,7 @@ import { StillsVisible } from './story/motion';
 import { ChapterCapture, ChapterPipeline, ChapterProblem, ChapterWorld } from './story/chaptersIntro';
 import { AboutProject, ChapterAction, ChapterChat, ChapterDiary, ChapterFinale, ChapterOffline } from './story/chaptersOutro';
 
-type View = 'scan' | 'agrichat' | 'diary';
+type View = 'scan' | 'agrichat' | 'diary' | 'offline';
 
 /* ---------------------------------------------------------
    3D canvas (lazy). If the chunk can't load (e.g. first visit
@@ -63,7 +63,7 @@ export function HomeExperience({
   }, []);
 
   const scan = () => setView('scan');
-  const toOffline = () => document.getElementById('story-offline')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const toOffline = () => setView('offline');
 
   return (
     <StillsVisible.Provider value={tier === 'static' || !ready}>
