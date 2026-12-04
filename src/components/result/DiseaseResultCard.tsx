@@ -153,6 +153,8 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
   const isExperimentalModel = result.classifierInfo?.evaluationStatus
     ? result.classifierInfo.evaluationStatus === 'experimental'
     : crop.id !== 'tomato';
+  // The potato model often swaps early and late blight, sometimes above 90% (see POTATO_CONFIDENCE_THRESHOLD).
+  const isPotatoBlight = disease.id === 'potato-early-blight' || disease.id === 'potato-late-blight';
   const hasTechnical = Boolean(primaryLeaf || classProbabilities.length > 0);
   const meterTone = status.tone === 'warn' ? 'bg-warn' : status.tone === 'brand' ? 'bg-brand' : 'bg-danger';
 
@@ -255,6 +257,29 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
         <Notice tone="warn" icon={FlaskConical} title={`The ${crop.name.split(' (')[0].toLowerCase()} model is still being tested`}>
           In our own checks this model made frequent mistakes, sometimes with high confidence. Treat this result as a
           first guess only, and confirm with your local agriculture officer (KVK) before buying any treatment.
+        </Notice>
+      )}
+
+      {isPotatoBlight && (
+        <Notice tone="warn" icon={AlertTriangle} title="Early and late blight can look alike">
+          <p>
+            The AI often mixes up these two, sometimes with high confidence. Check the leaf yourself before you treat:
+          </p>
+          <ul className="mt-2 space-y-1.5 list-disc pl-5">
+            <li>
+              <strong className="font-semibold text-ink">Early blight:</strong> dark brown, dry spots with rings like a
+              target, often with a yellow edge, starting on the oldest, lowest leaves.
+            </li>
+            <li>
+              <strong className="font-semibold text-ink">Late blight:</strong> pale, water-soaked patches that turn
+              brown or black, often at leaf tips and edges, sometimes with white fuzz underneath in damp weather. It
+              spreads within days.
+            </li>
+          </ul>
+          <p className="mt-2">
+            If you are not sure which one it is, ask your local agriculture officer (KVK) before buying a spray, as
+            the two are treated differently.
+          </p>
         </Notice>
       )}
 

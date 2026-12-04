@@ -143,6 +143,16 @@ export const POTATO_MODEL_METADATA: ClassifierModelInfo = {
   outputShape: [1, 3]
 };
 
+/**
+ * Potato results under 75% are marked uncertain (other crops use the 60% default). Provisional, not calibrated:
+ * chosen on validation photos to flag more wrong answers while flagging at most ~5% of right ones on farm photos.
+ * One-time test check (live model, app preprocessing), wrong answers flagged / right answers flagged, 60% -> 75%:
+ *   Tanzania farm 1/5 -> 1/5, 1% -> 4%;  PlantDoc field 3/17 -> 5/17, 9% -> 29%;  PlantVillage lab 17/111 -> 40/111, 6% -> 11%.
+ * Many of this model's wrong answers are above 90%, so no threshold catches them; see the blight look-alike notice
+ * in DiseaseResultCard.tsx.
+ */
+export const POTATO_CONFIDENCE_THRESHOLD = 75.0;
+
 export class PotatoClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'potato';
   public readonly cropName = 'Potato (Solanum tuberosum)';
@@ -156,6 +166,7 @@ export class PotatoClassifierAdapter implements ICropClassifierAdapter {
   ): Promise<FormattedONNXResult> {
     try {
       return await runONNXInference(imageDataUrl, this.expectedModelPath, {
+        confidenceThreshold: POTATO_CONFIDENCE_THRESHOLD,
         ...uncertaintyConfig,
         modelName: `${this.modelInfo.modelName} (${this.expectedModelPath})`,
         normalization: 'imagenet',
