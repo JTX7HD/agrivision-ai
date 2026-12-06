@@ -515,7 +515,7 @@ export function AboutProject({ copy }: { copy: HomeCopy }) {
 export function ChapterFinale({
   copy, onScan, onChat, onOffline, onPickCrop,
 }: { copy: HomeCopy; onScan: () => void; onChat: () => void; onOffline: () => void; onPickCrop: (id: CropId) => void }) {
-  const crops: CropId[] = ['tomato', 'potato', 'chilli'];
+  const crops: CropId[] = ['tomato', 'potato', 'chilli', 'maize'];
   return (
     <section id="story-finale" aria-label={copy.finaleTitle} className="relative overflow-x-clip bg-forest text-ivory min-h-[100svh] py-20 lg:py-24">
       <div className="absolute inset-0 hero-glow grain" aria-hidden="true" />
@@ -559,7 +559,7 @@ export function ChapterFinale({
                 {copy.pickCrop}
                 {crops.map((c) => (
                   <button key={c} type="button" onClick={() => onPickCrop(c)} className="inline-flex items-center gap-1 rounded-full border border-ivory/20 px-2.5 py-1 hover:bg-ivory/10 hover:text-ivory">
-                    {copy.cropNames[c as 'tomato' | 'potato' | 'chilli']} <ArrowRight size={12} />
+                    {copy.cropNames[c as 'tomato' | 'potato' | 'chilli' | 'maize']} <ArrowRight size={12} />
                   </button>
                 ))}
               </span>
@@ -582,6 +582,7 @@ export function ChapterFinale({
           <Anchor kind="tomato" yaw={0.3} className="left-[0%] top-[18%] w-[34%] h-[34%] lg:left-[-4%] lg:w-[32%] lg:h-[32%]" />
           <Anchor kind="chilli" yaw={1.2} fill={0.85} className="right-[0%] top-[4%] w-[30%] h-[30%] lg:right-[-2%]" />
           <Anchor kind="potato" fill={0.85} className="right-[4%] bottom-[2%] w-[28%] h-[28%]" />
+          <Anchor kind="maize" yaw={0.5} fill={0.85} className="left-[2%] bottom-[2%] w-[28%] h-[28%] lg:left-[0%]" />
           <Anchor kind="leaf" ghost className="left-[40%] top-[40%] w-[10%] h-[10%]" />
         </div>
       </div>

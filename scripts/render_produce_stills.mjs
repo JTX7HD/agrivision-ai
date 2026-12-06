@@ -1,5 +1,5 @@
 /**
- * Renders the still fallback images for the home page (public/home3d/{tomato,chilli,potato,leaf,leaf-spots}.webp)
+ * Renders the still fallback images for the home page (public/home3d/{tomato,chilli,potato,maize,leaf,leaf-spots}.webp)
  * from the SAME procedural models the live 3D scene uses, so low-end / reduced-motion visitors
  * see faithful renders rather than unrelated photos.
  *
@@ -24,7 +24,7 @@ const base = opt('url', 'http://localhost:3000');
 const size = Number(opt('size', '640'));
 // Render one object per Chromium run by default: software GL can drop later canvases in a single page.
 const only = opt('only', '');
-const ALL = ['tomato', 'chilli', 'potato', 'leaf', 'leaf-spots'];
+const ALL = ['tomato', 'chilli', 'potato', 'maize', 'leaf', 'leaf-spots'];
 const kinds = only ? only.split(',') : ALL;
 const chrome = opt(
   'chrome',

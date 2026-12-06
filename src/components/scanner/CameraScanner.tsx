@@ -28,6 +28,12 @@ const SAMPLE_LEAF_IMAGES = [
     title: 'Chilli Leaf (Bacterial Spot)',
     cropId: 'chilli',
     url: '/samples/chilli_sample.jpg'
+  },
+  {
+    id: 'sample-4',
+    title: 'Maize Leaf (Northern Leaf Blight)',
+    cropId: 'maize',
+    url: '/samples/maize_sample.jpg'
   }
 ];
 
@@ -300,7 +306,7 @@ export const CameraScanner: React.FC<CameraScannerProps> = ({
               <span className="text-[11px] text-slate-400">For fast testing</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               {SAMPLE_LEAF_IMAGES.map((sample) => (
                 <button
                   key={sample.id}

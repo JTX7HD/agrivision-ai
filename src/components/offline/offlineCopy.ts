@@ -11,6 +11,8 @@ export interface OfflineCopy {
   updateReady: string;
   updateBtn: string;
   updateDismiss: string;
+  updateDownloading: string;
+  updateFiles: (done: number, total: number) => string;
   updatesTitle: string;
   updatesBody: string;
   version: (v: string) => string;
@@ -70,6 +72,8 @@ const en: OfflineCopy = {
   updateReady: 'New version available.',
   updateBtn: 'Update now',
   updateDismiss: 'Later',
+  updateDownloading: 'Downloading update',
+  updateFiles: (done, total) => `${done} of ${total} files saved`,
   updatesTitle: 'App updates',
   updatesBody: 'New versions install by themselves when you open the app with internet. You can also check now.',
   version: (v) => `Version ${v}`,
@@ -134,6 +138,8 @@ const hi: OfflineCopy = {
   updateReady: 'नया संस्करण उपलब्ध है।',
   updateBtn: 'अभी अपडेट करें',
   updateDismiss: 'बाद में',
+  updateDownloading: 'अपडेट डाउनलोड हो रहा है',
+  updateFiles: (done, total) => `${total} में से ${done} फ़ाइलें सहेजी गईं`,
   updatesTitle: 'ऐप अपडेट',
   updatesBody: 'इंटरनेट रहते ऐप खोलने पर नए संस्करण अपने आप इंस्टॉल हो जाते हैं। आप अभी भी जाँच सकते हैं।',
   version: (v) => `संस्करण ${v}`,

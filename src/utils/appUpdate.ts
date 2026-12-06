@@ -29,18 +29,40 @@ export const APP_VERSION: string = import.meta.env.VITE_APP_COMMIT || 'dev';
 
 let registration: ServiceWorkerRegistration | null = null;
 let updateReady = false;
+/** How far the download of a newer version has got; null when none is being downloaded. */
+export interface UpdateProgress { done: number; total: number; percent: number }
+let updateProgress: UpdateProgress | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function markUpdateReady() {
   if (updateReady) return;
   updateReady = true;
+  updateProgress = null;
+  emit();
+}
+
+/** The worker reports each saved file while an update installs (see sendProgress in public/sw.js). */
+let progressTimer: number | undefined;
+function onWorkerMessage(event: MessageEvent) {
+  const data = event.data as { type?: string; done?: number; total?: number } | null;
+  if (!data || data.type !== 'agrivision-update-progress' || updateReady) return;
+  const total = Math.max(1, Number(data.total) || 1);
+  const done = Math.min(total, Math.max(0, Number(data.done) || 0));
+  updateProgress = { done, total, percent: Math.round((done / total) * 100) };
+  // If the worker stops reporting (install failed, connection lost), do not leave the bar on screen.
+  window.clearTimeout(progressTimer);
+  progressTimer = window.setTimeout(() => {
+    updateProgress = null;
+    emit();
+  }, 45_000);
   emit();
 }
 
 export function watchForUpdates(reg: ServiceWorkerRegistration): void {
   registration = reg;
   let hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('message', onWorkerMessage);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (hadController) markUpdateReady();
     hadController = true;
@@ -66,6 +88,11 @@ function subscribe(listener: () => void) {
 /** True once a newer version of the app has taken over this tab and a reload will show it. */
 export function useUpdateReady(): boolean {
   return useSyncExternalStore(subscribe, () => updateReady, () => false);
+}
+
+/** Progress of an update that is downloading right now, or null. Drives the update progress bar. */
+export function useUpdateProgress(): UpdateProgress | null {
+  return useSyncExternalStore(subscribe, () => updateProgress, () => null);
 }
 
 export type UpdateCheckResult = 'available' | 'up-to-date' | 'offline' | 'unsupported';
@@ -105,7 +132,11 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
   const worker: ServiceWorker | null = found ?? reg.installing ?? reg.waiting;
   if (!worker) return updateReady ? 'available' : 'up-to-date';
   await waitForActivation(worker);
-  if (worker.state === 'redundant') return 'up-to-date'; // install failed; the old version keeps running
+  if (worker.state === 'redundant') { // install failed; the old version keeps running
+    updateProgress = null;
+    emit();
+    return 'up-to-date';
+  }
   markUpdateReady();
   return 'available';
 }

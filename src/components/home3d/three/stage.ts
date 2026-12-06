@@ -99,12 +99,13 @@ export function visualBounds(obj: THREE.Object3D): { center: THREE.Vector3; radi
 /** Leave a little room for perspective and spin so objects never clip their slot. */
 export const FRAME_FILL = 0.9;
 
-const KINDS: StageKind[] = ['tomato', 'chilli', 'potato', 'leaf'];
+const KINDS: StageKind[] = ['tomato', 'chilli', 'potato', 'maize', 'leaf'];
 
 const PERSONALITY: Record<StageKind, Pick<Body, 'phase' | 'floatAmp' | 'floatSpeed' | 'baseSpin' | 'depth'>> = {
   tomato: { phase: 0.0, floatAmp: 0.05, floatSpeed: 0.55, baseSpin: 0.16, depth: 1.0 },
   chilli: { phase: 2.1, floatAmp: 0.065, floatSpeed: 0.42, baseSpin: 0.24, depth: 1.4 },
   potato: { phase: 4.0, floatAmp: 0.045, floatSpeed: 0.63, baseSpin: -0.11, depth: 0.7 },
+  maize: { phase: 5.3, floatAmp: 0.055, floatSpeed: 0.48, baseSpin: 0.19, depth: 1.2 },
   leaf: { phase: 1.3, floatAmp: 0.035, floatSpeed: 0.5, baseSpin: 0, depth: 1.1 },
 };
 
