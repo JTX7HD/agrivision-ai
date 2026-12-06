@@ -20,6 +20,7 @@ const CROP_FILTERS: Array<{ id: CropId | 'all'; label: string }> = [
   { id: 'tomato', label: 'Tomato' },
   { id: 'potato', label: 'Potato' },
   { id: 'chilli', label: 'Chilli' },
+  { id: 'maize', label: 'Maize' },
 ];
 
 function isUnlocked(): boolean {
@@ -107,7 +108,7 @@ function Gallery({ onPick }: { onPick: (photo: DemoPhoto) => void }) {
 
       <Notice tone="warn" title="Hand-picked, not a measure of accuracy" className="mb-6">
         The app got each of these photos right when they were chosen, so please don’t present them as how often it is
-        right. In our checks on field photos it was right on 44% of tomato photos and 33% of chilli photos. Avoid
+        right. In our checks on field photos it was right on 44% of tomato photos and 33% of chilli photos. The maize photos are held-out test photos from China, and the maize model was right on 151 of 200 Common Rust and Northern Leaf Blight test photos. Avoid
         scanning healthy potato leaves on a plain background: the potato model calls them late blight.
       </Notice>
 
