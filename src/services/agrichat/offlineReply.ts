@@ -55,7 +55,7 @@ export function buildGroundedReply(
 
   if (entries.length === 0) {
     parts.push(
-      'I could not find a matching entry in the guide. Name the crop (Tomato, Potato or Chilli) and what you see on the leaf (for example spots, white powder, curling or yellowing), or attach your latest scan.'
+      'I could not find a matching entry in the guide. Name the crop (Tomato, Potato, Chilli or Maize) and what you see on the leaf (for example spots, white powder, curling or yellowing), or attach your latest scan.'
     );
   } else {
     const e = entries[0];

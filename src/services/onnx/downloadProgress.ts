@@ -40,6 +40,7 @@ export function useModelDownload(): ModelDownload | null {
  */
 export const KNOWN_MODEL_BYTES: Record<string, number> = {
   '/models/chilli_disease.onnx': 6191953,
+  '/models/maize_field_gradcam.onnx': 16832045,
   '/models/mobile_sam.decoder.quant.onnx': 8742607,
   '/models/mobile_sam.encoder.quant.onnx': 11018056,
   '/models/potato_disease.onnx': 21798793,

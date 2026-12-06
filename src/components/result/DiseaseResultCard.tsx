@@ -154,6 +154,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     ? result.classifierInfo.evaluationStatus === 'experimental'
     : crop.id !== 'tomato';
   // The potato model often swaps early and late blight, sometimes above 90% (see POTATO_CONFIDENCE_THRESHOLD).
+  const isMaize = crop.id === 'maize';
   const isPotatoBlight = disease.id === 'potato-early-blight' || disease.id === 'potato-late-blight';
   const hasTechnical = Boolean(primaryLeaf || classProbabilities.length > 0);
   const meterTone = status.tone === 'warn' ? 'bg-warn' : status.tone === 'brand' ? 'bg-brand' : 'bg-danger';
@@ -257,6 +258,18 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
         <Notice tone="warn" icon={FlaskConical} title={`The ${crop.name.split(' (')[0].toLowerCase()} model is still being tested`}>
           In our own checks this model made frequent mistakes, sometimes with high confidence. Treat this result as a
           first guess only, and confirm with your local agriculture officer (KVK) before buying any treatment.
+        </Notice>
+      )}
+
+      {isMaize && (
+        <Notice tone="warn" icon={AlertTriangle} title="This model knows only 6 maize problems">
+          <p>
+            It can name Common Rust, Gray Leaf Spot, Northern Leaf Blight, Lethal Necrosis, Streak Virus or Healthy. Other
+            maize diseases, pests and nutrient problems are not in it, and are often called Common Rust or Northern Leaf
+            Blight, sometimes with high confidence. If the leaf does not look like the signs listed below, ask your local
+            agriculture officer (KVK). The virus results are checked on fewer kinds of photos than the others, so do not
+            pull up plants on this result alone.
+          </p>
         </Notice>
       )}
 

@@ -12,6 +12,7 @@ import { defaultLeafDetector } from './leafDetectionService';
 import { defaultLeafSegmenter } from './leafSegmentationService';
 import { defaultDiseaseClassifier } from './diseaseClassifierService';
 import { getCropClassifierAdapter, TOMATO_HEALTHY_CHECK_MODEL } from './cropAdapters';
+import { KNOWN_MODEL_BYTES } from '../onnx/downloadProgress';
 import { defaultExplainabilityEngine } from '../explainability/limeExplainer';
 import { buildGradCamExplanation, hasGradCam } from '../explainability/gradCam';
 import type {
@@ -271,6 +272,9 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
     // -------------------------------------------------------------
     // Return full unified result
     // -------------------------------------------------------------
+    const shownModelPath = classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL)
+      ? TOMATO_HEALTHY_CHECK_MODEL
+      : (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2_gradcam.onnx';
     return {
       scanId,
       timestamp,
@@ -295,12 +299,9 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
       explanation: limeExplanation,
       classifierInfo: adapter.modelInfo,
       onnxInfo: {
-        modelPath: classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL)
-          ? TOMATO_HEALTHY_CHECK_MODEL
-          : (adapter as any).expectedModelPath || '/models/tomato_mobilenetv3_v2_gradcam.onnx',
+        modelPath: shownModelPath,
         modelName: classificationResult.modelName,
-        fileSizeBytes: cropId === 'potato' ? 16816671 : cropId === 'chilli' ? 6191953
-          : classificationResult.modelName.includes(TOMATO_HEALTHY_CHECK_MODEL) ? 16852541 : 17143155,
+        fileSizeBytes: KNOWN_MODEL_BYTES[shownModelPath] ?? 17143155,
         inputShape: adapter.modelInfo.inputShape,
         outputShape: adapter.modelInfo.outputShape,
         executionProvider: 'ONNX Runtime WebAssembly (WASM)',

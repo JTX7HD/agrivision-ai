@@ -40,9 +40,9 @@ export const CROPS_DATA: Crop[] = [
     scientificName: 'Zea mays',
     icon: '🌽',
     accentColor: '#eab308',
-    description: 'High-yield grain crop vulnerable to common rust and northern corn leaf blight.',
-    supported: false,
-    commonDiseasesCount: 3,
+    description: 'High-yield grain crop vulnerable to common rust, gray leaf spot, northern corn leaf blight and the lethal necrosis and streak viruses.',
+    supported: true,
+    commonDiseasesCount: 6,
     sampleImageUrl: 'https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=600&q=80'
   },
   {
