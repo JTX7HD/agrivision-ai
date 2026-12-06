@@ -32,7 +32,7 @@ export interface HomeCopy {
   captureBody: string;
   captureBridge: string;
   phone: {
-    title: string; selectCrop: string; crops: [string, string, string]; capture: string;
+    title: string; selectCrop: string; crops: [string, string, string, string]; capture: string;
     framing: string; check: string; quality: [string, string, string]; qualityOk: string; readyOffline: string;
   };
   illustration: string;
@@ -103,7 +103,7 @@ export interface HomeCopy {
   exploreChat: string;
   prepareOffline: string;
   pickCrop: string;
-  cropNames: { tomato: string; potato: string; chilli: string };
+  cropNames: { tomato: string; potato: string; chilli: string; maize: string };
   safety: string;
 }
 
@@ -126,7 +126,7 @@ const en: HomeCopy = {
   phone: {
     title: 'Check a leaf',
     selectCrop: 'Select crop',
-    crops: ['Tomato', 'Potato', 'Chilli'],
+    crops: ['Tomato', 'Potato', 'Chilli', 'Maize'],
     capture: 'Capture or upload image',
     framing: 'Centre the affected leaf and avoid shadows or high glare.',
     check: 'Check this leaf',
@@ -252,7 +252,7 @@ const en: HomeCopy = {
   exploreChat: 'Explore AgriChat',
   prepareOffline: 'Prepare for offline use',
   pickCrop: 'Or start with a crop:',
-  cropNames: { tomato: 'Tomato', potato: 'Potato', chilli: 'Chilli' },
+  cropNames: { tomato: 'Tomato', potato: 'Potato', chilli: 'Chilli', maize: 'Maize' },
   safety: 'Decision support only. For serious or spreading problems, confirm with an agronomist.',
 };
 
@@ -276,7 +276,7 @@ const hi: HomeCopy = {
   phone: {
     title: 'पत्ती की जाँच',
     selectCrop: 'फसल चुनें',
-    crops: ['टमाटर', 'आलू', 'मिर्च'],
+    crops: ['टमाटर', 'आलू', 'मिर्च', 'मक्का'],
     capture: 'फोटो लें या अपलोड करें',
     framing: 'प्रभावित पत्ती को बीच में रखें, छाया और तेज़ चमक से बचें।',
     check: 'इस पत्ती की जाँच करें',
@@ -372,13 +372,13 @@ const hi: HomeCopy = {
   exploreChat: 'एग्रीचैट देखें',
   prepareOffline: 'ऑफ़लाइन उपयोग की तैयारी',
   pickCrop: 'या किसी फसल से शुरू करें:',
-  cropNames: { tomato: 'टमाटर', potato: 'आलू', chilli: 'मिर्च' },
+  cropNames: { tomato: 'टमाटर', potato: 'आलू', chilli: 'मिर्च', maize: 'मक्का' },
   safety: 'यह केवल निर्णय में सहायता है। गंभीर या फैलती समस्या के लिए कृषि विशेषज्ञ से पुष्टि करें।',
 };
 
 /** Languages without bespoke copy reuse their existing translated hero, CTA and caution strings. */
 function fromDictionary(t: TranslationDictionary): HomeCopy {
-  const crop = (id: 'tomato' | 'potato' | 'chilli', fb: string) =>
+  const crop = (id: 'tomato' | 'potato' | 'chilli' | 'maize', fb: string) =>
     (t.crops[id as keyof typeof t.crops] || fb).replace(/\s*\(.*\)/, '');
   return {
     ...en,
@@ -387,7 +387,7 @@ function fromDictionary(t: TranslationDictionary): HomeCopy {
     scanLeaf: t.home.scanCropBtn,
     disclaimer: t.results.aiDisclaimer,
     safety: t.results.aiDisclaimer,
-    cropNames: { tomato: crop('tomato', 'Tomato'), potato: crop('potato', 'Potato'), chilli: crop('chilli', 'Chilli') },
+    cropNames: { tomato: crop('tomato', 'Tomato'), potato: crop('potato', 'Potato'), chilli: crop('chilli', 'Chilli'), maize: crop('maize', 'Maize') },
   };
 }
 

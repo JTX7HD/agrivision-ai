@@ -10,19 +10,21 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fbm3, rng } from './noise';
 
-export type ProduceKind = 'tomato' | 'chilli' | 'potato';
+export type ProduceKind = 'tomato' | 'chilli' | 'potato' | 'maize';
 
 export interface Quality {
   tomatoSegments: number;
   chilliTubular: number;
   chilliRadial: number;
   potatoDetail: number;
+  /** Kernel rows are fixed; this is how many mesh cells describe one kernel. */
+  maizeCells: number;
   leaves: boolean;
 }
 
 export const QUALITY: Record<'high' | 'mid', Quality> = {
-  high: { tomatoSegments: 112, chilliTubular: 160, chilliRadial: 40, potatoDetail: 46, leaves: true },
-  mid: { tomatoSegments: 64, chilliTubular: 90, chilliRadial: 24, potatoDetail: 26, leaves: false },
+  high: { tomatoSegments: 112, chilliTubular: 160, chilliRadial: 40, potatoDetail: 46, maizeCells: 6, leaves: true },
+  mid: { tomatoSegments: 64, chilliTubular: 90, chilliRadial: 24, potatoDetail: 26, maizeCells: 4, leaves: false },
 };
 
 const col = (hex: string) => new THREE.Color(hex);
@@ -355,6 +357,128 @@ function createPotato(q: Quality): THREE.Group {
 }
 
 /* ---------------------------------------------------------
+   MAIZE (corn cob with peeled husk)
+--------------------------------------------------------- */
+function createMaize(q: Quality): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'maize';
+
+  // Kernel rows around the cob and kernels along it. Each kernel is a soft bump on a tapered body.
+  const rows = 18;
+  const cols = 30;
+  const nPhi = rows * q.maizeCells;
+  const nU = cols * q.maizeCells;
+  const length = 2.1;
+  const radiusAt = (u: number) =>
+    0.44 * (0.8 + 0.2 * THREE.MathUtils.smoothstep(u, 0, 0.22)) * (1 - 0.2 * u * u) * Math.sqrt(Math.max(0, 1 - Math.pow(u, 8)));
+
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const gold = [col('#efb20a'), col('#f6c21c'), col('#e39d06'), col('#fbd54f')];
+  const pale = col('#f4e39a');
+  const rich = col('#c98a03');
+  const cell = new THREE.Color();
+  const hash = (a: number, b: number) => {
+    const x = Math.sin(a * 127.1 + b * 311.7 + 17.3) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  for (let i = 0; i <= nU; i++) {
+    const u = i / nU;
+    for (let j = 0; j <= nPhi; j++) {
+      const phi = (j / nPhi) * Math.PI * 2;
+      // Kernels in neighbouring rows sit half a step apart.
+      const rowIdx = Math.floor((j / nPhi) * rows + 1e-6) % rows;
+      const uu = u * cols + (rowIdx % 2 ? 0.5 : 0);
+      const fu = 0.5 + 0.5 * Math.cos(uu * Math.PI * 2);
+      const fp = 0.5 + 0.5 * Math.cos(phi * rows);
+      const bump = Math.pow(fu, 0.65) * Math.pow(fp, 0.65);
+      const kernel = Math.min(1, THREE.MathUtils.smoothstep(u, 0.0, 0.05) + 0.2);
+      const taper = 1 - 0.55 * THREE.MathUtils.smoothstep(u, 0.86, 1);
+      const r = radiusAt(u) * (0.94 + 0.095 * bump * kernel * taper);
+      const y = (u - 0.5) * length;
+      positions.push(Math.cos(phi) * r, y, Math.sin(phi) * r);
+
+      // Colour per kernel: mostly gold, a few paler or richer ones, paler towards the tip.
+      const ci = Math.floor(uu);
+      const rnd = hash(rowIdx, ci);
+      cell.copy(gold[Math.floor(rnd * gold.length) % gold.length]);
+      if (rnd > 0.93) cell.lerp(pale, 0.7);
+      else if (rnd < 0.06) cell.lerp(rich, 0.7);
+      cell.lerp(pale, THREE.MathUtils.smoothstep(u, 0.8, 1) * 0.55);
+      const shade = 0.62 + 0.38 * bump; // darker in the gaps between kernels
+      colors.push(cell.r * shade, cell.g * shade, cell.b * shade);
+      if (i < nU && j < nPhi) {
+        const a = i * (nPhi + 1) + j;
+        const b = a + nPhi + 1;
+        indices.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
+  }
+  const body = new THREE.BufferGeometry();
+  body.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  body.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  body.setIndex(indices);
+  body.computeVertexNormals();
+  const kernelMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.38, clearcoat: 0.45, clearcoatRoughness: 0.25, side: THREE.DoubleSide });
+  group.add(new THREE.Mesh(body, kernelMat));
+
+  const baseY = -0.5 * length;
+  const tipY = 0.5 * length;
+  const green = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide });
+
+  // Stalk stub the cob grows from.
+  const stalk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.16, 0.34, 20, 1),
+    new THREE.MeshStandardMaterial({ color: col('#6b8f36'), roughness: 0.7 }),
+  );
+  stalk.position.y = baseY - 0.12;
+  group.add(stalk);
+
+  // Husk: leaves wrapped around the base and peeled back from the kernels.
+  const rand = rng(23);
+  const husks = 6;
+  for (let k = 0; k < husks; k++) {
+    const a = (k / husks) * Math.PI * 2 + rand() * 0.3;
+    const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+    const reach = 0.5 + rand() * 0.45; // how far up the cob this husk lies before it peels away
+    const out = 0.25 + rand() * 0.3;
+    const pts: THREE.Vector3[] = [];
+    for (let s = 0; s <= 6; s++) {
+      const t = s / 6;
+      const along = Math.min(t / 0.62, 1);
+      const peel = Math.max(0, (t - 0.62) / 0.38);
+      const y = baseY + 0.02 + along * length * reach * 0.85 + peel * 0.25;
+      const rad = 0.26 + 0.2 * Math.min(1, t * 1.6) * 0.5 + (peel ** 1.6) * out + 0.06 * Math.sin(Math.PI * t);
+      pts.push(new THREE.Vector3(dir.x * rad, y, dir.z * rad));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const g = ribbonGeometry(curve, (s) => 0.2 * Math.sin(Math.PI * Math.min(1, s * 0.92 + 0.08)) ** 0.7 * (1 - 0.15 * s) + 0.01, 24, dir.clone().cross(new THREE.Vector3(0, 1, 0)).normalize(), 0.12);
+    tintGeometry(g, col(k % 2 ? '#9bbb4a' : '#86a93c'), col('#58792b'));
+    group.add(new THREE.Mesh(g, green));
+  }
+
+  // Silk: a fine tuft at the tip.
+  const silkMat = new THREE.MeshStandardMaterial({ color: col('#b88a4a'), roughness: 0.8 });
+  for (let k = 0; k < 14; k++) {
+    const a = rand() * Math.PI * 2;
+    const spread = 0.05 + rand() * 0.16;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, tipY - 0.04, 0),
+      new THREE.Vector3(Math.cos(a) * spread * 0.4, tipY + 0.1, Math.sin(a) * spread * 0.4),
+      new THREE.Vector3(Math.cos(a) * spread, tipY + 0.2 + rand() * 0.15, Math.sin(a) * spread),
+      new THREE.Vector3(Math.cos(a) * spread * 1.6, tipY + 0.22 + rand() * 0.18, Math.sin(a) * spread * 1.6),
+    ]);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.007, 4, false), silkMat));
+  }
+
+  // Lean the cob so the husk and kernels both show.
+  group.rotation.set(0.12, 1.15, -0.42);
+  return group;
+}
+
+/* ---------------------------------------------------------
    Decorative leaf
 --------------------------------------------------------- */
 export function createLeaf(seed: number): THREE.Mesh {
@@ -405,7 +529,7 @@ export function releaseShadowTexture() {
 }
 
 export function createProduce(kind: ProduceKind, q: Quality): THREE.Group {
-  const g = kind === 'tomato' ? createTomato(q) : kind === 'chilli' ? createChilli(q) : createPotato(q);
+  const g = kind === 'tomato' ? createTomato(q) : kind === 'chilli' ? createChilli(q) : kind === 'maize' ? createMaize(q) : createPotato(q);
   // Wrap so the stage can spin/tilt the outer group without losing the authored pose.
   const outer = new THREE.Group();
   outer.add(g);

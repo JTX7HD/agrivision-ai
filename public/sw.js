@@ -30,8 +30,8 @@ const PERIODIC_TAG = 'agrivision-update-check';
 const SHELL_FILES = [
   '/', '/manifest.json', '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png',
-  '/home3d/tomato.webp', '/home3d/chilli.webp', '/home3d/potato.webp', '/home3d/leaf.webp', '/home3d/leaf-spots.webp',
-  '/samples/tomato_sample.jpg', '/samples/potato_sample.jpg', '/samples/chilli_sample.jpg',
+  '/home3d/tomato.webp', '/home3d/chilli.webp', '/home3d/potato.webp', '/home3d/maize.webp', '/home3d/leaf.webp', '/home3d/leaf-spots.webp',
+  '/samples/tomato_sample.jpg', '/samples/potato_sample.jpg', '/samples/chilli_sample.jpg', '/samples/maize_sample.jpg',
 ];
 
 /** Requests the "Download for offline" screen makes itself; it stores them, so the worker stays out of the way. */
@@ -44,16 +44,41 @@ function addAll(cache, urls) {
   );
 }
 
+/** Tell open AgriVision windows how far an update download has got (the app shows it as a progress bar). */
+function sendProgress(done, total) {
+  self.clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((windows) => windows.forEach((w) => w.postMessage({ type: 'agrivision-update-progress', done, total })))
+    .catch(() => undefined);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
+      // `active` is the previous version: only report progress for an update, not the very first install.
+      const isUpdate = Boolean(self.registration.active);
       const shell = await caches.open(SHELL_CACHE);
-      await Promise.all(SHELL_FILES.map((url) => shell.add(url).catch(() => undefined)));
       const assets = await caches.open(ASSETS_CACHE);
-      await addAll(assets, BUILD.shell);
       // Someone who already downloaded crops for offline use keeps that working after an update.
       const keys = await assets.keys();
-      if (keys.some((req) => new URL(req.url).pathname.endsWith('.wasm'))) await addAll(assets, BUILD.engine);
+      const wantEngine = keys.some((req) => new URL(req.url).pathname.endsWith('.wasm'));
+      const assetUrls = wantEngine ? [...BUILD.shell, ...BUILD.engine] : BUILD.shell;
+      // Only files not saved yet are downloaded, so these are the files the person is waiting for.
+      const missing = [];
+      for (const url of assetUrls) {
+        if (!(await assets.match(url, { ignoreVary: true }))) missing.push(url);
+      }
+      const total = SHELL_FILES.length + missing.length;
+      let done = 0;
+      const tick = () => {
+        done += 1;
+        if (isUpdate) sendProgress(done, total);
+      };
+      if (isUpdate) sendProgress(0, total);
+      await Promise.all([
+        ...SHELL_FILES.map((url) => shell.add(url).catch(() => undefined).then(tick)),
+        ...missing.map((url) => assets.add(url).catch(() => undefined).then(tick)),
+      ]);
       await notifyUpdate();
       await self.skipWaiting();
     })()

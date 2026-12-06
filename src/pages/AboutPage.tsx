@@ -164,6 +164,10 @@ export const AboutPage: React.FC = () => {
           </p>
         </div>
 
+        <p className="text-[11px] text-slate-400 leading-relaxed">
+          Maize sample photo: Bai, L. (2025), <em>A lightweight model and corn leaf disease recognition</em>, figshare, CC BY 4.0 (doi:10.6084/M9.FIGSHARE.30264037.V6).
+        </p>
+
         <p className="text-slate-400">
           ✓ <strong className="text-emerald-400">Multi-Crop Support:</strong> PWA foundation, mobile camera scanner, multi-crop ONNX edge loaders, pipeline service abstraction, LIME heatmap overlays, and offline sync.
         </p>

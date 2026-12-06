@@ -44,6 +44,7 @@ export function ChapterWorld({ copy, onScan }: { copy: HomeCopy; onScan: () => v
   const tomato = useRef<HTMLDivElement>(null);
   const chilli = useRef<HTMLDivElement>(null);
   const potato = useRef<HTMLDivElement>(null);
+  const maize = useRef<HTMLDivElement>(null);
   const leaf = useRef<HTMLDivElement>(null);
 
   const onProgress = (p: number) => {
@@ -52,6 +53,7 @@ export function ChapterWorld({ copy, onScan }: { copy: HomeCopy; onScan: () => v
     move(tomato.current, d ? -7 * k : 0, d ? -1 * k : -4 * k, 1 + 0.32 * k); // camera pushes toward the tomato
     move(chilli.current, 9 * k, -5 * k, 1 - 0.3 * k); // drifts to the edge
     move(potato.current, d ? -5 * k : -6 * k, 5 * k, 1 - 0.45 * k); // falls back
+    move(maize.current, d ? 6 * k : 7 * k, d ? 3 * k : 4 * k, 1 - 0.4 * k); // slips away to the corner
     move(leaf.current, d ? -2 * k : 18 * k, d ? 14 * k : -2 * k, 1 + 1.1 * k); // the leaf comes forward
     setData(tomato.current, 'yaw', 0.7 * k);
     setData(leaf.current, 'yaw', -0.6 + 0.5 * k);
@@ -74,6 +76,8 @@ export function ChapterWorld({ copy, onScan }: { copy: HomeCopy; onScan: () => v
             className="right-[3%] top-[44%] w-[28vw] h-[28vw] lg:right-[4%] lg:top-[14%] lg:w-[15vw] lg:h-[15vw]" />
           <Anchor anchorRef={potato} kind="potato" fill={0.85}
             className="left-[3%] bottom-[13%] w-[30vw] h-[30vw] lg:left-[48%] lg:bottom-[7%] lg:w-[14vw] lg:h-[14vw]" />
+          <Anchor anchorRef={maize} kind="maize" yaw={0.4} fill={0.85}
+            className="right-[4%] bottom-[14%] w-[26vw] h-[26vw] lg:right-[9%] lg:bottom-[12%] lg:w-[14vw] lg:h-[14vw]" />
           <Anchor anchorRef={leaf} kind="leaf" yaw={-0.6} pitch={0.2}
             className="left-[6%] top-[42%] w-[22vw] h-[22vw] lg:left-[54%] lg:top-[10%] lg:w-[10vw] lg:h-[10vw]" />
         </>

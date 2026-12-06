@@ -3,8 +3,8 @@
  */
 import { createContext } from 'react';
 
-export type AnchorKind = 'tomato' | 'chilli' | 'potato' | 'leaf';
-export const ALL_KINDS: AnchorKind[] = ['tomato', 'chilli', 'potato', 'leaf'];
+export type AnchorKind = 'tomato' | 'chilli' | 'potato' | 'maize' | 'leaf';
+export const ALL_KINDS: AnchorKind[] = ['tomato', 'chilli', 'potato', 'maize', 'leaf'];
 
 /** true while still renders should be visible (static tier, or 3D not ready yet). */
 export const StillsVisible = createContext(true);

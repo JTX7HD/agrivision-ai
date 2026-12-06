@@ -7,7 +7,7 @@ import { useChapterProgress } from './scroll';
 
 import { ALL_KINDS, StillsVisible, type AnchorKind } from './motion';
 
-const STILL_DELAY: Record<AnchorKind, string> = { tomato: '0s', chilli: '-2.4s', potato: '-4.1s', leaf: '-1.3s' };
+const STILL_DELAY: Record<AnchorKind, string> = { tomato: '0s', chilli: '-2.4s', potato: '-4.1s', maize: '-3.2s', leaf: '-1.3s' };
 
 /**
  * An empty slot the 3D object eases into. The stage reads data-fill / data-yaw / data-pitch /
@@ -65,6 +65,7 @@ export function Ghosts({ except = [], at = {} }: { except?: AnchorKind[]; at?: P
     tomato: 'left-[6%] top-[18%]',
     chilli: 'right-[6%] top-[14%]',
     potato: 'right-[10%] bottom-[12%]',
+    maize: 'right-[24%] bottom-[7%]',
     leaf: 'left-[50%] top-[40%]',
     ...at,
   };

@@ -463,6 +463,7 @@ function ScanView({
     { name: "Tomato", note: "Early blight", crop: "tomato" as CropId, url: "/samples/tomato_sample.jpg" },
     { name: "Potato", note: "Early blight", crop: "potato" as CropId, url: "/samples/potato_sample.jpg" },
     { name: "Chilli", note: "Bacterial spot", crop: "chilli" as CropId, url: "/samples/chilli_sample.jpg" },
+    { name: "Maize", note: "Northern leaf blight", crop: "maize" as CropId, url: "/samples/maize_sample.jpg" },
   ];
 
   const tips = [
@@ -625,7 +626,7 @@ function ScanView({
       {/* Demo samples */}
       <section className="mb-8">
         <Eyebrow className="mb-3">{t.scan.orSelectDemo}</Eyebrow>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {samples.map((s) => {
             const selected = selectedImage === s.url;
             return (
