@@ -3,7 +3,7 @@ import type { FormattedONNXResult, ResultFormatterOptions } from '../onnx/result
 import { runONNXInference } from '../onnx/inferenceEngine';
 import { TOMATO_DISEASE_CLASSES, type ClassMappingEntry } from '../onnx/classMapper';
 import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
-import { TOMATO_MAIN_MODEL, TOMATO_HEALTHY_CHECK_MODEL, POTATO_MODEL, CHILLI_MODEL } from './modelPaths';
+import { TOMATO_MAIN_MODEL, TOMATO_HEALTHY_CHECK_MODEL, POTATO_MODEL, CHILLI_MODEL, MAIZE_MODEL } from './modelPaths';
 export { TOMATO_HEALTHY_CHECK_MODEL };
 
 export class CropModelUnavailableError extends Error {
@@ -264,41 +264,56 @@ export const PepperClassifierAdapter = ChilliClassifierAdapter;
 export const PEPPER_DISEASE_CLASSES = CHILLI_DISEASE_CLASSES;
 
 /**
- * Isolated Maize Classifier Adapter (Corn)
+ * AgriVision maize field model (MobileNetV3-Large, trained 2026-12-06 on a PlantDoc-style leaf set and 6 chunks of the
+ * Tanzania maize photos; see docs/eval/maize_china_check.md). Class order is the training label order:
+ * 0 Common Rust, 1 Gray Leaf Spot, 2 Healthy, 3 Lethal Necrosis, 4 Northern Leaf Blight, 5 Streak Virus
  */
 export const MAIZE_DISEASE_CLASSES: ClassMappingEntry[] = [
-  { index: 0, className: 'Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot', databaseId: 'maize-gray-leaf-spot', displayName: 'Corn Gray Leaf Spot' },
-  { index: 1, className: 'Corn_(maize)___Common_rust_', databaseId: 'maize-common-rust', displayName: 'Corn Common Rust' },
-  { index: 2, className: 'Corn_(maize)___Northern_Leaf_Blight', databaseId: 'maize-northern-blight', displayName: 'Northern Corn Leaf Blight' },
-  { index: 3, className: 'Corn_(maize)___healthy', databaseId: 'maize-healthy', displayName: 'Healthy Corn Leaf' }
+  { index: 0, className: 'Maize__Common_Rust', databaseId: 'maize-common-rust', displayName: 'Maize Common Rust' },
+  { index: 1, className: 'Maize__Gray_Leaf_Spot', databaseId: 'maize-gray-leaf-spot', displayName: 'Maize Gray Leaf Spot' },
+  { index: 2, className: 'Maize__Healthy_Leaf', databaseId: 'maize-healthy', displayName: 'Healthy Maize Leaf' },
+  { index: 3, className: 'Maize__Lethal_Necrosis', databaseId: 'maize-lethal-necrosis', displayName: 'Maize Lethal Necrosis' },
+  { index: 4, className: 'Maize__Northern_Leaf_Blight', databaseId: 'maize-northern-blight', displayName: 'Northern Corn Leaf Blight' },
+  { index: 5, className: 'Maize__Streak_Virus', databaseId: 'maize-streak-virus', displayName: 'Maize Streak Virus' }
 ];
+
+export const MAIZE_MODEL_METADATA: ClassifierModelInfo = {
+  modelName: 'AgriVision Maize Field Model (MobileNetV3)',
+  version: '1.0-field-mixed',
+  checkpoint: 'maize_field_gradcam.onnx',
+  plantVillageAccuracy: null,
+  plantDocAccuracy: null,
+  evaluationStatus: 'experimental',
+  evaluationNote: 'Tested once on 600 field photos from China that were kept out of training: 151 of the 200 Common Rust and Northern Leaf Blight photos were right (Common Rust 67 of 100, Northern Leaf Blight 84 of 100), none of the wrong ones above 90% confidence. The other 400 photos showed diseases this model does not know; 15 of them were still answered above 90% (mostly as Common Rust or Northern Leaf Blight). Healthy, Gray Leaf Spot, Lethal Necrosis and Streak Virus were only checked on photos from the same sources as the training photos, which is easier, so treat those results with extra care and confirm with an expert (docs/eval/maize_china_check.md).',
+  description: 'AgriVision MobileNetV3 maize classifier for Common Rust, Gray Leaf Spot, Northern Leaf Blight, Lethal Necrosis, Streak Virus and Healthy leaves.',
+  executionProvider: 'ONNX Runtime WebAssembly (WASM)',
+  inputShape: [1, 3, 224, 224],
+  outputShape: [1, 6]
+};
 
 export class MaizeClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'maize';
   public readonly cropName = 'Maize / Corn (Zea mays)';
   public readonly supportedClasses = MAIZE_DISEASE_CLASSES;
-  public readonly expectedModelPath = '/models/maize_mobilenetv2.onnx';
-
-  public readonly modelInfo: ClassifierModelInfo = {
-    modelName: 'MobileNetV2 Maize Classifier',
-    version: '1.0-quarantined',
-    checkpoint: 'maize_mobilenetv2.onnx',
-    plantVillageAccuracy: null,
-    plantDocAccuracy: null,
-    evaluationStatus: 'experimental',
-    description: 'Dedicated maize foliar disease classifier for Rust, Northern Blight, Gray Leaf Spot, and Healthy leaves.',
-    executionProvider: 'ONNX Runtime WebAssembly (WASM)',
-    inputShape: [1, 3, 224, 224],
-    outputShape: [1, 4]
-  };
+  public readonly expectedModelPath = MAIZE_MODEL;
+  public readonly modelInfo: ClassifierModelInfo = MAIZE_MODEL_METADATA;
 
   public async classify(
     imageDataUrl: string,
     uncertaintyConfig?: ResultFormatterOptions
   ): Promise<FormattedONNXResult> {
     try {
-      return await runONNXInference(imageDataUrl, this.expectedModelPath, uncertaintyConfig);
-    } catch {
+      return await runONNXInference(imageDataUrl, this.expectedModelPath, {
+        ...uncertaintyConfig,
+        modelName: `${this.modelInfo.modelName} (${this.expectedModelPath})`,
+        normalization: 'imagenet',
+        expectedClassCount: 6,
+        hasSoftmax: false,
+        supportedClasses: this.supportedClasses,
+        mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
+      });
+    } catch (err) {
+      if (err instanceof CropModelUnavailableError) throw err;
       throw new CropModelUnavailableError(this.cropId, this.expectedModelPath);
     }
   }

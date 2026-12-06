@@ -16,6 +16,7 @@ const CROP_IMAGE: Record<OfflineCropId, string> = {
   tomato: '/home3d/tomato.webp',
   potato: '/home3d/potato.webp',
   chilli: '/home3d/chilli.webp',
+  maize: '/home3d/leaf.webp', // no maize photo yet: generic leaf picture
 };
 
 type CropStatus =

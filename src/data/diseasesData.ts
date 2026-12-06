@@ -652,6 +652,52 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
     ]
   },
 
+  'maize-lethal-necrosis': {
+    id: 'maize-lethal-necrosis',
+    cropId: 'maize',
+    name: 'Maize Lethal Necrosis',
+    scientificName: 'Maize chlorotic mottle virus with a second virus (such as sugarcane mosaic virus)',
+    description: 'A serious virus disease caused when two viruses infect the same maize plant. It cannot be cured, so the plan is to find it early and stop it spreading.',
+    commonSymptoms: [
+      'Yellow mottling or streaking of young leaves, often starting at the base of the leaf',
+      'Leaf edges and tips drying and dying (necrosis), which can spread from the edges inwards',
+      'Stunted plants; in bad cases the young central leaves die and the plant dies early, with small or empty cobs'
+    ],
+    generalManagement: [
+      'There is no cure. Pull out and destroy plants that show these signs before they spread the virus, and tell your local agriculture officer (KVK)',
+      'Ask the KVK how to control the insects that carry the virus, and which methods are approved locally',
+      'Do not keep or replant grain from affected plants as seed'
+    ],
+    preventativeMeasures: [
+      'Plant clean, certified seed, and varieties that your local agriculture officer recommends for this disease',
+      'Do not plant maize on maize every season: rotate with a non-cereal crop such as a legume',
+      'Keep the field and its edges free of weeds and old maize plants that can carry the virus'
+    ]
+  },
+
+  'maize-streak-virus': {
+    id: 'maize-streak-virus',
+    cropId: 'maize',
+    name: 'Maize Streak Virus',
+    scientificName: 'Maize streak virus (Mastrevirus)',
+    description: 'A virus disease of maize that is carried from plant to plant by small insects called leafhoppers. It cannot be cured, and young plants are hurt most.',
+    commonSymptoms: [
+      'Small pale yellow spots on young leaves that grow into broken streaks along the leaf veins',
+      'The streaks join into long yellow-white stripes running the length of the leaf',
+      'Stunted plants with small, poorly filled cobs when infected young'
+    ],
+    generalManagement: [
+      'There is no cure. Remove and destroy badly infected young plants early, and tell your local agriculture officer (KVK)',
+      'Ask the KVK how to control leafhoppers, and which methods are approved locally',
+      'Control grassy weeds in and around the field, as leafhoppers and the virus live on them'
+    ],
+    preventativeMeasures: [
+      'Plant resistant or tolerant varieties that your local agriculture officer recommends',
+      'Plant at the same time as your neighbours so young plants are not exposed to leafhoppers from older fields',
+      'Do not leave old maize stalks or volunteer plants in the field between seasons'
+    ]
+  },
+
   'maize-healthy': {
     id: 'maize-healthy',
     cropId: 'maize',
