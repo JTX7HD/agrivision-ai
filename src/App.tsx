@@ -23,7 +23,7 @@ import { AgriChatPanel } from "./components/chat/AgriChatPanel";
 import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
-import { HomeExperience } from "./components/home3d/HomeExperience";
+import { HomeExperience } from "./components/home/HomeExperience";
 import { OfflinePanel } from "./components/offline/OfflinePanel";
 import { DemoPhotosView } from "./components/demo/DemoPhotosView";
 import { useSecretDemoTap } from "./components/demo/useSecretDemoTap";
@@ -984,13 +984,15 @@ function AgriVisionAppContent() {
   const latestResult = activeResult ?? scans[0]?.fullResult ?? null;
   const dueCount = diary.carePlans.filter((cp) => getReminderStatus(cp.nextCheckAt).isDue).length;
   const showChrome = view !== "analysis";
+  // The story homepage has its own header and footer.
+  const showSiteBars = showChrome && view !== "home";
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas">
-      {showChrome && <TopNav view={view} setView={setView} />}
+      {showSiteBars && <TopNav view={view} setView={setView} />}
 
-      <main className={cn("flex-1", showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
-        {view === "home" && <HomeExperience setView={setView} onPickCrop={pickCrop} />}
+      <main className={cn("flex-1", view === "home" ? "" : showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
+        {view === "home" && <HomeExperience setView={setView} />}
         {view === "dashboard" && (
           <DashboardView
             setView={setView}
@@ -1079,7 +1081,7 @@ function AgriVisionAppContent() {
         )}
       </main>
 
-      {showChrome && <Footer />}
+      {showSiteBars && <Footer />}
       {showChrome && <BottomNav view={view} setView={setView} />}
       {showChrome && <UpdateNotice />}
     </div>

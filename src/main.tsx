@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/noto-sans-malayalam/500.css';
 import '@fontsource-variable/fraunces/opsz.css';
 import './index.css';
 import App from './App.tsx';
