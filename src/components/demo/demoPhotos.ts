@@ -652,5 +652,85 @@ export const DEMO_PHOTOS: DemoPhoto[] = [
     "setting": "indoor",
     "source": "PlantVillage (lab photo)",
     "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/common-rust-01-outdoor.webp",
+    "crop": "maize",
+    "answer": "Common Rust",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/common-rust-02-outdoor.webp",
+    "crop": "maize",
+    "answer": "Common Rust",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/common-rust-03-outdoor.webp",
+    "crop": "maize",
+    "answer": "Common Rust",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/common-rust-04-outdoor.webp",
+    "crop": "maize",
+    "answer": "Common Rust",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/common-rust-05-outdoor.webp",
+    "crop": "maize",
+    "answer": "Common Rust",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/northern-leaf-blight-01-outdoor.webp",
+    "crop": "maize",
+    "answer": "Northern Leaf Blight",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/northern-leaf-blight-02-outdoor.webp",
+    "crop": "maize",
+    "answer": "Northern Leaf Blight",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/northern-leaf-blight-03-outdoor.webp",
+    "crop": "maize",
+    "answer": "Northern Leaf Blight",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/northern-leaf-blight-04-outdoor.webp",
+    "crop": "maize",
+    "answer": "Northern Leaf Blight",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
+  },
+  {
+    "url": "/demo/maize/northern-leaf-blight-05-outdoor.webp",
+    "crop": "maize",
+    "answer": "Northern Leaf Blight",
+    "setting": "outdoor",
+    "source": "Project-AgML corn leaf disease set (China), held-out test photos",
+    "maySeenInTraining": false
   }
 ];
