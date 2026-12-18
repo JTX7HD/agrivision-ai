@@ -4,13 +4,15 @@ import { Button, Card } from '../ui/primitives';
 import { cn } from '../ui/styles';
 import {
   APP_VERSION, checkForUpdates, isUpdateNotifyOn, setUpdateNotify, updateNotifySupport,
-  useUpdateReady, type UpdateCheckResult,
+  useUpdateProgress, useUpdateReady, type UpdateCheckResult,
 } from '../../utils/appUpdate';
 import type { OfflineCopy } from './offlineCopy';
+import { UpdateProgressBar } from './UpdateProgressBar';
 
 /** "App updates" on the Offline, install & updates screen: version, a manual check, and opt-in notifications. */
 export function UpdatesCard({ c }: { c: OfflineCopy }) {
   const updateReady = useUpdateReady();
+  const progress = useUpdateProgress();
   const [check, setCheck] = useState<UpdateCheckResult | 'checking' | null>(null);
   const support = updateNotifySupport();
   const [notifyOn, setNotifyOn] = useState(false);
@@ -57,6 +59,8 @@ export function UpdatesCard({ c }: { c: OfflineCopy }) {
               <p className="text-[12px] text-ink-3 font-mono">{c.version(APP_VERSION)}</p>
             </div>
             <p className="mt-1 text-[13.5px] leading-relaxed text-ink-2">{c.updatesBody}</p>
+
+            {progress && !available && <UpdateProgressBar progress={progress} c={c} className="mt-3" />}
 
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2" role="status">
               {available ? (

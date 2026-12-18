@@ -23,7 +23,7 @@ import { AgriChatPanel } from "./components/chat/AgriChatPanel";
 import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
 import { LanguageSelector } from "./components/common/LanguageSelector";
-import { HomeExperience } from "./components/home3d/HomeExperience";
+import { HomeExperience } from "./components/home/HomeExperience";
 import { OfflinePanel } from "./components/offline/OfflinePanel";
 import { DemoPhotosView } from "./components/demo/DemoPhotosView";
 import { useSecretDemoTap } from "./components/demo/useSecretDemoTap";
@@ -477,6 +477,7 @@ function ScanView({
     { name: "Tomato", note: "Early blight", crop: "tomato" as CropId, url: "/samples/tomato_sample.jpg" },
     { name: "Potato", note: "Early blight", crop: "potato" as CropId, url: "/samples/potato_sample.jpg" },
     { name: "Chilli", note: "Bacterial spot", crop: "chilli" as CropId, url: "/samples/chilli_sample.jpg" },
+    { name: "Maize", note: "Northern leaf blight", crop: "maize" as CropId, url: "/samples/maize_sample.jpg" },
   ];
 
   const tips = [
@@ -650,7 +651,7 @@ function ScanView({
       {/* Demo samples */}
       <section className="mb-8">
         <Eyebrow className="mb-3">{t.scan.orSelectDemo}</Eyebrow>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {samples.map((s) => {
             const selected = selectedImage === s.url;
             return (
@@ -1008,13 +1009,15 @@ function AgriVisionAppContent() {
   const latestResult = activeResult ?? scans[0]?.fullResult ?? null;
   const dueCount = diary.carePlans.filter((cp) => getReminderStatus(cp.nextCheckAt).isDue).length;
   const showChrome = view !== "analysis";
+  // The story homepage has its own header and footer.
+  const showSiteBars = showChrome && view !== "home";
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas">
-      {showChrome && <TopNav view={view} setView={setView} />}
+      {showSiteBars && <TopNav view={view} setView={setView} />}
 
-      <main className={cn("flex-1", showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
-        {view === "home" && <HomeExperience setView={setView} onPickCrop={pickCrop} />}
+      <main className={cn("flex-1", view === "home" ? "" : showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
+        {view === "home" && <HomeExperience setView={setView} />}
         {view === "dashboard" && (
           <DashboardView
             setView={setView}
@@ -1103,7 +1106,7 @@ function AgriVisionAppContent() {
         )}
       </main>
 
-      {showChrome && <Footer />}
+      {showSiteBars && <Footer />}
       {showChrome && <BottomNav view={view} setView={setView} />}
       {showChrome && <UpdateNotice />}
     </div>

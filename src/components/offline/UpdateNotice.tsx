@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useTranslation } from '../../i18n/i18nContext';
-import { useUpdateReady } from '../../utils/appUpdate';
+import { useUpdateProgress, useUpdateReady } from '../../utils/appUpdate';
 import { Button } from '../ui/primitives';
 import { getOfflineCopy } from './offlineCopy';
+import { UpdateProgressBar } from './UpdateProgressBar';
 
 /**
  * "A new version is ready" bar, shown when a newer deploy has taken over this open tab.
@@ -12,10 +13,22 @@ import { getOfflineCopy } from './offlineCopy';
  */
 export function UpdateNotice() {
   const ready = useUpdateReady();
+  const progress = useUpdateProgress();
   const [dismissed, setDismissed] = useState(false);
   const { locale } = useTranslation();
-  if (!ready || dismissed) return null;
   const c = getOfflineCopy(locale);
+
+  // A newer version is downloading: show how far it has got (this is not dismissible; it ends by itself).
+  if (!ready && progress) {
+    return (
+      <div className="fixed z-[60] inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-[400px] animate-fade-up">
+        <div className="rounded-2xl bg-ink text-white px-4 py-3 shadow-lift">
+          <UpdateProgressBar progress={progress} c={c} tone="dark" />
+        </div>
+      </div>
+    );
+  }
+  if (!ready || dismissed) return null;
 
   return (
     <div
