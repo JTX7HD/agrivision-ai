@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import type { CropId, FullAnalysisResult } from '../../models/types';
 import { CROPS_DATA } from '../../data/cropsData';
-import { getReminderStatus, type CarePlan, type DiaryEntry, type PlantProfile } from '../../services/diary/plantDiaryService';
+import { downloadReminderIcs, getReminderStatus, type CarePlan, type DiaryEntry, type PlantProfile } from '../../services/diary/plantDiaryService';
 
 interface PlantDiaryPanelProps {
   profiles: PlantProfile[];
@@ -293,6 +293,25 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                             </li>
                           ))}
                         </ul>
+
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => downloadReminderIcs(cp, activePlant.name)}
+                            className="h-8 px-3 rounded-lg border border-line bg-surface text-[12px] font-semibold text-ink hover:bg-subtle"
+                          >
+                            Add next check to phone calendar
+                          </button>
+                          {reminder.isDue && (
+                            <button
+                              type="button"
+                              onClick={() => onUpdateReminder(cp.id, cp.reminderIntervalDays)}
+                              className="h-8 px-3 rounded-lg bg-ink text-[12px] font-semibold text-white"
+                            >
+                              Checked today, remind me again in {cp.reminderIntervalDays}d
+                            </button>
+                          )}
+                        </div>
 
                         <div className="pt-2 border-t border-line flex items-center justify-between text-[11px] text-ink-2">
                           <span>Monitoring reminder:</span>

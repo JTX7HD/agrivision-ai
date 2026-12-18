@@ -130,3 +130,56 @@ export function buildCarePlanFromScan(params: {
     createdAt: nowIso
   };
 }
+
+const icsEscape = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+const icsStamp = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+/**
+ * A calendar file (.ics) for the plan's next follow-up check, so the phone's own calendar rings even when the app is
+ * closed. Works offline: the file is made on the device and opened by the calendar app. One 30-minute event with an
+ * alert 15 minutes before; the description lists the plan's open steps, taken from the care plan itself.
+ */
+export function buildReminderIcs(plan: CarePlan, plantName: string, nowIso: string = new Date().toISOString()): string {
+  const start = new Date(plan.nextCheckAt);
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+  const open = plan.tasks.filter((t) => !t.completed).map((t) => `- ${t.label}`);
+  const description = [
+    `Follow-up check for ${plantName}: ${plan.diseaseName}.`,
+    plan.isUncertain ? 'The scan result was unclear, so retake a sharp photo or ask an agricultural officer first.' : '',
+    ...open,
+    'AI suggestion only. Confirm with a local agricultural officer before treating.',
+  ].filter(Boolean).join('\n');
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//AgriVision AI//Care plan reminder//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${plan.id}@agrivision`,
+    `DTSTAMP:${icsStamp(nowIso)}`,
+    `DTSTART:${icsStamp(start.toISOString())}`,
+    `DTEND:${icsStamp(end.toISOString())}`,
+    `SUMMARY:${icsEscape(`Check ${plantName} (${plan.diseaseName})`)}`,
+    `DESCRIPTION:${icsEscape(description)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${icsEscape(`Time to check ${plantName}`)}`,
+    'TRIGGER:-PT15M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
+}
+
+export function downloadReminderIcs(plan: CarePlan, plantName: string): void {
+  const blob = new Blob([buildReminderIcs(plan, plantName)], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `agrivision-check-${plantName.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
