@@ -37,14 +37,14 @@ check(!bright.isSuitable && bright.issueCode === 'bright', 'washed-out photo: re
 const blank = evaluateImageQualityFromPixels(rgba(W, H, () => [120, 130, 120]), W, H);
 check(!blank.isSuitable && blank.issueCode === 'blank', 'uniform photo: rejected with code blank');
 
-const blurry = evaluateImageQualityFromPixels(rgba(W, H, (x) => { const v = 100 + 40 * Math.sin(x / 40); return [v, v, v]; }), W, H);
+const blurry = evaluateImageQualityFromPixels(rgba(W, H, (x) => { const v = 100 + 40 * Math.sin(x / 40); return [v * 0.6, v, v * 0.5]; }), W, H);
 check(!blurry.isSuitable && blurry.issueCode === 'blurry', 'smooth gradient photo: rejected with code blurry');
 
 const dim = evaluateImageQualityFromPixels(rgba(W, H, textured(35, 50)), W, H, { originalWidth: 1024, originalHeight: 768 });
 check(dim.isSuitable && dim.warnings?.includes('dim') === true, 'dim but usable photo: passes with warning dim');
 
-const neutral = (mean: number, amp: number) => () => { const v = Math.max(0, Math.min(255, mean + (rnd() - 0.5) * amp)); return [v, v, v] as [number, number, number]; };
-const glare = evaluateImageQualityFromPixels(rgba(W, H, neutral(238, 30)), W, H, { originalWidth: 1024, originalHeight: 768 });
+const neutral = (mean: number, amp: number) => () => { const v = Math.max(0, Math.min(255, mean + (rnd() - 0.5) * amp)); return [v * 0.88, v, v * 0.8] as [number, number, number]; };
+const glare = evaluateImageQualityFromPixels(rgba(W, H, neutral(244, 20)), W, H, { originalWidth: 1024, originalHeight: 768 });
 check(glare.isSuitable && glare.warnings?.includes('glare') === true, 'bright but usable photo: passes with warning glare');
 
 const small = evaluateImageQualityFromPixels(rgba(W, H, textured(110, 120)), W, H, { originalWidth: 200, originalHeight: 150 });
@@ -54,7 +54,7 @@ const unknownSize = evaluateImageQualityFromPixels(rgba(W, H, textured(110, 120)
 check(!unknownSize.warnings?.includes('lowResolution'), 'unknown original size: no lowResolution warning');
 
 // Gentle sinusoid: Laplacian variance about 50, i.e. above the blur threshold (35) but below twice it (70).
-const soft = evaluateImageQualityFromPixels(rgba(W, H, (x) => { const v = 110 + 90 * Math.sin(x / 3); return [v, v, v]; }), W, H, { originalWidth: 1024, originalHeight: 768 });
+const soft = evaluateImageQualityFromPixels(rgba(W, H, (x) => { const v = 110 + 90 * Math.sin(x / 3); return [v * 0.9, v, v * 0.7]; }), W, H, { originalWidth: 1024, originalHeight: 768 });
 check(soft.isSuitable && soft.warnings?.includes('soft') === true, `slightly soft photo (blur score ${soft.blurScore}): passes with warning soft`);
 
 const en = getPhotoGuidanceCopy('en');
@@ -69,6 +69,18 @@ const g3 = describePhotoQuality({ isSuitable: false, issueDescription: 'custom' 
 check(g3?.messages[0] === 'custom', 'unknown issue falls back to the validator text');
 const codes = Object.keys(en.issues).sort().join();
 check(codes === Object.keys(hi.issues).sort().join() && Object.keys(en.warnings).sort().join() === Object.keys(hi.warnings).sort().join(), 'English and Hindi cover the same codes');
+
+// Not-a-plant check (selfie, room, document): almost no green and not mostly yellow-brown.
+const roomGrey = evaluateImageQualityFromPixels(rgba(W, H, () => { const v = 60 + rnd() * 120; return [v, v * 0.95, v * 0.9]; }), W, H);
+check(!roomGrey.isSuitable && roomGrey.issueCode === 'notPlant', 'grey-beige indoor scene: rejected with code notPlant');
+const blueWall = evaluateImageQualityFromPixels(rgba(W, H, () => { const v = 60 + rnd() * 120; return [v * 0.5, v * 0.6, v]; }), W, H);
+check(!blueWall.isSuitable && blueWall.issueCode === 'notPlant', 'blue scene: rejected with code notPlant');
+const pale = evaluateImageQualityFromPixels(rgba(W, H, () => { const v = 60 + rnd() * 120; return [v * 0.7, v, v * 0.95]; }), W, H);
+check(pale.isSuitable, 'pale blue-green leaf (banana-like): not rejected');
+const brownLeaf = evaluateImageQualityFromPixels(rgba(W, H, () => { const v = 60 + rnd() * 120; return [v, v * 0.62, v * 0.28]; }), W, H);
+check(brownLeaf.isSuitable, 'mostly brown dead leaf: not rejected');
+const notPlantMsg = describePhotoQuality(roomGrey, en);
+check(notPlantMsg?.kind === 'issue' && notPlantMsg.messages[0] === en.issues.notPlant, 'notPlant guidance uses the translated message');
 
 if (failed) { console.error(`${failed} check(s) failed`); process.exit(1); }
 console.log('all checks passed');

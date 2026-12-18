@@ -144,7 +144,7 @@ async function runTestSuite() {
   const lowContrastSharpData = createSyntheticRgba(100, 100, (x, _y) => {
     const isEdge = (x % 6 === 0);
     const lum = isEdge ? 130 : 110;
-    return { r: lum, g: lum, b: lum };
+    return { r: lum * 0.7, g: lum * 1.232, b: lum * 0.6 }; // leaf-green tint with the same luminance
   });
 
   const lowContrastSharpResult = evaluateImageQualityFromPixels(lowContrastSharpData, 100, 100);
@@ -156,7 +156,7 @@ async function runTestSuite() {
   // Low-contrast BLURRY image: Range [105..135], smooth gradient across 100px (stdDev ~10, > 5, < 25)
   const lowContrastBlurryData = createSyntheticRgba(100, 100, (x, y) => {
     const lum = 105 + 30 * Math.sin((x / 100) * Math.PI) * Math.cos((y / 100) * Math.PI);
-    return { r: lum, g: lum, b: lum };
+    return { r: lum * 0.7, g: lum * 1.232, b: lum * 0.6 }; // leaf-green tint with the same luminance
   });
   const lowContrastBlurryResult = evaluateImageQualityFromPixels(lowContrastBlurryData, 100, 100);
   assert(lowContrastBlurryResult.contrast! >= 5, 'Blurry low-contrast image is above blank threshold', `contrast: ${lowContrastBlurryResult.contrast}`);
