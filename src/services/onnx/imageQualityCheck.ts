@@ -23,13 +23,14 @@ export const SOFT_BLUR_FACTOR = 2;
 export const MIN_RECOMMENDED_SIDE_PX = 320;
 /**
  * Not-a-plant check. The YOLO leaf detector alone is not enough: it scored a selfie 0.70, while real leaf photos
- * score a median 0.84 and 10% of them score below 0.68, so no confidence cut-off separates them. Plant colour does:
- * on 1,077 real leaf photos (library, PlantDoc, Pakistan and Tanzania field photos) 99.5% had at least 5% green pixels;
- * the selfie had 0.3% (blue-grey cast, which is why blue-green counts only when saturation is above 0.3). A photo is refused only when it has almost no green (under 2%) AND is not mostly yellow-brown
- * (under 60%), so heavily diseased brown leaves still pass. Known gaps: a close-up filling the frame with skin
- * passes (skin and brown tissue share a hue), and black-and-white or very pale leaf photos are refused.
+ * score a median 0.84 and 10% of them score below 0.68, so no confidence cut-off separates them. Plant colour does.
+ * On 1,077 real leaf photos (library, PlantDoc, Pakistan and Tanzania field photos) the 5th percentile of green share
+ * was 26% and 99.5% had at least 5% green; two selfies had 0.3% and 1.1%. A photo is refused when it has under 5%
+ * green AND under 60% yellow-brown, so heavily diseased brown leaves still pass. Blue-green counts only when clearly
+ * coloured (saturation above 0.3), because dull blue-grey rooms and clothes sit there. Known gaps: a close-up filling
+ * the frame with skin passes (skin and brown tissue share a hue), and black-and-white or very pale leaf photos are refused.
  */
-export const MIN_GREEN_FRACTION = 0.02;
+export const MIN_GREEN_FRACTION = 0.05;
 export const BROWN_OVERRIDE_FRACTION = 0.6;
 
 export interface ImageQualityOptions {
