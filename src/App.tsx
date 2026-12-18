@@ -29,6 +29,8 @@ import { DemoPhotosView } from "./components/demo/DemoPhotosView";
 import { useSecretDemoTap } from "./components/demo/useSecretDemoTap";
 import { UpdateNotice } from "./components/offline/UpdateNotice";
 import { getOfflineCopy } from "./components/offline/offlineCopy";
+import { validateImageQuality } from "./services/onnx/imageQualityCheck";
+import { describePhotoQuality, getPhotoGuidanceCopy, type PhotoGuidance } from "./components/scanner/photoGuidanceCopy";
 import { APP_VERSION } from "./utils/appUpdate";
 import type { TranslationDictionary } from "./i18n/types";
 import {
@@ -440,6 +442,18 @@ function ScanView({
   const [dragging, setDragging] = useState(false);
   const { videoRef, isCameraActive, cameraError, startCamera, stopCamera, capturePhoto } = useCameraStream();
   const offlineReady = useOfflineReady(selectedCropId);
+  const guidanceCopy = getPhotoGuidanceCopy(locale);
+  const [guidance, setGuidance] = useState<PhotoGuidance | null>(null);
+
+  // Check the chosen photo right away (cheap, on-device) so problems are shown before analysis starts.
+  useEffect(() => {
+    if (!selectedImage) { setGuidance(null); return; }
+    let cancelled = false;
+    validateImageQuality(selectedImage)
+      .then((status) => { if (!cancelled) setGuidance(describePhotoQuality(status, getPhotoGuidanceCopy(locale))); })
+      .catch(() => { if (!cancelled) setGuidance(null); });
+    return () => { cancelled = true; };
+  }, [selectedImage, locale]);
 
   const readFile = (file: File | undefined) => {
     if (!file) return;
@@ -607,6 +621,17 @@ function ScanView({
           className="hidden"
           onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ""; }}
         />
+
+        {selectedImage && !isCameraActive && guidance && (
+          <Notice tone={guidance.kind === "issue" ? "danger" : "warn"} icon={AlertTriangle} title={guidance.title} className="mt-3">
+            <ul className="space-y-1">
+              {guidance.messages.map((m) => <li key={m}>{m}</li>)}
+            </ul>
+            <Button size="sm" variant="secondary" className="mt-3" onClick={() => fileRef.current?.click()}>
+              <RotateCcw size={14} /> {guidanceCopy.retake}
+            </Button>
+          </Notice>
+        )}
 
         {(cameraError || fileError) && (
           <Notice tone="warn" icon={AlertTriangle} className="mt-3">{fileError || cameraError}</Notice>

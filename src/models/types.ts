@@ -40,9 +40,16 @@ export interface KnowledgeSource {
   checked: string;
 }
 
+/** Why a photo was rejected. Machine-readable so the UI can show the message in the user's language. */
+export type ImageQualityIssue = 'dark' | 'bright' | 'blank' | 'blurry' | 'invalid';
+/** Photos that pass but may give a weaker result. Thresholds are provisional (see imageQualityCheck.ts). */
+export type ImageQualityWarning = 'dim' | 'glare' | 'soft' | 'lowResolution';
+
 export interface ImageQualityStatus {
   isSuitable: boolean;
   issueDescription?: string;
+  issueCode?: ImageQualityIssue;
+  warnings?: ImageQualityWarning[];
   brightness?: number;
   contrast?: number;
   blurScore?: number;
