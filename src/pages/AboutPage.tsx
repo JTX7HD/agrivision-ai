@@ -141,12 +141,18 @@ export const AboutPage: React.FC = () => {
               </code>
             </div>
             <div>
+              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">6. Banana Field Classifier (MobileNetV3 — 3 Classes, trained on Tanzania photos only):</span>
+              <code className="block bg-slate-950 p-2 rounded text-[11px] font-mono text-emerald-400 border border-slate-800">
+                public/models/banana_field_gradcam.onnx
+              </code>
+            </div>
+            <div>
               <span className="text-[10px] text-amber-400 uppercase tracking-wider font-semibold flex items-center justify-between">
-                <span>6. Other Crops (Rice, Banana):</span>
+                <span>7. Other Crops (Rice):</span>
                 <span className="bg-amber-950/60 text-amber-300 border border-amber-800/60 px-1.5 py-0.5 rounded text-[9px] font-bold">COMING SOON</span>
               </span>
               <div className="bg-slate-950/60 p-2 rounded text-[11px] text-slate-400 border border-slate-800/80 mt-1">
-                Deep neural network models for Maize (Corn), Rice, and Banana are currently undergoing domain adaptation training.
+                A deep neural network model for Rice is currently in training.
               </div>
             </div>
           </div>

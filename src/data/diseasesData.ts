@@ -717,6 +717,73 @@ export const DISEASES_KNOWLEDGE_BASE: Record<string, DiseaseKnowledge> = {
       'Scout regularly for fall armyworm and rust symptoms',
       'Ensure optimum plant population density'
     ]
+  },
+
+  'banana-black-sigatoka': {
+    id: 'banana-black-sigatoka',
+    cropId: 'banana',
+    name: 'Banana Black Sigatoka',
+    scientificName: 'Pseudocercospora fijiensis (Mycosphaerella fijiensis)',
+    description: 'A fungal leaf disease of banana that destroys leaf tissue, so the plant makes fewer and smaller bunches and the fruit ripens too early. It spreads in warm, wet weather.',
+    commonSymptoms: [
+      'Tiny reddish-brown flecks, often first on the underside of the leaf, that grow into narrow brown streaks',
+      'Streaks widen into dark brown or black spots with a yellow edge, which join together and dry out large parts of the leaf',
+      'Older leaves die first; badly affected plants keep only a few green leaves'
+    ],
+    generalManagement: [
+      'Cut off and remove the worst infected leaves (or the infected parts of them) and leave them to dry out or bury them, away from the plants',
+      'Ask your local agriculture officer (KVK) which fungicides are approved for banana in your area, and when to use them. Do not spray without advice',
+      'Improve air flow: remove excess suckers and weeds so leaves dry quickly'
+    ],
+    preventativeMeasures: [
+      'Plant at the recommended spacing and keep the field well drained',
+      'Plant varieties that your local agriculture officer recommends as tolerant to Sigatoka',
+      'Check leaves every week in warm, wet weather, especially the underside of young leaves'
+    ]
+  },
+
+  'banana-fusarium-wilt': {
+    id: 'banana-fusarium-wilt',
+    cropId: 'banana',
+    name: 'Banana Fusarium (Panama) Wilt',
+    scientificName: 'Fusarium oxysporum f. sp. cubense',
+    description: 'A soil-borne fungal disease that blocks the water vessels inside the banana plant. It cannot be cured, and the fungus stays in the soil for many years. Some forms are serious quarantine diseases.',
+    commonSymptoms: [
+      'Older leaves turn yellow, starting at the edges, then collapse and hang down around the stem like a skirt',
+      'The base of the stem may split lengthways, and the plant is stunted or stops growing',
+      'Cut the stem or the underground corm: reddish-brown to dark streaks inside are the main sign. Leaf photos alone cannot confirm this disease'
+    ],
+    generalManagement: [
+      'There is no cure. Tell your local agriculture officer (KVK) before you remove anything, as some forms must be reported',
+      'Do not move soil, tools, water, suckers or plant parts from the affected plants to other fields. Clean boots and tools with the disinfectant the officer recommends',
+      'Do not replant banana in the same spot until you have advice'
+    ],
+    preventativeMeasures: [
+      'Plant only clean tissue-culture or certified suckers, and varieties your local agriculture officer recommends as resistant',
+      'Keep drainage good, as the fungus spreads in wet soil and run-off water',
+      'Limit visitors, vehicles and tools going from infected fields to clean ones'
+    ]
+  },
+
+  'banana-healthy': {
+    id: 'banana-healthy',
+    cropId: 'banana',
+    name: 'Healthy Banana Foliage',
+    scientificName: 'Musa species',
+    description: 'Large, even green banana leaf with a strong midrib and no streaks, spots or yellowing.',
+    commonSymptoms: [
+      'Uniform green leaf blade with smooth, parallel side veins',
+      'No dark streaks, spots or yellow edges',
+      'New leaves open upright and green; older leaves slowly turn yellow only as they naturally age'
+    ],
+    generalManagement: [
+      'Water regularly and feed according to your local agriculture officer (KVK) advice',
+      'Remove dead leaves and extra suckers to keep air moving through the plants'
+    ],
+    preventativeMeasures: [
+      'Check leaves weekly, including the underside, for flecks or streaks',
+      'Use clean planting material and clean tools when moving between plants'
+    ]
   }
 };
 

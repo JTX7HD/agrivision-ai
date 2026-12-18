@@ -39,6 +39,7 @@ export function useModelDownload(): ModelDownload | null {
  * (a wrong value is harmless: it is ignored once more bytes than expected arrive).
  */
 export const KNOWN_MODEL_BYTES: Record<string, number> = {
+  '/models/banana_field_gradcam.onnx': 16816671,
   '/models/chilli_disease.onnx': 6191953,
   '/models/maize_field_gradcam.onnx': 16832045,
   '/models/mobile_sam.decoder.quant.onnx': 8742607,

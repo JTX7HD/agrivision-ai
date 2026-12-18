@@ -3,7 +3,7 @@ import type { FormattedONNXResult, ResultFormatterOptions } from '../onnx/result
 import { runONNXInference } from '../onnx/inferenceEngine';
 import { TOMATO_DISEASE_CLASSES, type ClassMappingEntry } from '../onnx/classMapper';
 import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
-import { TOMATO_MAIN_MODEL, TOMATO_HEALTHY_CHECK_MODEL, POTATO_MODEL, CHILLI_MODEL, MAIZE_MODEL } from './modelPaths';
+import { TOMATO_MAIN_MODEL, TOMATO_HEALTHY_CHECK_MODEL, POTATO_MODEL, CHILLI_MODEL, MAIZE_MODEL, BANANA_MODEL } from './modelPaths';
 export { TOMATO_HEALTHY_CHECK_MODEL };
 
 export class CropModelUnavailableError extends Error {
@@ -357,33 +357,60 @@ export class RiceClassifierAdapter implements ICropClassifierAdapter {
 }
 
 /**
- * Isolated Banana Classifier Adapter (Guards against silent fallback to Tomato)
+ * AgriVision banana model (MobileNetV3-Large, trained 2026-12-18 on the Tanzania banana photos, Harvard Dataverse
+ * doi:10.7910/DVN/LQUWXW, CC0). Class order is the training label order:
+ * 0 Black Sigatoka, 1 Fusarium Wilt, 2 Healthy
  */
+export const BANANA_DISEASE_CLASSES: ClassMappingEntry[] = [
+  { index: 0, className: 'Banana__Black_Sigatoka', databaseId: 'banana-black-sigatoka', displayName: 'Banana Black Sigatoka' },
+  { index: 1, className: 'Banana__Fusarium_Wilt', databaseId: 'banana-fusarium-wilt', displayName: 'Banana Fusarium (Panama) Wilt' },
+  { index: 2, className: 'Banana__Healthy_Leaf', databaseId: 'banana-healthy', displayName: 'Healthy Banana Leaf' }
+];
+
+export const BANANA_MODEL_METADATA: ClassifierModelInfo = {
+  modelName: 'AgriVision Banana Field Model (MobileNetV3)',
+  version: '1.0-tanzania',
+  checkpoint: 'banana_field_gradcam.onnx',
+  plantVillageAccuracy: null,
+  plantDocAccuracy: null,
+  evaluationStatus: 'experimental',
+  evaluationNote: 'Tested once on 1,241 photos that were kept out of training: 1,232 were right (99.3%), and 2 of the 9 wrong answers were above 90% confidence. Every photo, in training and in the test, comes from one source (farms in Tanzania, 2021, Samsung phones), so the test is easier than real use on other farms, cameras and banana varieties. It has not been checked on any independent banana photos. Fusarium wilt was sometimes called Black Sigatoka (5 of 380). Confirm with an expert before treating or removing plants (docs/eval/banana_tanzania_check.md).',
+  description: 'AgriVision MobileNetV3 banana classifier for Black Sigatoka, Fusarium (Panama) wilt and Healthy leaves.',
+  executionProvider: 'ONNX Runtime WebAssembly (WASM)',
+  inputShape: [1, 3, 224, 224],
+  outputShape: [1, 3]
+};
+
 export class BananaClassifierAdapter implements ICropClassifierAdapter {
   public readonly cropId: CropId = 'banana';
   public readonly cropName = 'Banana (Musa acuminata)';
-  public readonly expectedModelPath = '/models/banana_classifier.onnx';
-  public readonly supportedClasses: ClassMappingEntry[] = [];
+  public readonly supportedClasses = BANANA_DISEASE_CLASSES;
+  public readonly expectedModelPath = BANANA_MODEL;
+  public readonly modelInfo: ClassifierModelInfo = BANANA_MODEL_METADATA;
 
-  public readonly modelInfo: ClassifierModelInfo = {
-    modelName: 'Banana Pathology Classifier',
-    version: 'uninstalled',
-    checkpoint: 'banana_classifier.onnx',
-    plantVillageAccuracy: null,
-    plantDocAccuracy: null,
-    evaluationStatus: 'experimental',
-    description: 'Standalone banana foliar disease classifier (not yet installed).',
-    executionProvider: 'ONNX Runtime WebAssembly (WASM)',
-    inputShape: [1, 3, 224, 224],
-    outputShape: [1, 4]
-  };
-
-  public async classify(): Promise<FormattedONNXResult> {
-    throw new CropModelUnavailableError(this.cropId, this.expectedModelPath);
+  public async classify(
+    imageDataUrl: string,
+    uncertaintyConfig?: ResultFormatterOptions
+  ): Promise<FormattedONNXResult> {
+    try {
+      return await runONNXInference(imageDataUrl, this.expectedModelPath, {
+        ...uncertaintyConfig,
+        modelName: `${this.modelInfo.modelName} (${this.expectedModelPath})`,
+        normalization: 'imagenet',
+        expectedClassCount: 3,
+        hasSoftmax: false,
+        supportedClasses: this.supportedClasses,
+        mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
+      });
+    } catch (err) {
+      if (err instanceof CropModelUnavailableError) throw err;
+      throw new CropModelUnavailableError(this.cropId, this.expectedModelPath);
+    }
   }
 
-  public mapClassIndexToDisease(): DiseaseKnowledge {
-    return DISEASES_KNOWLEDGE_BASE['tomato-healthy'];
+  public mapClassIndexToDisease(index: number): DiseaseKnowledge {
+    const entry = this.supportedClasses.find((c) => c.index === index);
+    return entry ? DISEASES_KNOWLEDGE_BASE[entry.databaseId] : DISEASES_KNOWLEDGE_BASE['banana-healthy'];
   }
 }
 

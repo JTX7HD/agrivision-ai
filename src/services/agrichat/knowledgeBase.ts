@@ -70,7 +70,7 @@ export function retrieveCuratedKnowledge(
     const diseasePhrase = entry.name
       .toLowerCase()
       .replace(/\(.*?\)/g, '')
-      .replace(/^(tomato|potato|chilli|pepper|maize)\s+/, '')
+      .replace(/^(tomato|potato|chilli|pepper|maize|banana)\s+/, '')
       .trim();
     if (diseasePhrase.length >= 4 && queryLower.includes(diseasePhrase)) score += 40;
 
