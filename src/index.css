@@ -137,3 +137,24 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Printable diagnosis report: hidden on screen, the only thing shown when printing (see DiagnosisReport.tsx) */
+#agri-report { display: none; }
+@media print {
+  body.printing-report > *:not(#agri-report) { display: none !important; }
+  body.printing-report #agri-report { display: block !important; color: #111; background: #fff; font-family: system-ui, sans-serif; font-size: 12pt; line-height: 1.45; padding: 0; }
+  #agri-report h1 { font-size: 20pt; margin: 0 0 2pt; }
+  #agri-report h2 { font-size: 13pt; margin: 14pt 0 4pt; border-bottom: 1px solid #bbb; padding-bottom: 2pt; }
+  #agri-report ul { margin: 0; padding-left: 16pt; }
+  #agri-report li { margin: 2pt 0; }
+  #agri-report section { break-inside: avoid; }
+  #agri-report .report-muted { color: #555; font-size: 10pt; word-break: break-all; }
+  #agri-report .report-head { display: flex; gap: 14pt; align-items: flex-start; margin-top: 10pt; }
+  #agri-report .report-head img { width: 150pt; height: 150pt; object-fit: cover; border-radius: 6pt; }
+  #agri-report table { border-collapse: collapse; flex: 1; }
+  #agri-report th { text-align: left; padding: 3pt 10pt 3pt 0; color: #444; font-weight: 600; vertical-align: top; white-space: nowrap; }
+  #agri-report td { padding: 3pt 0; }
+  #agri-report .report-warn { border: 1px solid #b45309; background: #fff7ed; padding: 6pt 8pt; margin-top: 10pt; }
+  #agri-report .report-disclaimer { margin-top: 16pt; padding-top: 6pt; border-top: 1px solid #bbb; font-size: 10pt; color: #333; }
+  @page { margin: 16mm; }
+}

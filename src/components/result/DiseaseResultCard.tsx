@@ -15,6 +15,7 @@ import { getSAMStatus, defaultLeafSegmenter } from '../../services/pipeline/leaf
 import { Button, Card, Disclosure, Eyebrow, Notice, Pill } from '../ui/primitives';
 import { cn } from '../ui/styles';
 import { confidenceWords, statusFromResult } from '../../utils/assessmentStatus';
+import { DiagnosisReportButton } from '../report/DiagnosisReport';
 
 interface DiseaseResultCardProps {
   result: FullAnalysisResult;
@@ -213,6 +214,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
                   <MessageSquare size={18} /> Ask AgriChat
                 </Button>
               )}
+              <DiagnosisReportButton result={result} className="sm:flex-1" />
             </div>
           </div>
         </div>
