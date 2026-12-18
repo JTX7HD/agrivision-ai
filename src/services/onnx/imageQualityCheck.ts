@@ -21,6 +21,16 @@ export const DIM_BRIGHTNESS = 45;
 export const GLARE_BRIGHTNESS = 225;
 export const SOFT_BLUR_FACTOR = 2;
 export const MIN_RECOMMENDED_SIDE_PX = 320;
+/**
+ * Not-a-plant check. The YOLO leaf detector alone is not enough: it scored a selfie 0.70, while real leaf photos
+ * score a median 0.84 and 10% of them score below 0.68, so no confidence cut-off separates them. Plant colour does:
+ * on 1,077 real leaf photos (library, PlantDoc, Pakistan and Tanzania field photos) 99.5% had at least 5% green pixels;
+ * the selfie had 0.3% (blue-grey cast, which is why blue-green counts only when saturation is above 0.3). A photo is refused only when it has almost no green (under 2%) AND is not mostly yellow-brown
+ * (under 60%), so heavily diseased brown leaves still pass. Known gaps: a close-up filling the frame with skin
+ * passes (skin and brown tissue share a hue), and black-and-white or very pale leaf photos are refused.
+ */
+export const MIN_GREEN_FRACTION = 0.02;
+export const BROWN_OVERRIDE_FRACTION = 0.6;
 
 export interface ImageQualityOptions {
   /** Configurable blur threshold based on Laplacian variance (provisional default: 35.0). */
@@ -96,6 +106,33 @@ export function computeLaplacianVariance(
  * Pure evaluation function on raw RGBA pixel data.
  * Can be tested directly without DOM / Canvas dependencies.
  */
+/** Share of pixels that are green/blue-green (plant) and yellow-brown/orange (dead tissue or skin), by hue. */
+export function plantColourFractions(data: ArrayLike<number>, totalPixels: number): { green: number; warm: number } {
+  let green = 0;
+  let warm = 0;
+  let counted = 0;
+  for (let i = 0; i < totalPixels; i++) {
+    const r = data[i * 4];
+    const g = data[i * 4 + 1];
+    const b = data[i * 4 + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    counted++;
+    if (max < 31) continue; // too dark to have a usable colour (value < 0.12)
+    const delta = max - min;
+    const sat = delta / max;
+    let hue: number;
+    if (delta === 0) hue = 0;
+    else if (max === r) hue = 60 * (((g - b) / delta + 6) % 6);
+    else if (max === g) hue = 60 * ((b - r) / delta + 2);
+    else hue = 60 * ((r - g) / delta + 4);
+    // Green 50-170 deg; blue-green 170-200 deg only when clearly coloured, because dull blue-grey rooms and clothes sit there.
+    if ((hue >= 50 && hue <= 170 && sat > 0.18) || (hue > 170 && hue <= 200 && sat > 0.3)) green++;
+    else if (hue >= 15 && hue < 50 && sat > 0.25) warm++;
+  }
+  return counted > 0 ? { green: green / counted, warm: warm / counted } : { green: 0, warm: 0 };
+}
+
 export function evaluateImageQualityFromPixels(
   data: ArrayLike<number>,
   width: number,
@@ -169,6 +206,19 @@ export function evaluateImageQualityFromPixels(
       isSuitable: false,
       issueCode: 'blank',
       issueDescription: 'Image appears blank or uniform. Please capture a clear, focused photo of a plant leaf.',
+      brightness: Math.round(avgBrightness),
+      contrast: Math.round(contrast),
+      isBlurry: false
+    };
+  }
+
+  // Check 3b: no plant colour at all (selfie, room, document, object): refuse before the leaf models see it.
+  const colour = plantColourFractions(data, totalPixels);
+  if (colour.green < MIN_GREEN_FRACTION && colour.warm < BROWN_OVERRIDE_FRACTION) {
+    return {
+      isSuitable: false,
+      issueCode: 'notPlant',
+      issueDescription: 'This does not look like a plant leaf. Please take a close-up photo of one leaf, with the leaf filling most of the frame.',
       brightness: Math.round(avgBrightness),
       contrast: Math.round(contrast),
       isBlurry: false

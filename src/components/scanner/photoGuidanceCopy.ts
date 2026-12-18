@@ -23,6 +23,7 @@ const en: PhotoGuidanceCopy = {
     bright: 'The photo is washed out. Avoid flash and glare, then try again.',
     blank: 'The photo looks blank. Fill the frame with one leaf and try again.',
     blurry: 'The photo is blurry. Hold the phone steady, tap the leaf to focus, and try again.',
+    notPlant: 'This does not look like a plant leaf. Take a close-up of one leaf, filling most of the frame, and try again.',
     invalid: 'This file could not be read as a photo. Choose another one.',
   },
   warnings: {
@@ -42,6 +43,7 @@ const hi: PhotoGuidanceCopy = {
     bright: 'फोटो बहुत चमकीली है। फ्लैश और चमक से बचें, फिर दोबारा लें।',
     blank: 'फोटो खाली लग रही है। फ्रेम में एक पत्ती भरकर दोबारा लें।',
     blurry: 'फोटो धुंधली है। फोन को स्थिर रखें, पत्ती पर टैप करके फोकस करें और दोबारा लें।',
+    notPlant: 'यह पौधे की पत्ती जैसी नहीं लगती। एक पत्ती की पास से फोटो लें, जिसमें पत्ती ज़्यादातर फ्रेम भर दे, और दोबारा लें।',
     invalid: 'यह फ़ाइल फोटो के रूप में नहीं पढ़ी जा सकी। कोई दूसरी चुनें।',
   },
   warnings: {
