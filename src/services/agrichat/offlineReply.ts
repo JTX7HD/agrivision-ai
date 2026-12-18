@@ -24,8 +24,11 @@ export function explainScan(ctx: AgriChatScanContext): string[] {
     );
   }
   if (ctx.modelStatus === 'experimental') {
+    const crop = ctx.cropName.split(' (')[0].toLowerCase();
     lines.push(
-      `- The ${ctx.cropName.split(' (')[0].toLowerCase()} model is still being tested and has made frequent mistakes, sometimes with high confidence.`
+      crop === 'banana'
+        ? '- The banana model was tested only on photos from Tanzania and knows only Black Sigatoka, Fusarium wilt and healthy leaves, so treat this as a first guess.'
+        : `- The ${crop} model is still being tested and has made frequent mistakes, sometimes with high confidence.`
     );
   }
   lines.push(

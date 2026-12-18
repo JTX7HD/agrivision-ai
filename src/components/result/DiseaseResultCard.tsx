@@ -255,7 +255,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
         </Card>
       )}
 
-      {isExperimentalModel && (
+      {isExperimentalModel && !isBanana && (
         <Notice tone="warn" icon={FlaskConical} title={`The ${crop.name.split(' (')[0].toLowerCase()} model is still being tested`}>
           In our own checks this model made frequent mistakes, sometimes with high confidence. Treat this result as a
           first guess only, and confirm with your local agriculture officer (KVK) before buying any treatment.
