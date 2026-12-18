@@ -8,6 +8,7 @@ import type {
 } from '../../models/types';
 import { getCropById } from '../../data/cropsData';
 import { validateImageQuality } from '../onnx/imageQualityCheck';
+import { runLeafGate, LEAF_GATE_MESSAGE, type LeafGateResult } from './leafGateService';
 import { defaultLeafDetector } from './leafDetectionService';
 import { defaultLeafSegmenter } from './leafSegmentationService';
 import { defaultDiseaseClassifier } from './diseaseClassifierService';
@@ -41,6 +42,7 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
   private classifier: IDiseaseClassifier = defaultDiseaseClassifier;
   private explainer: IExplainabilityEngine = defaultExplainabilityEngine;
   private qualityValidator: (imageDataUrl: string) => Promise<ImageQualityStatus> = validateImageQuality;
+  private leafGate: (imageDataUrl: string) => Promise<LeafGateResult | null> = runLeafGate;
 
   public setDetector(detector: ILeafDetector): void {
     this.detector = detector;
@@ -60,6 +62,10 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
 
   public setQualityValidator(validator: (imageDataUrl: string) => Promise<ImageQualityStatus>): void {
     this.qualityValidator = validator;
+  }
+
+  public setLeafGate(gate: (imageDataUrl: string) => Promise<LeafGateResult | null>): void {
+    this.leafGate = gate;
   }
 
   public async run(
@@ -98,6 +104,25 @@ export class PipelineOrchestrator implements IPipelineOrchestrator {
         qualityCheck.issueDescription ||
           'Image quality is too low for model analysis. Please retake a clear leaf photo.'
       );
+    }
+
+    // Leaf gate: a trained "is this a leaf?" model refuses selfies, rooms and objects before any disease model runs.
+    let gate: LeafGateResult | null = null;
+    try {
+      gate = await this.leafGate(imageDataUrl);
+    } catch (err) {
+      stageQuality.status = 'failed';
+      stageQuality.outputSummary = err instanceof Error ? err.message : String(err);
+      stages.push({ ...stageQuality });
+      onProgress?.({ ...stageQuality });
+      throw err instanceof Error ? err : new Error(String(err));
+    }
+    if (gate && !gate.isLeaf) {
+      stageQuality.status = 'failed';
+      stageQuality.outputSummary = LEAF_GATE_MESSAGE;
+      stages.push({ ...stageQuality });
+      onProgress?.({ ...stageQuality });
+      throw new Error(LEAF_GATE_MESSAGE);
     }
 
     stageQuality.status = 'completed';
