@@ -155,6 +155,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     : crop.id !== 'tomato';
   // The potato model often swaps early and late blight, sometimes above 90% (see POTATO_CONFIDENCE_THRESHOLD).
   const isMaize = crop.id === 'maize';
+  const isBanana = crop.id === 'banana';
   const isPotatoBlight = disease.id === 'potato-early-blight' || disease.id === 'potato-late-blight';
   const hasTechnical = Boolean(primaryLeaf || classProbabilities.length > 0);
   const meterTone = status.tone === 'warn' ? 'bg-warn' : status.tone === 'brand' ? 'bg-brand' : 'bg-danger';
@@ -254,7 +255,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
         </Card>
       )}
 
-      {isExperimentalModel && (
+      {isExperimentalModel && !isBanana && (
         <Notice tone="warn" icon={FlaskConical} title={`The ${crop.name.split(' (')[0].toLowerCase()} model is still being tested`}>
           In our own checks this model made frequent mistakes, sometimes with high confidence. Treat this result as a
           first guess only, and confirm with your local agriculture officer (KVK) before buying any treatment.
@@ -269,6 +270,18 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             Blight, sometimes with high confidence. If the leaf does not look like the signs listed below, ask your local
             agriculture officer (KVK). The virus results are checked on fewer kinds of photos than the others, so do not
             pull up plants on this result alone.
+          </p>
+        </Notice>
+      )}
+
+      {isBanana && (
+        <Notice tone="warn" icon={AlertTriangle} title="This model knows only 2 banana diseases">
+          <p>
+            It can name Black Sigatoka, Fusarium (Panama) wilt or Healthy. Other banana problems (other leaf spots, bunchy top,
+            Moko or bacterial wilt, nutrient problems, pests) are not in it and may be named as one of these. It was trained
+            and tested only on photos from Tanzania, so it has not been proven on other farms and cameras. Fusarium wilt cannot
+            be confirmed from a leaf: cut the stem and look for brown streaks inside, and ask your local agriculture officer
+            (KVK) before you remove plants.
           </p>
         </Notice>
       )}

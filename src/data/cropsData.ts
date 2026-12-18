@@ -62,8 +62,8 @@ export const CROPS_DATA: Crop[] = [
     scientificName: 'Musa acuminata',
     icon: '🍌',
     accentColor: '#facc15',
-    description: 'Tropical fruit plant prone to Black Sigatoka and Panama wilt disease.',
-    supported: false,
+    description: 'Tropical fruit plant prone to Black Sigatoka and Fusarium (Panama) wilt.',
+    supported: true,
     commonDiseasesCount: 3,
     sampleImageUrl: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80'
   }

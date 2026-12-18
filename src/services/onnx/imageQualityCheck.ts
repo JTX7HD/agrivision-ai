@@ -1,4 +1,4 @@
-import type { ImageQualityStatus } from '../../models/types';
+import type { ImageQualityStatus, ImageQualityWarning } from '../../models/types';
 
 /**
  * Provisional Blur Threshold Documentation:
@@ -13,6 +13,14 @@ export const PROVISIONAL_BLUR_THRESHOLD = 35.0;
 export const DEFAULT_MIN_BRIGHTNESS = 18;
 export const DEFAULT_MAX_BRIGHTNESS = 248;
 export const DEFAULT_MIN_CONTRAST = 5;
+/**
+ * Soft-warning thresholds (photo passes, but the result may be weaker). Provisional and uncalibrated, like the blur
+ * threshold above: chosen to flag clearly dim, glary, slightly soft or small photos, not measured against accuracy.
+ */
+export const DIM_BRIGHTNESS = 45;
+export const GLARE_BRIGHTNESS = 225;
+export const SOFT_BLUR_FACTOR = 2;
+export const MIN_RECOMMENDED_SIDE_PX = 320;
 
 export interface ImageQualityOptions {
   /** Configurable blur threshold based on Laplacian variance (provisional default: 35.0). */
@@ -23,6 +31,9 @@ export interface ImageQualityOptions {
   maxBrightness?: number;
   /** Minimum luminance standard deviation (0-128). Below this is flagged as blank/uniform. Default: 5. */
   minContrast?: number;
+  /** Size of the original photo in pixels (the analysed copy is downscaled). Used only for the low-resolution warning. */
+  originalWidth?: number;
+  originalHeight?: number;
 }
 
 /**
@@ -100,7 +111,8 @@ export function evaluateImageQualityFromPixels(
   if (totalPixels <= 0) {
     return {
       isSuitable: false,
-      issueDescription: 'Invalid image dimensions.'
+      issueDescription: 'Invalid image dimensions.',
+      issueCode: 'invalid'
     };
   }
 
@@ -131,6 +143,7 @@ export function evaluateImageQualityFromPixels(
   if (avgBrightness < minBrightness) {
     return {
       isSuitable: false,
+      issueCode: 'dark',
       issueDescription: 'Image is extremely dark. Please take a clear photo in good natural lighting.',
       brightness: Math.round(avgBrightness),
       contrast: Math.round(contrast),
@@ -142,6 +155,7 @@ export function evaluateImageQualityFromPixels(
   if (avgBrightness > maxBrightness) {
     return {
       isSuitable: false,
+      issueCode: 'bright',
       issueDescription: 'Image is overexposed or washed out. Please avoid glare or intense direct flash.',
       brightness: Math.round(avgBrightness),
       contrast: Math.round(contrast),
@@ -153,6 +167,7 @@ export function evaluateImageQualityFromPixels(
   if (contrast < minContrast) {
     return {
       isSuitable: false,
+      issueCode: 'blank',
       issueDescription: 'Image appears blank or uniform. Please capture a clear, focused photo of a plant leaf.',
       brightness: Math.round(avgBrightness),
       contrast: Math.round(contrast),
@@ -160,13 +175,20 @@ export function evaluateImageQualityFromPixels(
     };
   }
 
+  const warnings: ImageQualityWarning[] = [];
+  if (avgBrightness < DIM_BRIGHTNESS) warnings.push('dim');
+  if (avgBrightness > GLARE_BRIGHTNESS) warnings.push('glare');
+  const origSide = Math.min(options?.originalWidth ?? Infinity, options?.originalHeight ?? Infinity);
+  if (origSide < MIN_RECOMMENDED_SIDE_PX) warnings.push('lowResolution');
+
   // Safe handling for small images: if dimensions are too small for reliable blur analysis (< 16x16)
   if (width < 16 || height < 16) {
     return {
       isSuitable: true,
       brightness: Math.round(avgBrightness),
       contrast: Math.round(contrast),
-      isBlurry: false
+      isBlurry: false,
+      ...(warnings.length ? { warnings } : {})
     };
   }
 
@@ -182,6 +204,7 @@ export function evaluateImageQualityFromPixels(
   if (laplacianVar < effectiveThreshold) {
     return {
       isSuitable: false,
+      issueCode: 'blurry',
       issueDescription: 'Image appears blurry or out of focus. Please hold your camera steady, ensure good lighting, and take a sharp, close-up photo of the leaf.',
       brightness: Math.round(avgBrightness),
       contrast: Math.round(contrast),
@@ -190,12 +213,15 @@ export function evaluateImageQualityFromPixels(
     };
   }
 
+  if (laplacianVar < effectiveThreshold * SOFT_BLUR_FACTOR) warnings.push('soft');
+
   return {
     isSuitable: true,
     brightness: Math.round(avgBrightness),
     contrast: Math.round(contrast),
     blurScore: Math.round(laplacianVar * 10) / 10,
-    isBlurry: false
+    isBlurry: false,
+    ...(warnings.length ? { warnings } : {})
   };
 }
 
@@ -260,7 +286,7 @@ export async function validateImageQuality(
           imgData.data,
           width,
           height,
-          options
+          { ...options, originalWidth: naturalWidth, originalHeight: naturalHeight }
         );
 
         resolve(status);
@@ -273,7 +299,8 @@ export async function validateImageQuality(
     img.onerror = () => {
       resolve({
         isSuitable: false,
-        issueDescription: 'Invalid image format or corrupted image file. Please select a valid photo.'
+        issueDescription: 'Invalid image format or corrupted image file. Please select a valid photo.',
+        issueCode: 'invalid'
       });
     };
 
