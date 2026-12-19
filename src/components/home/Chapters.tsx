@@ -42,8 +42,8 @@ export function ChapterCrops() {
     <Chapter id="crops">
       <Reveal>
         <p className="lab">Chapter one · The field</p>
-        <Split text="Six crops. One village. Thousands of leaves to watch." />
-        <p className="lead">From paddy to banana groves, AgriVision knows the crops Kerala grows. Tap one to bring its leaf forward.</p>
+        <Split text="Five crops. One village. Thousands of leaves to watch." />
+        <p className="lead">From banana groves to chilli beds, AgriVision knows the crops Kerala grows. Tap one to bring its leaf forward.</p>
         <div className="crops">
           {CROPS.map((c, i) => (
             <button
@@ -243,7 +243,7 @@ export function ChapterHarvest() {
       <Reveal className="head">
         <p className="lab">Chapter eleven · The harvest</p>
         <Split text="Weeks later, every field is green again." />
-        <p className="lead" style={{ marginInline: 'auto' }}>Tomato, potato, maize, rice, banana and chilli — and AgriVision keeps watch over all of them.</p>
+        <p className="lead" style={{ marginInline: 'auto' }}>Tomato, potato, maize, banana and chilli — and AgriVision keeps watch over all of them.</p>
       </Reveal>
       <div className="grid">
         {FEATURES.map(([title, text, path]) => (

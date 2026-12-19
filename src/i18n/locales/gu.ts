@@ -16,8 +16,6 @@ export const gu: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — આગોતરા અને પાછોતરા સુકારા રોગ માટે સંવેદનશીલ કંદમૂળ પાક.",
     "maize": "મકાઈ (Maize)",
     "maizeDesc": "Zea mays — ગેરુ અને પાનનો સુકારો રોગથી પ્રભાવિત વધુ ઉપજ આપતું અનાજ.",
-    "rice": "ડાંગર / ચોખા (Rice)",
-    "riceDesc": "Oryza sativa — બ્લાસ્ટ અને બેક્ટેરિયલ બ્લાઈટથી પ્રભાવિત મુખ્ય ખાદ્ય પાક.",
     "banana": "કેળા (Banana)",
     "bananaDesc": "Musa acuminata — પનામા અને સિગાટોકા રોગથી પ્રભાવિત ઉષ્ણકટિબંધીય ફળ.",
     "chilli": "મરચાં (Chilli)",

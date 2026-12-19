@@ -30,7 +30,6 @@ const SHAPES: Record<string, LeafShape> = {
   tomato: { len: 2.4, w: .62, p: .9, lobe: .12, fold: .22, curl: .35, droop: 0, c1: '#5FA343', c2: '#2E6B2F', serr: .045, vm: 0 },
   potato: { len: 2.2, w: .7, p: .7, lobe: .05, fold: .2, curl: .25, droop: 0, c1: '#5E9C40', c2: '#2F6630', serr: .02, vm: 0 },
   maize: { len: 3.6, w: .24, p: .25, lobe: 0, fold: .35, curl: 0, droop: .9, c1: '#8CBF4A', c2: '#4D8A2E', serr: 0, vm: 1 },
-  rice: { len: 3.4, w: .1, p: .3, lobe: 0, fold: .2, curl: 0, droop: 1.1, c1: '#A7C95A', c2: '#5E8F32', serr: 0, vm: 1 },
   banana: { len: 3.2, w: .78, p: .22, lobe: 0, fold: .12, curl: .15, droop: .3, c1: '#78C04A', c2: '#3E8A30', serr: 0, vm: 2 },
   chilli: { len: 1.9, w: .38, p: 1.1, lobe: 0, fold: .18, curl: .2, droop: 0, c1: '#4F9440', c2: '#245A26', serr: 0, vm: 0 },
 };
@@ -310,14 +309,15 @@ export function createLeafScene({ canvas: cv, getIndex, reduceMotion: reduce }: 
   scan.position.z = .3;
   G.add(scan);
 
-  /* six crops: ring */
-  const names = ['tomato', 'potato', 'maize', 'rice', 'banana', 'chilli'];
+  /* five crops: ring */
+  const names = ['tomato', 'potato', 'maize', 'banana', 'chilli'];
+  const NC = names.length;
   const cropL = names.map((k) => make(SHAPES[k], 24, 48));
   const ring = new T.Group();
   const ringM: Array<T.Mesh<T.BufferGeometry, T.ShaderMaterial>> = [];
   cropL.forEach((c, i) => {
     const m = new T.Mesh(c.g, mat(c.o));
-    const a = i / 6 * Math.PI * 2;
+    const a = i / NC * Math.PI * 2;
     const hd = new T.Group();
     hd.position.set(Math.sin(a) * 1.9, 0, Math.cos(a) * 1.9);
     hd.rotation.y = a;
@@ -333,16 +333,16 @@ export function createLeafScene({ canvas: cv, getIndex, reduceMotion: reduce }: 
   scene.add(ring);
   let ringRot = 0, lastFront = -1;
 
-  /* healed field: all six crops */
+  /* healed field: all five crops */
   const fields = cropL.map((c) => {
     const im = new T.InstancedMesh(c.g, mat(c.o), 16);
     scene.add(im);
     return im;
   });
   const fd: Array<{ ci: number; k: number; x: number; z: number; ry: number; rx: number; s: number; d: number }> = [];
-  for (let i = 0; i < 96; i++) {
-    const a = i * 2.399, r = .8 + Math.sqrt(i / 96) * 3.4;
-    fd.push({ ci: i % 6, k: Math.floor(i / 6), x: Math.cos(a) * r, z: Math.sin(a) * r * .7 - 1, ry: Math.random() * 6.28, rx: -.2 - Math.random() * .4, s: .22 + Math.random() * .18, d: i / 96 });
+  for (let i = 0; i < 16 * NC; i++) {
+    const a = i * 2.399, r = .8 + Math.sqrt(i / (16 * NC)) * 3.4;
+    fd.push({ ci: i % NC, k: Math.floor(i / NC), x: Math.cos(a) * r, z: Math.sin(a) * r * .7 - 1, ry: Math.random() * 6.28, rx: -.2 - Math.random() * .4, s: .22 + Math.random() * .18, d: i / (16 * NC) });
   }
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3();
 
@@ -491,7 +491,7 @@ export function createLeafScene({ canvas: cv, getIndex, reduceMotion: reduce }: 
       const pick = homeStore.cropPick;
       let d: number;
       if (pick >= 0) {
-        d = -pick / 6 * Math.PI * 2 - ringRot;
+        d = -pick / NC * Math.PI * 2 - ringRot;
         d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
       } else d = (-f * 1.6 + t * .15) - ringRot;
       ringRot += d * .06;
@@ -499,7 +499,7 @@ export function createLeafScene({ canvas: cv, getIndex, reduceMotion: reduce }: 
       ring.position.set(1.75 * xs, ny * .9 + .2 + Math.sin(t * .7) * .05, -.6);
       ring.scale.setScalar(Math.max(1e-4, st.ring * .8 * (narrow ? ms * 1.1 : 1)));
       (ringBase.material as T.MeshBasicMaterial).opacity = .22 * st.ring;
-      const front = ((Math.round(-ringRot / (Math.PI / 3)) % 6) + 6) % 6;
+      const front = ((Math.round(-ringRot / (Math.PI * 2 / NC)) % NC) + NC) % NC;
       if (front !== lastFront) {
         lastFront = front;
         homeStore.front = front;

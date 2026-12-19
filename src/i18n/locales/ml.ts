@@ -16,8 +16,6 @@ export const ml: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — പ്രാരംഭ, പിൽക്കാല കരിഞ്ചീച്ചൽ രോഗങ്ങൾ ബാധിക്കുന്ന കിഴങ്ങ് വിള.",
     "maize": "ചോളം (Maize)",
     "maizeDesc": "Zea mays — തുരുമ്പ് രോഗവും ഇലകരിച്ചിലും ബാധിക്കുന്ന ഉയർന്ന വിളവ് നൽകുന്ന ധാന്യം.",
-    "rice": "നെല്ല് (Rice)",
-    "riceDesc": "Oryza sativa — പോളരോഗവും ബാക്ടീരിയൽ ഇലകരിച്ചിലും ബാധിക്കുന്ന പ്രധാന ഭക്ഷ്യവിള.",
     "banana": "വാഴ (Banana)",
     "bananaDesc": "Musa acuminata — പനാമ വാട്ടവും സിഗാടോക്ക രോഗവും ബാധിക്കുന്ന ഫലവിള.",
     "chilli": "മുളക് (Chilli)",

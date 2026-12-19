@@ -16,8 +16,6 @@ export const brx: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — लवकर येणारा व उशिरा येणारा करपा रोगास बळी पडणारे कंदपीक.",
     "maize": "मका (Maize)",
     "maizeDesc": "Zea mays — तांबेरा आणि पानांवरील करपा रोगास बळी पडणारे उच्च उत्पादक अन्नधान्य.",
-    "rice": "भात / धान (Rice)",
-    "riceDesc": "Oryza sativa — पानांवरील करपा आणि जिवाणूजन्य रोगास बळी पडणारे प्रमुख अन्न पीक.",
     "banana": "केळी (Banana)",
     "bananaDesc": "Musa acuminata — पनामा विल्ट आणि सिगाटोका रोगास बळी पडणारे फळपीक.",
     "chilli": "मिरची (Chilli)",

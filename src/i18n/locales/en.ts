@@ -16,8 +16,6 @@ export const en: TranslationDictionary = {
     potatoDesc: 'Solanum tuberosum — Staple tuber crop susceptible to early blight and late blight lesions.',
     maize: 'Maize (Corn)',
     maizeDesc: 'Zea mays — High-yield grain vulnerable to common rust and northern corn leaf blight.',
-    rice: 'Rice',
-    riceDesc: 'Oryza sativa — Essential staple crop affected by leaf blast and bacterial streak.',
     banana: 'Banana',
     bananaDesc: 'Musa acuminata — Tropical fruit plant prone to Black Sigatoka and Panama wilt.',
     chilli: 'Chilli Pepper',

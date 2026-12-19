@@ -16,8 +16,6 @@ export const hi: TranslationDictionary = {
     potatoDesc: 'Solanum tuberosum — अगेती झुलसा और पछेती झुलसा घावों के प्रति संवेदनशील कंद फसल।',
     maize: 'मक्का (Maize)',
     maizeDesc: 'Zea mays — रतुआ और उत्तरी पत्ती झुलसा के प्रति संवेदनशील उच्च उपज अनाज फसल।',
-    rice: 'धान (Rice)',
-    riceDesc: 'Oryza sativa — पत्ती ब्लास्ट और जीवाणु धारी रोग से प्रभावित मुख्य फसल।',
     banana: 'केला (Banana)',
     bananaDesc: 'Musa acuminata — सिगाटोका और पनामा विल्ट रोग से प्रभावित उष्णकटिबंधीय फल।',
     chilli: 'मिर्च (Chilli)',

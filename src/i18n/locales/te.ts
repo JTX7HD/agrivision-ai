@@ -16,8 +16,6 @@ export const te: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — ముందస్తు మరియు ఆలస్యపు మాడు తెగులు సోకే దుంప పంట.",
     "maize": "మొక్కజొన్న (Maize)",
     "maizeDesc": "Zea mays — కుంకుమ తెగులు మరియు ఆకు ఎండు తెగులు సోకే అధిక దిగుబడి పంట.",
-    "rice": "వరి (Rice)",
-    "riceDesc": "Oryza sativa — అగ్గి తెగులు మరియు బాక్టీరియల్ బ్లైట్ తెగుళ్లకు గురయ్యే ప్రధాన ఆహార పంట.",
     "banana": "అరటి (Banana)",
     "bananaDesc": "Musa acuminata — పనామా తెగులు మరియు సిగటోకా తెగులు సోకే ఉష్ణమండల పండు.",
     "chilli": "మిరప (Chilli)",

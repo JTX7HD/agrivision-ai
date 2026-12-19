@@ -16,8 +16,6 @@ export const kn: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — ಮುಂಗಾರು ಮತ್ತು ಹಿಂಗಾರು ಅಂಗಮಾರಿ ರೋಗಕ್ಕೆ ತುತ್ತಾಗುವ ಗೆಡ್ಡೆ ಬೆಳೆ.",
     "maize": "ಮೆಕ್ಕೆಜೋಳ (Maize)",
     "maizeDesc": "Zea mays — ತುಕ್ಕು ರೋಗ ಮತ್ತು ಎಲೆ ಒಣಗುವ ರೋಗಕ್ಕೆ ಒಳಗಾಗುವ ಅಧಿಕ ಇಳುವರಿಯ ಧಾನ್ಯ.",
-    "rice": "ಭತ್ತ (Rice)",
-    "riceDesc": "Oryza sativa — ಬೆಂಕಿ ರೋಗ ಮತ್ತು ದುಂಡಾಣು ಎಲೆ ಕವಚ ರೋಗದಿಂದ ಬಾಧಿತವಾಗುವ ಮುಖ್ಯ ಆಹಾರ ಬೆಳೆ.",
     "banana": "ಬಾಳೆ (Banana)",
     "bananaDesc": "Musa acuminata — ಪನಾಮ ಸೊರಗು ಮತ್ತು ಸಿಗಟೋಕಾ ರೋಗಕ್ಕೆ ತುತ್ತಾಗುವ ಹಣ್ಣಿನ ಬೆಳೆ.",
     "chilli": "ಮೆಣಸಿನಕಾಯಿ (Chilli)",

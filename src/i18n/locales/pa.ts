@@ -16,8 +16,6 @@ export const pa: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — ਅਗੇਤਾ ਅਤੇ ਪਛੇਤਾ ਝੁਲਸਾ ਰੋਗ ਨਾਲ ਪ੍ਰਭਾਵਿਤ ਹੋਣ ਵਾਲੀ ਫ਼ਸਲ।",
     "maize": "ਮੱਕੀ (Maize)",
     "maizeDesc": "Zea mays — ਕੁੰਗੀ ਅਤੇ ਪੱਤਾ ਝੁਲਸ ਰੋਗ ਦਾ ਸ਼ਿਕਾਰ ਹੋਣ ਵਾਲੀ ਵੱਧ ਝਾੜ ਦੇਣ ਵਾਲੀ ਫ਼ਸਲ।",
-    "rice": "ਝੋਨਾ / ਚੌਲ (Rice)",
-    "riceDesc": "Oryza sativa — ਝੁਲਸ ਰੋਗ ਅਤੇ ਬੈਕਟੀਰੀਅਲ ਝੁਲਸਾ ਰੋਗ ਦੀ ਸ਼ਿਕਾਰ ਮੁੱਖ ਖ਼ੁਰਾਕੀ ਫ਼ਸਲ।",
     "banana": "ਕੇਲਾ (Banana)",
     "bananaDesc": "Musa acuminata — ਪਨਾਮਾ ਸੋਕਾ ਅਤੇ ਸਿਗਾਟੋਕਾ ਰੋਗ ਨਾਲ ਪ੍ਰਭਾਵਿਤ ਫ਼ਲ।",
     "chilli": "ਮਿਰਚ (Chilli)",

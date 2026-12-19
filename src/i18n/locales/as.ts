@@ -16,8 +16,6 @@ export const as: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — আগতীয়া আৰু পলমকৈ হোৱা পচন ৰোগৰ আশংকা থকা আলু শস্য।",
     "maize": "মাকৈ (Maize)",
     "maizeDesc": "Zea mays — মাকৈৰ পাত পোৰা আৰু মামৰে ধৰা ৰোগত আক্ৰান্ত হোৱা শস্য।",
-    "rice": "ধান (Rice)",
-    "riceDesc": "Oryza sativa — ব্লাষ্ট আৰু বেক্টেৰিয়া জনিত পাত শুকোৱা ৰোগত আক্ৰান্ত প্ৰধান খাদ্যশস্য।",
     "banana": "কল (Banana)",
     "bananaDesc": "Musa acuminata — পানামা আৰু চিগাটকা ৰোগত আক্ৰান্ত হোৱা ফল শস্য।",
     "chilli": "কেঁচা জলকীয়া (Chilli)",
