@@ -42,7 +42,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Col 3 */}
         <div>
           <h4 className="font-semibold text-white text-sm mb-3">Supported Prototype Crops</h4>
-          <p className="text-xs text-slate-400 mb-2">Tomato • Potato • Maize • Rice • Banana • Chilli</p>
+          <p className="text-xs text-slate-400 mb-2">Tomato • Potato • Maize • Banana • Chilli</p>
           <p className="text-xs text-slate-500">Designed for mobile smartphone browsers in field environments.</p>
         </div>
 

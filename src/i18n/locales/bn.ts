@@ -16,8 +16,6 @@ export const bn: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — আগাম ধসা ও নাবি ধসা রোগে সংবেদনশীল মূল কন্দ ফসল।",
     "maize": "ভুট্টা (Maize)",
     "maizeDesc": "Zea mays — সাধারণ মরিচা এবং পাতা পোড়া রোগে আক্রান্ত উচ্চ ফলনশীল শস্য।",
-    "rice": "ধান (Rice)",
-    "riceDesc": "Oryza sativa — পাতা ব্লাস্ট ও ব্যাকটেরিয়াল ব্লাইটে সংবেদনশীল প্রধান খাদ্যশস্য।",
     "banana": "কলা (Banana)",
     "bananaDesc": "Musa acuminata — পানামা ও ব্ল্যাক সিগাটোকা রোগে আক্রান্ত ক্রান্তীয় ফল।",
     "chilli": "লঙ্কা (Chilli)",

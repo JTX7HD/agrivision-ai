@@ -46,17 +46,6 @@ export const CROPS_DATA: Crop[] = [
     sampleImageUrl: 'https://images.unsplash.com/photo-1601593346740-925612772716?auto=format&fit=crop&w=600&q=80'
   },
   {
-    id: 'rice',
-    name: 'Rice',
-    scientificName: 'Oryza sativa',
-    icon: '🌾',
-    accentColor: '#84cc16',
-    description: 'Essential staple crop affected by leaf blast and bacterial leaf streak.',
-    supported: false,
-    commonDiseasesCount: 4,
-    sampleImageUrl: 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=600&q=80'
-  },
-  {
     id: 'banana',
     name: 'Banana',
     scientificName: 'Musa acuminata',

@@ -16,8 +16,6 @@ export const or: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — ଆଗୁଆ ଓ ପଛୁଆ ପତ୍ରପୋଡ଼ା ରୋଗ ପ୍ରବଣ କନ୍ଦ ଫସଲ।",
     "maize": "ମକା (Maize)",
     "maizeDesc": "Zea mays — କଳଙ୍କୀ ଏବଂ ପତ୍ର ଝାଉଁଳା ରୋଗ ଦ୍ୱାରା ପ୍ରଭାବିତ ଉଚ୍ଚ ଅମଳକ୍ଷମ ଶସ୍ୟ।",
-    "rice": "ଧାନ (Rice)",
-    "riceDesc": "Oryza sativa — ପତ୍ର ବ୍ଲାଷ୍ଟ ଏବଂ ଜୀବାଣୁଜନିତ ପତ୍ରପୋଡ଼ା ରୋଗରେ ଆକ୍ରାନ୍ତ ପ୍ରଧାନ ଖାଦ୍ୟଶସ୍ୟ।",
     "banana": "କଦଳୀ (Banana)",
     "bananaDesc": "Musa acuminata — ପାନାମା ଉଇଲ୍ଟ ଏବଂ ସିଗାଟୋକା ରୋଗରେ ଆକ୍ରାନ୍ତ ଫଳ ଫସଲ।",
     "chilli": "ଲଙ୍କା (Chilli)",

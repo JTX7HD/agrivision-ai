@@ -16,8 +16,6 @@ export const mai: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — अगेती आ पछेती झुलसा रोग सं प्रभावित होयवला कंद फसल।",
     "maize": "मकई (Maize)",
     "maizeDesc": "Zea mays — रतुआ आ पत्ताक झुलसा सं प्रभावित अधिक उपजवला अन्न।",
-    "rice": "धान (Rice)",
-    "riceDesc": "Oryza sativa — पत्ता ब्लास्ट आ जीवाणु झुलसा सं प्रभावित मुख्य खाद्य फसल।",
     "banana": "केला (Banana)",
     "bananaDesc": "Musa acuminata — पनामा आ सिगाटोका रोग सं प्रभावित फल।",
     "chilli": "मरिच / मिरचाई (Chilli)",

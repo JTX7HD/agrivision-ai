@@ -6,7 +6,6 @@ import {
   TomatoClassifierAdapter,
   PotatoClassifierAdapter,
   ChilliClassifierAdapter,
-  RiceClassifierAdapter,
   BananaClassifierAdapter,
   POTATO_DISEASE_CLASSES,
   CHILLI_DISEASE_CLASSES,
@@ -243,15 +242,6 @@ async function runMultiCropInferenceTests() {
   assert(chilliAdapter.expectedModelPath === '/models/chilli_disease.onnx', 'Chilli adapter targets /models/chilli_disease.onnx');
 
   // Verify non-installed models throw CropModelUnavailableError
-  let riceBlocked = false;
-  try {
-    const rice = new RiceClassifierAdapter();
-    await rice.classify();
-  } catch (err: any) {
-    if (err instanceof CropModelUnavailableError) riceBlocked = true;
-  }
-  assert(riceBlocked, 'Rice classifier strictly BLOCKS execution with CropModelUnavailableError');
-
   let bananaBlocked = false;
   try {
     const banana = new BananaClassifierAdapter();

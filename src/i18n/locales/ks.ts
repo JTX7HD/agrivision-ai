@@ -16,8 +16,6 @@ export const ks: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — اگیتی اور پچھیتی جھلساؤ کی بیماریوں سے متاثر ہونے والی فصل۔",
     "maize": "مکئی (Maize)",
     "maizeDesc": "Zea mays — زنگ اور پتوں کے جھلساؤ سے متاثر ہونے والی زیادہ پیداواری فصل۔",
-    "rice": "چاول / دھان (Rice)",
-    "riceDesc": "Oryza sativa — بلاسٹ اور بیکٹیریل بلائٹ کی بیماریوں سے متاثر ہونے والی اہم غذائی فصل۔",
     "banana": "کیلا (Banana)",
     "bananaDesc": "Musa acuminata — پنامہ ولٹ اور سگاٹوکا کی بیماریوں کا شکار ہونے والا پھل۔",
     "chilli": "مرچ (Chilli)",

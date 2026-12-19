@@ -16,8 +16,6 @@ export const sa: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — पूर्वभाव्युत्तरभाविझामरोगप्रवणं कन्दसस्यम्।",
     "maize": "महाकायसस्यम् / मक्का (Maize)",
     "maizeDesc": "Zea mays — किट्टरोगपर्णझामरोगबाधितं महाफलदं धान्यम्।",
-    "rice": "शाली / धान्यम् (Rice)",
-    "riceDesc": "Oryza sativa — पर्णस्फोटजीवाणुजन्यरोगबाधितं मुख्यखाद्यसस्यम्।",
     "banana": "कदली (Banana)",
     "bananaDesc": "Musa acuminata — पनामारोगसिगाटोकारोगग्रस्तं क्रान्तियं फलम्।",
     "chilli": "मरीचिका (Chilli)",

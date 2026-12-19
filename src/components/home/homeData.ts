@@ -28,13 +28,12 @@ export const CHAPTERS: Chapter[] = [
   { id: 'cta', name: 'Your turn', word: 'Dusk', sky: '#08120F #3A2A22 #E0844A' },
 ];
 
-/** Crop cards. The order matches the six leaves in the 3D ring, so do not reorder. */
+/** Crop cards. The order matches the five leaves in the 3D ring, so do not reorder. */
 export const CROPS = [
   // TODO(real data): the disease names on these cards are sample text, not read from the disease library.
   { n: 'Tomato', m: 'തക്കാളി', d: 'Early blight · Late blight · Leaf mold' },
   { n: 'Potato', m: 'ഉരുളക്കിഴങ്ങ്', d: 'Early blight · Late blight' },
   { n: 'Maize', m: 'ചോളം', d: 'Common rust · Northern leaf blight' },
-  { n: 'Rice', m: 'നെല്ല്', d: 'Leaf blast · Brown spot' },
   { n: 'Banana', m: 'വാഴ', d: 'Sigatoka leaf spot' },
   { n: 'Chilli', m: 'മുളക്', d: 'Leaf curl · Cercospora leaf spot' },
 ];
@@ -45,7 +44,7 @@ export const FEATURES: Array<[string, string, string]> = [
   ['Explainable AI', 'See the patches that drove every diagnosis.', 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
   ['Disease risk alerts', 'Humid, warm week ahead? Get warned before spots appear.', 'M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M16 14v6M8 14v6M12 16v6'],
   ['Scan history', 'Track every plot and see whether treatment is working.', 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l4 2'],
-  ['Disease library', 'Symptoms, causes and cures for all six crops.', 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'],
+  ['Disease library', 'Symptoms, causes and cures for all five crops.', 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20'],
 ];
 
 export type PlanKey = 'organic' | 'chemical' | 'prevention';

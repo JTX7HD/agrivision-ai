@@ -326,37 +326,6 @@ export class MaizeClassifierAdapter implements ICropClassifierAdapter {
 }
 
 /**
- * Isolated Rice Classifier Adapter (Guards against silent fallback to Tomato)
- */
-export class RiceClassifierAdapter implements ICropClassifierAdapter {
-  public readonly cropId: CropId = 'rice';
-  public readonly cropName = 'Rice (Oryza sativa)';
-  public readonly expectedModelPath = '/models/rice_classifier.onnx';
-  public readonly supportedClasses: ClassMappingEntry[] = [];
-
-  public readonly modelInfo: ClassifierModelInfo = {
-    modelName: 'Rice Pathology Classifier',
-    version: 'uninstalled',
-    checkpoint: 'rice_classifier.onnx',
-    plantVillageAccuracy: null,
-    plantDocAccuracy: null,
-    evaluationStatus: 'experimental',
-    description: 'Standalone rice foliar disease classifier (not yet installed).',
-    executionProvider: 'ONNX Runtime WebAssembly (WASM)',
-    inputShape: [1, 3, 224, 224],
-    outputShape: [1, 4]
-  };
-
-  public async classify(): Promise<FormattedONNXResult> {
-    throw new CropModelUnavailableError(this.cropId, this.expectedModelPath);
-  }
-
-  public mapClassIndexToDisease(): DiseaseKnowledge {
-    return DISEASES_KNOWLEDGE_BASE['tomato-healthy'];
-  }
-}
-
-/**
  * AgriVision banana model (MobileNetV3-Large, trained 2026-12-18 on the Tanzania banana photos, Harvard Dataverse
  * doi:10.7910/DVN/LQUWXW, CC0). Class order is the training label order:
  * 0 Black Sigatoka, 1 Fusarium Wilt, 2 Healthy
@@ -422,7 +391,6 @@ export const CROP_ADAPTER_REGISTRY: Record<CropId, ICropClassifierAdapter> = {
   potato: new PotatoClassifierAdapter(),
   chilli: new ChilliClassifierAdapter(),
   maize: new MaizeClassifierAdapter(),
-  rice: new RiceClassifierAdapter(),
   banana: new BananaClassifierAdapter()
 };
 

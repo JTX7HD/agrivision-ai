@@ -146,15 +146,6 @@ export const AboutPage: React.FC = () => {
                 public/models/banana_field_gradcam.onnx
               </code>
             </div>
-            <div>
-              <span className="text-[10px] text-amber-400 uppercase tracking-wider font-semibold flex items-center justify-between">
-                <span>7. Other Crops (Rice):</span>
-                <span className="bg-amber-950/60 text-amber-300 border border-amber-800/60 px-1.5 py-0.5 rounded text-[9px] font-bold">COMING SOON</span>
-              </span>
-              <div className="bg-slate-950/60 p-2 rounded text-[11px] text-slate-400 border border-slate-800/80 mt-1">
-                A deep neural network model for Rice is currently in training.
-              </div>
-            </div>
           </div>
           <p className="text-[11px] text-slate-300">
             Inference engine: <strong className="text-white">ONNX Runtime Web (WASM)</strong>. Runs end-to-end edge pipeline: YOLO11n detects and crops the target leaf ROI, then crop-specific neural classifiers (MobileNetV3 V2 for Tomato, MobileNetV3 for Potato, and YOLO26n for Chilli) evaluate pathology directly inside the browser at zero recurring data cost.

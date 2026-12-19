@@ -16,8 +16,6 @@ export const kok: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — पयलींचो आनी मागीरचो करपा रोग जावपी कंदपीक.",
     "maize": "मको (Maize)",
     "maizeDesc": "Zea mays — पानांचेर करपा आनी तांबेरा जावपी धान्य पीक.",
-    "rice": "भात (Rice)",
-    "riceDesc": "Oryza sativa — ब्लास्ट आनी बॅक्टेरिअल करपा रोगाक बळी पडपी मुखेल अन्नपीक.",
     "banana": "केळें (Banana)",
     "bananaDesc": "Musa acuminata — पनामा विल्ट आनी सिगाटोका रोगाक बळी पडपी फळपीक.",
     "chilli": "मिरसांग (Chilli)",

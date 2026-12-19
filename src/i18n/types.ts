@@ -74,8 +74,6 @@ export interface TranslationDictionary {
     potatoDesc: string;
     maize: string;
     maizeDesc: string;
-    rice: string;
-    riceDesc: string;
     banana: string;
     bananaDesc: string;
     chilli: string;

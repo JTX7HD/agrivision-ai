@@ -86,16 +86,6 @@ async function runSprintVerification() {
   }
   assert(blockedMaizeCrossRoute, 'Classifier successfully BLOCKS silent fallback of Maize to Tomato model');
 
-  let blockedRiceCrossRoute = false;
-  try {
-    await dispatcher.classify('data:image/jpeg;base64,/9j/4AAQSkZJRg==', 'rice');
-  } catch (err: any) {
-    if (err instanceof CropModelUnavailableError) {
-      blockedRiceCrossRoute = true;
-    }
-  }
-  assert(blockedRiceCrossRoute, 'Classifier successfully BLOCKS silent fallback of Rice to Tomato model');
-
   let blockedBananaCrossRoute = false;
   try {
     await dispatcher.classify('data:image/jpeg;base64,/9j/4AAQSkZJRg==', 'banana');

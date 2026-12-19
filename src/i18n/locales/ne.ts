@@ -16,8 +16,6 @@ export const ne: TranslationDictionary = {
     "potatoDesc": "Solanum tuberosum — अगौटे र पछौटे डढुवा रोगबाट प्रभावित हुने कन्दमूल बाली।",
     "maize": "मकै (Maize)",
     "maizeDesc": "Zea mays — सिन्दुरे र पात डढुवा रोगको जोखिममा रहने मुख्य अन्नबाली।",
-    "rice": "धान (Rice)",
-    "riceDesc": "Oryza sativa — मरुवा र जीवाणुजन्य पात डढुवा रोगबाट प्रभावित हुने प्रमुख खाद्यान्न।",
     "banana": "केरा (Banana)",
     "bananaDesc": "Musa acuminata — पानामा ओइलाउने र सिगाटोका रोग लाग्ने फलफूल बाली।",
     "chilli": "खुर्सानी (Chilli)",

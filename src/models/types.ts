@@ -1,4 +1,4 @@
-export type CropId = 'tomato' | 'potato' | 'maize' | 'rice' | 'banana' | 'chilli';
+export type CropId = 'tomato' | 'potato' | 'maize' | 'banana' | 'chilli';
 
 export type ConfidenceLevel = 'High' | 'Moderate' | 'Low';
 
