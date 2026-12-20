@@ -127,7 +127,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "h-8 px-3.5 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap",
-                  active ? "bg-ink text-white" : "text-ink-2 hover:text-ink hover:bg-subtle"
+                  active ? "bg-brand text-white" : "text-ink-2 hover:text-ink hover:bg-subtle"
                 )}
               >
                 {item.label}
@@ -193,6 +193,8 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
 
 function BottomNav({ view, setView }: { view: View; setView: SetView }) {
   const { t } = useTranslation();
+  // The story homepage is dark (forest and lime); match it there so the bar doesn't look pasted on.
+  const dark = view === "home";
   const all = getNavItems(t);
   const pick = (id: View) => all.find((i) => i.id === id)!;
   const left = [pick("home"), pick("dashboard")];
@@ -207,8 +209,8 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
         aria-current={active ? "page" : undefined}
         className="flex-1 flex flex-col items-center justify-center gap-1 h-full min-w-0"
       >
-        <Icon size={21} strokeWidth={active ? 2.3 : 1.8} className={active ? "text-ink" : "text-ink-3"} />
-        <span className={cn("text-[10.5px] font-medium truncate max-w-full px-1", active ? "text-ink" : "text-ink-3")}>
+        <Icon size={21} strokeWidth={active ? 2.3 : 1.8} className={dark ? (active ? "text-lime" : "text-ivory/60") : active ? "text-brand" : "text-ink-3"} />
+        <span className={cn("text-[10.5px] font-medium truncate max-w-full px-1", dark ? (active ? "text-lime" : "text-ivory/60") : active ? "text-brand" : "text-ink-3")}>
           {item.label}
         </span>
       </button>
@@ -217,7 +219,7 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
 
   return (
     <nav
-      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-canvas/90 backdrop-blur-xl border-t border-line/80"
+      className={cn("lg:hidden fixed bottom-0 inset-x-0 z-50 backdrop-blur-xl border-t", dark ? "bg-forest/85 border-white/10" : "bg-canvas/90 border-line/80")}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Quick navigation"
     >
@@ -228,8 +230,8 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
             onClick={() => setView("scan")}
             aria-label={t.nav.scan}
             className={cn(
-              "w-14 h-14 -mt-6 rounded-2xl flex items-center justify-center text-white shadow-lift ring-4 ring-canvas transition-transform active:scale-95",
-              isActive(view, "scan") ? "bg-brand-strong" : "bg-brand"
+              "w-14 h-14 -mt-6 rounded-2xl flex items-center justify-center shadow-lift ring-4 transition-transform active:scale-95",
+              dark ? "bg-lime text-forest ring-forest" : cn("text-white ring-canvas", isActive(view, "scan") ? "bg-brand-strong" : "bg-brand")
             )}
           >
             <Camera size={24} />
@@ -277,7 +279,7 @@ function ScanRow({ scan, onClick }: { scan: ScanItem; onClick: () => void }) {
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-semibold text-ink truncate">{shortDiseaseName(scan.diseaseName, scan.cropName)}</p>
         <p className="text-[13px] text-ink-3 truncate">
-          {scan.cropName} · {date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          {scan.cropName.replace(/\s*\(.*\)/, "")} · {date.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
           {" · "}
           {confidenceWords(scan.confidence, scan.fullResult?.uncertainty?.isUncertain)}
         </p>
@@ -348,7 +350,7 @@ function DashboardView({
 
         <div className="grid grid-cols-2 md:grid-cols-1 gap-4">
           <button onClick={() => setView("diary")} className="text-left">
-            <Card className="h-full p-5 hover:border-ink/25 transition-colors">
+            <Card className="h-full p-5 hover:border-brand/40 transition-colors">
               <div className="flex items-center justify-between">
                 <CalendarClock size={20} className="text-ink-2" />
                 {dueCount > 0 && <Pill tone="warn" dot>{dueCount} due</Pill>}
@@ -358,7 +360,7 @@ function DashboardView({
             </Card>
           </button>
           <button onClick={() => setView("agrichat")} className="text-left">
-            <Card className="h-full p-5 hover:border-ink/25 transition-colors">
+            <Card className="h-full p-5 hover:border-brand/40 transition-colors">
               <MessageSquare size={20} className="text-ink-2" />
               <p className="mt-6 font-semibold text-ink">Ask AgriChat</p>
               <p className="text-[13px] text-ink-2">Questions about symptoms & care</p>
@@ -374,10 +376,10 @@ function DashboardView({
             <button
               key={c.id}
               onClick={() => onPickCrop(c.id)}
-              className="shrink-0 flex items-center gap-2.5 h-12 pl-2 pr-4 rounded-full bg-surface border border-line hover:border-ink/30 transition-colors"
+              className="shrink-0 flex items-center gap-2.5 h-12 pl-2 pr-4 rounded-full bg-surface border border-line hover:border-brand/40 transition-colors"
             >
               <span className="w-8 h-8 rounded-full bg-subtle flex items-center justify-center text-lg">{c.icon}</span>
-              <span className="text-sm font-semibold text-ink">{cropLabel(t, c.id, c.name)}</span>
+              <span className="text-sm font-semibold text-ink">{cropLabel(t, c.id, c.name).replace(/\s*\(.*\)/, "")}</span>
             </button>
           ))}
         </div>
@@ -447,7 +449,8 @@ function ScanView({
 
   // Check the chosen photo right away (cheap, on-device) so problems are shown before analysis starts.
   useEffect(() => {
-    if (!selectedImage) { setGuidance(null); return; }
+    // Built-in sample leaves are known-good; don't warn about their (small) size.
+    if (!selectedImage || selectedImage.startsWith("/samples/")) { setGuidance(null); return; }
     let cancelled = false;
     validateImageQuality(selectedImage)
       .then((status) => { if (!cancelled) setGuidance(describePhotoQuality(status, getPhotoGuidanceCopy(locale))); })
@@ -474,10 +477,11 @@ function ScanView({
   };
 
   const samples = [
-    { name: "Tomato", note: "Early blight", crop: "tomato" as CropId, url: "/samples/tomato_sample.jpg" },
+    { name: "Tomato", note: "Late blight", crop: "tomato" as CropId, url: "/samples/tomato_sample.jpg" },
     { name: "Potato", note: "Early blight", crop: "potato" as CropId, url: "/samples/potato_sample.jpg" },
     { name: "Chilli", note: "Bacterial spot", crop: "chilli" as CropId, url: "/samples/chilli_sample.jpg" },
     { name: "Maize", note: "Northern leaf blight", crop: "maize" as CropId, url: "/samples/maize_sample.jpg" },
+    { name: "Banana", note: "Black Sigatoka", crop: "banana" as CropId, url: "/samples/banana_sample.jpg" },
   ];
 
   const tips = [
@@ -508,7 +512,7 @@ function ScanView({
             )
           )}
         </div>
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {CROPS_DATA.map((c) => {
             const selected = selectedCropId === c.id;
             return (
@@ -521,8 +525,8 @@ function ScanView({
                 className={cn(
                   "relative flex flex-col items-center gap-1.5 py-3 px-1 rounded-2xl border text-center transition-all",
                   !c.supported && "border-dashed border-line-strong/70 opacity-45 cursor-not-allowed",
-                  c.supported && !selected && "bg-surface border-line hover:border-ink/30",
-                  selected && "bg-ink border-ink text-white shadow-soft"
+                  c.supported && !selected && "bg-surface border-line hover:border-brand/40",
+                  selected && "bg-brand border-brand text-white shadow-soft"
                 )}
               >
                 <span className="text-2xl leading-none">{c.icon}</span>
@@ -592,7 +596,7 @@ function ScanView({
             onDrop={(e) => { e.preventDefault(); setDragging(false); readFile(e.dataTransfer.files?.[0]); }}
             className={cn(
               "rounded-3xl border-2 border-dashed flex flex-col items-center justify-center text-center px-6 py-12 transition-colors",
-              dragging ? "border-brand bg-brand-soft/60" : "border-line-strong bg-surface hover:border-ink/30"
+              dragging ? "border-brand bg-brand-soft/60" : "border-line-strong bg-surface hover:border-brand/40"
             )}
           >
             <span className="w-14 h-14 rounded-2xl bg-brand-soft text-brand flex items-center justify-center mb-4">
@@ -618,7 +622,6 @@ function ScanView({
           ref={fileRef}
           type="file"
           accept="image/*"
-          capture="environment"
           className="hidden"
           onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ""; }}
         />
@@ -651,7 +654,7 @@ function ScanView({
       {/* Demo samples */}
       <section className="mb-8">
         <Eyebrow className="mb-3">{t.scan.orSelectDemo}</Eyebrow>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {samples.map((s) => {
             const selected = selectedImage === s.url;
             return (
@@ -661,12 +664,12 @@ function ScanView({
                 onClick={() => { onSelectCrop(s.crop); onImageSelected(s.url); setFileError(null); }}
                 className={cn(
                   "flex items-center gap-2.5 p-2 rounded-2xl border text-left transition-colors",
-                  selected ? "border-ink bg-surface" : "border-line bg-surface hover:border-ink/30"
+                  selected ? "border-brand bg-brand-soft/60 ring-1 ring-brand" : "border-line bg-surface hover:border-brand/40"
                 )}
               >
                 <img src={s.url} alt={`${s.name} sample`} className="w-11 h-11 rounded-xl object-cover shrink-0" />
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold text-ink truncate">{s.name}</span>
+                  <span className="block text-[13px] font-semibold text-ink truncate">{cropLabel(t, s.crop, s.name).replace(/\s*\(.*\)/, "")}</span>
                   <span className="block text-[11px] text-ink-3 truncate">{s.note}</span>
                 </span>
               </button>
@@ -678,7 +681,6 @@ function ScanView({
       <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:static z-10">
         <Button
           size="lg"
-          variant="dark"
           className="w-full shadow-lift lg:shadow-none disabled:opacity-100 disabled:bg-subtle disabled:text-ink-3 disabled:shadow-none disabled:border disabled:border-line"
           disabled={!selectedImage}
           onClick={onStartAnalysis}
@@ -708,7 +710,7 @@ function StepLabel({ n, label }: { n: number; label: string }) {
   const text = label.replace(/^(Step\s*\d+\s*:\s*)/i, "");
   return (
     <div className="flex items-center gap-2.5 mb-3">
-      <span className="w-6 h-6 rounded-full bg-ink text-white text-[11px] font-bold flex items-center justify-center">{n}</span>
+      <span className="w-6 h-6 rounded-full bg-brand text-white text-[11px] font-bold flex items-center justify-center">{n}</span>
       <span className="text-sm font-semibold text-ink">{text}</span>
     </div>
   );
@@ -717,13 +719,16 @@ function StepLabel({ n, label }: { n: number; label: string }) {
 /* ---------------------------------------------------------
    ANALYSIS VIEW
 --------------------------------------------------------- */
-const INITIAL_STAGES: PipelineStageStatus[] = [
-  { id: "quality", name: "1. Image Quality Inspection", modelName: "Quality Check", description: "Verifying lighting, focus, and leaf contrast...", status: "idle", durationMs: 120 },
-  { id: "detection", name: "2. YOLO Leaf Detection & ROI", modelName: "YOLO-Ready Detector", description: "Scanning image frame to detect leaf bounding box geometry...", status: "idle", durationMs: 80 },
-  { id: "segmentation", name: "3. SAM Leaf Segmentation", modelName: "SAM-Ready Segmenter", description: "Isolating leaf margins and suppressing background soil/shadows...", status: "idle", durationMs: 90 },
-  { id: "onnx", name: "4. MobileNetV3 Disease Classification", modelName: "best_tomato_mobilenetv3_v2.pth", description: "Evaluating Float32 tensor [1, 3, 224, 224] via client-side WASM runtime...", status: "idle", durationMs: 450 },
-  { id: "lime", name: "5. LIME Visual Explainability", modelName: "LIME Attribution Engine", description: "Computing superpixel feature importance heatmaps...", status: "idle", durationMs: 110 },
-];
+/** Placeholder stages shown until the pipeline reports real ones; kept crop-neutral so no other crop's model name flashes up. */
+function initialStages(cropName: string): PipelineStageStatus[] {
+  return [
+    { id: "quality", name: "1. Photo quality and leaf check", modelName: "Quality check", description: "Checking light, focus and that the photo shows a leaf...", status: "idle", durationMs: 0 },
+    { id: "detection", name: "2. Leaf detection", modelName: "YOLO11n leaf detector", description: "Finding the leaf in the photo...", status: "idle", durationMs: 0 },
+    { id: "segmentation", name: "3. Leaf segmentation", modelName: "MobileSAM (optional)", description: "Separating the leaf from the background...", status: "idle", durationMs: 0 },
+    { id: "onnx", name: `4. ${cropName} disease check`, modelName: `${cropName} classifier`, description: "Comparing the leaf with known diseases...", status: "idle", durationMs: 0 },
+    { id: "lime", name: "5. Explainability (Grad-CAM / LIME)", modelName: "Heatmap", description: "Showing which parts of the leaf the AI looked at...", status: "idle", durationMs: 0 },
+  ];
+}
 
 function AnalysisView({
   selectedImage, cropId, onDone, onCancel,
@@ -734,7 +739,7 @@ function AnalysisView({
   onCancel: () => void;
 }) {
   const crop = getCropById(cropId);
-  const [stages, setStages] = useState<PipelineStageStatus[]>(INITIAL_STAGES);
+  const [stages, setStages] = useState<PipelineStageStatus[]>(() => initialStages(crop.name));
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -745,7 +750,7 @@ function AnalysisView({
   useEffect(() => {
     let isSubscribed = true;
     let doneTimer: ReturnType<typeof setTimeout> | undefined;
-    setStages(INITIAL_STAGES);
+    setStages(initialStages(getCropById(cropId).name));
 
     analyzeLeafPipeline(selectedImage, cropId, (updatedStage) => {
       if (!isSubscribed) return;
@@ -912,7 +917,7 @@ function HistoryView({
                 onClick={() => setFilter(id)}
                 className={cn(
                   "h-8 px-4 rounded-full text-[13px] font-medium transition-colors",
-                  filter === id ? "bg-ink text-white" : "text-ink-2 hover:text-ink"
+                  filter === id ? "bg-brand text-white" : "text-ink-2 hover:text-ink"
                 )}
               >
                 {label}
@@ -1055,7 +1060,7 @@ function AgriVisionAppContent() {
             result={latestResult}
             setView={setView}
             onAskAgriChat={(res) => {
-              setChatInitialPrompt(`What should I check and do for ${res.disease.name} on ${res.crop.name}?`);
+              setChatInitialPrompt(`What should I check and do about ${res.disease.name}?`);
               setView("agrichat");
             }}
             onCreateCarePlan={(res) => {

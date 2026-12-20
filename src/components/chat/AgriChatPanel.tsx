@@ -199,7 +199,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
                   key={qp}
                   type="button"
                   onClick={() => handleSend(qp)}
-                  className="px-4 py-2.5 rounded-2xl text-[13px] font-medium bg-surface hover:border-ink/30 text-ink border border-line transition-colors text-left"
+                  className="px-4 py-2.5 rounded-2xl text-[13px] font-medium bg-surface hover:border-brand/40 text-ink border border-line transition-colors text-left"
                 >
                   {qp}
                 </button>
@@ -215,7 +215,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
               <div
                 className={`max-w-[85%] rounded-3xl px-4 py-3 space-y-2 ${
                   msg.role === 'user'
-                    ? 'bg-ink text-white rounded-br-lg'
+                    ? 'bg-brand text-white rounded-br-lg'
                     : 'bg-subtle text-ink rounded-bl-lg'
                 }`}
               >

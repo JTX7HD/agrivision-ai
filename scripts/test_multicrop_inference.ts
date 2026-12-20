@@ -238,7 +238,7 @@ async function runMultiCropInferenceTests() {
   // --------------------------------------------------------------------------
   console.log('--- 5. MODEL ROUTING & ISOLATION SAFETY ---');
 
-  assert(potatoAdapter.expectedModelPath === '/models/potato_disease.onnx', 'Potato adapter targets /models/potato_disease.onnx');
+  assert(potatoAdapter.expectedModelPath === '/models/potato_field_mixed_gradcam.onnx', 'Potato adapter targets the shipped field model');
   assert(chilliAdapter.expectedModelPath === '/models/chilli_disease.onnx', 'Chilli adapter targets /models/chilli_disease.onnx');
 
   // Verify non-installed models throw CropModelUnavailableError

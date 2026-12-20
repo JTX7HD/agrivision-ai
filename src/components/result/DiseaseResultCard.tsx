@@ -334,7 +334,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
           <ol className="space-y-3">
             {disease.generalManagement.map((action, idx) => (
               <li key={idx} className="flex items-start gap-4">
-                <span className="w-7 h-7 rounded-full bg-ink text-white text-[12px] font-bold flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 rounded-full bg-brand text-white text-[12px] font-bold flex items-center justify-center shrink-0">
                   {idx + 1}
                 </span>
                 <span className="text-[15px] leading-relaxed text-ink pt-0.5">{action}</span>
@@ -506,7 +506,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
                       </div>
                       <div className="h-1.5 rounded-full bg-subtle overflow-hidden">
                         <div
-                          className={cn('h-full rounded-full', idx === 0 ? 'bg-ink' : 'bg-line-strong')}
+                          className={cn('h-full rounded-full', idx === 0 ? 'bg-brand' : 'bg-line-strong')}
                           style={{ width: `${Math.min(100, Math.max(0, item.probability))}%` }}
                         />
                       </div>
@@ -679,7 +679,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
 
       {/* 8. Navigation */}
       <div className="flex flex-col sm:flex-row gap-2.5 pt-3">
-        <Button size="lg" variant="dark" className="sm:flex-1" onClick={onScanAnother}>
+        <Button size="lg" className="sm:flex-1" onClick={onScanAnother}>
           <Camera size={18} /> {t.results.analyzeAnother}
         </Button>
         <Button size="lg" variant="ghost" onClick={onGoToDashboard}>

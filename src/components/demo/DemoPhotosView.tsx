@@ -121,7 +121,7 @@ function Gallery({ onPick }: { onPick: (photo: DemoPhoto) => void }) {
             onClick={() => setCrop(f.id)}
             className={cn(
               'h-9 px-4 rounded-full border text-[13px] font-semibold transition-colors',
-              crop === f.id ? 'bg-ink border-ink text-white' : 'bg-surface border-line text-ink-2 hover:border-ink/30'
+              crop === f.id ? 'bg-brand border-brand text-white' : 'bg-surface border-line text-ink-2 hover:border-brand/40'
             )}
           >
             {f.label}
@@ -136,7 +136,7 @@ function Gallery({ onPick }: { onPick: (photo: DemoPhoto) => void }) {
             key={p.url}
             type="button"
             onClick={() => onPick(p)}
-            className="group text-left rounded-2xl border border-line bg-surface overflow-hidden hover:border-ink/30 transition-colors"
+            className="group text-left rounded-2xl border border-line bg-surface overflow-hidden hover:border-brand/40 transition-colors"
           >
             <div className="relative aspect-square bg-subtle">
               <img src={p.url} alt={`${p.answer} (${p.crop})`} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
