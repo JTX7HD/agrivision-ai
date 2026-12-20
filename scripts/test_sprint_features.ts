@@ -52,7 +52,7 @@ async function runSprintVerification() {
   assert(potatoAdapter.supportedClasses[0].className === 'Potato__Early_Blight', 'Potato class 0 is Early Blight');
   assert(potatoAdapter.supportedClasses[1].className === 'Potato__Healthy_Leaf', 'Potato class 1 is Healthy');
   assert(potatoAdapter.supportedClasses[2].className === 'Potato__Late_Blight', 'Potato class 2 is Late Blight');
-  assert(potatoAdapter.expectedModelPath === '/models/potato_disease.onnx', 'Potato expected model path configured correctly');
+  assert(potatoAdapter.expectedModelPath === '/models/potato_field_mixed_gradcam.onnx', 'Potato expected model path configured correctly');
 
   // Chilli Adapter
   const chilliAdapter = new ChilliClassifierAdapter();
@@ -71,7 +71,7 @@ async function runSprintVerification() {
   // Maize Adapter
   const maizeAdapter = new MaizeClassifierAdapter();
   assert(maizeAdapter.cropId === 'maize', 'Maize adapter cropId is "maize"');
-  assert(maizeAdapter.supportedClasses.length === 4, 'Maize adapter supports exactly 4 classes');
+  assert(maizeAdapter.supportedClasses.length === 6, 'Maize adapter supports exactly 6 classes');
 
   // Model Routing & Cross-Routing Guard
   const dispatcher = new MultiCropDiseaseClassifier();

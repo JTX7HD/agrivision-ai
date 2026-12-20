@@ -15,7 +15,7 @@ const RATE_LIMIT_MAX = 20;
 const MAX_TRACKED_IPS = 1000;
 const ipRequests = new Map<string, number[]>();
 
-const ALLOWED_CROPS = new Set(['tomato', 'potato', 'maize', 'rice', 'banana', 'chilli']);
+const ALLOWED_CROPS = new Set(['tomato', 'potato', 'maize', 'banana', 'chilli']);
 
 function sanitizeShortText(val: unknown, maxLen = 120): string {
   if (typeof val !== 'string') return '';

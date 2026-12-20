@@ -27,7 +27,7 @@ export function Loader({ pctRef }: { pctRef: React.RefObject<HTMLSpanElement | n
 export function Nav({ go, onScan }: { go: Go; onScan: () => void }) {
   return (
     <nav className="top" aria-label="Main">
-      <a className="logo" {...link(go, 'hero')}>{LEAF_ICON(26)}AgriVision</a>
+      <a className="logo" {...link(go, 'hero')}>{LEAF_ICON(26)}AgriVision AI</a>
       <div className="links">
         <a {...link(go, 'crops')}>Crops</a>
         <a {...link(go, 'find')}>How the AI works</a>

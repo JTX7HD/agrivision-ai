@@ -134,7 +134,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
             <button
               type="button"
               onClick={() => onCreateFromScan(latestScan, activePlantId || undefined)}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-surface border border-line text-ink text-[13px] font-semibold hover:border-ink/30 max-w-full"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-surface border border-line text-ink text-[13px] font-semibold hover:border-brand/40 max-w-full"
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span className="truncate">Add latest scan · {latestScan.disease.name}</span>
@@ -201,7 +201,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
               type="submit"
               className="h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
             >
-              Save Profile
+              Save plant
             </button>
           </div>
         </form>
@@ -222,8 +222,8 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                 onClick={() => onSelectPlant(p.id)}
                 className={`h-10 px-4 rounded-full text-[13px] font-semibold border transition-colors ${
                   p.id === activePlantId
-                    ? 'bg-ink text-white border-ink'
-                    : 'bg-surface text-ink border-line hover:border-ink/30'
+                    ? 'bg-brand border-brand text-white'
+                    : 'bg-surface text-ink border-line hover:border-brand/40'
                 }`}
               >
                 {p.name} · <span className="opacity-75 capitalize">{p.cropId}</span>
@@ -237,7 +237,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
               <div className="space-y-4">
                 <h2 className="text-base font-bold text-ink flex items-center gap-2">
                   <CalendarClock className="w-4 h-4 text-brand" />
-                  <span>Care Plans for {activePlant.name}</span>
+                  <span>Care plans for {activePlant.name}</span>
                 </h2>
                 {plantPlans.length === 0 ? (
                   <div className="rounded-3xl border border-line bg-surface p-5 text-sm text-ink-2">
@@ -306,7 +306,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => onUpdateReminder(cp.id, cp.reminderIntervalDays)}
-                              className="h-8 px-3 rounded-lg bg-ink text-[12px] font-semibold text-white"
+                              className="h-8 px-3 rounded-lg bg-brand text-[12px] font-semibold text-white hover:bg-brand-strong"
                             >
                               Checked today, remind me again in {cp.reminderIntervalDays}d
                             </button>
@@ -323,7 +323,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                                 onClick={() => onUpdateReminder(cp.id, d)}
                                 className={`h-7 px-2.5 rounded-lg border text-[12px] font-semibold ${
                                   cp.reminderIntervalDays === d
-                                    ? 'bg-ink text-white border-ink'
+                                    ? 'bg-brand border-brand text-white'
                                     : 'bg-surface text-ink border-line'
                                 }`}
                               >
@@ -342,7 +342,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
               <div className="space-y-4">
                 <h2 className="text-base font-bold text-ink flex items-center gap-2">
                   <Camera className="w-4 h-4 text-brand" />
-                  <span>Follow-Up Diary &amp; Photo Comparison</span>
+                  <span>Follow-ups and photo comparison</span>
                 </h2>
 
                 {/* Log Follow-up Form */}
@@ -365,7 +365,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                     type="submit"
                     className="h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
                   >
-                    Save Diary Entry
+                    Save follow-up
                   </button>
                 </form>
 
@@ -374,7 +374,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                   <div className="rounded-3xl border border-line bg-surface p-5 space-y-3">
                     <div className="flex items-center gap-2 text-sm font-bold text-ink">
                       <ArrowLeftRight className="w-4 h-4 text-brand" />
-                      <span>Side-by-Side Follow-Up Comparison</span>
+                      <span>Compare two follow-ups side by side</span>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       {[

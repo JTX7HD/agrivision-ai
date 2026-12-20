@@ -264,7 +264,7 @@ function InstallCard({ c }: { c: OfflineCopy }) {
                 <ol className="mt-3 space-y-1.5 text-[13.5px] text-ink-2">
                   {c.installIos.map((step, i) => (
                     <li key={step} className="flex gap-2 items-start">
-                      <span className="w-5 h-5 rounded-full bg-ink text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                      <span className="w-5 h-5 rounded-full bg-brand text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                       <span className="inline-flex items-center gap-1.5">{step}{i === 0 && <Share size={14} className="text-ink-3" />}</span>
                     </li>
                   ))}

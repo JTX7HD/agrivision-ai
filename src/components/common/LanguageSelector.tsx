@@ -69,7 +69,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ className = 
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label={`Select interface language. Currently selected: ${currentLanguage.name}`}
-        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-line bg-surface text-[13px] font-medium text-ink hover:border-ink/30 transition-colors"
+        className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-line bg-surface text-[13px] font-medium text-ink hover:border-brand/30 transition-colors"
       >
         <Globe className="w-4 h-4 text-ink-2 shrink-0" />
         <span className="max-w-[88px] truncate">{currentLanguage.nativeName}</span>
