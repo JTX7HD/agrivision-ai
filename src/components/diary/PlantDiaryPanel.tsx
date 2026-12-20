@@ -1,8 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Plus, CheckSquare, Square, CalendarClock,
-  Camera, ArrowLeftRight, AlertTriangle, CheckCircle2
-} from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Plus, CheckCircle2, Circle, Camera, AlertTriangle, CalendarPlus, X, Leaf } from 'lucide-react';
 import type { CropId, FullAnalysisResult } from '../../models/types';
 import { CROPS_DATA } from '../../data/cropsData';
 import { downloadReminderIcs, getReminderStatus, type CarePlan, type DiaryEntry, type PlantProfile } from '../../services/diary/plantDiaryService';
@@ -22,6 +19,37 @@ interface PlantDiaryPanelProps {
   onAddDiaryEntry: (data: { plantId: string; photoUrl: string; notes: string }) => void;
 }
 
+const SUPPORTED_CROPS = CROPS_DATA.filter((c) => c.supported);
+const cropName = (id: string) => (SUPPORTED_CROPS.find((c) => c.id === id)?.name ?? id).replace(/\s*\(.*\)/, '');
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+/** Shrinks a photo to at most 640 px so the diary fits in the phone's storage. */
+function readPhoto(file: File, done: (dataUrl: string) => void) {
+  const reader = new FileReader();
+  reader.onloadend = () => {
+    if (typeof reader.result !== 'string') return;
+    const raw = reader.result;
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return done(raw);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      done(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => done(raw);
+    img.src = raw;
+  };
+  reader.readAsDataURL(file);
+}
+
+const card = 'rounded-3xl border border-line bg-surface p-5 sm:p-6';
+const btnPrimary = 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong disabled:opacity-40';
+const btnSecondary = 'inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl bg-surface border border-line text-ink text-[13px] font-semibold hover:border-brand/40';
+
 export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   profiles,
   carePlans,
@@ -36,408 +64,320 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   onUpdateReminder,
   onAddDiaryEntry
 }) => {
+  const [showNewForm, setShowNewForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newCrop, setNewCrop] = useState<CropId>('tomato');
-  const [newLocation, setNewLocation] = useState('');
-  const [showNewForm, setShowNewForm] = useState(profiles.length === 0);
-
-  const [followUpNotes, setFollowUpNotes] = useState('');
-  const [followUpPhoto, setFollowUpPhoto] = useState<string>('');
-  const [compareLeftId, setCompareLeftId] = useState<string>('');
-  const [compareRightId, setCompareRightId] = useState<string>('');
+  const [photo, setPhoto] = useState('');
+  const [note, setNote] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const activePlantId = selectedPlantId && profiles.some((p) => p.id === selectedPlantId)
     ? selectedPlantId
     : profiles[0]?.id || null;
-
   const activePlant = profiles.find((p) => p.id === activePlantId) || null;
-  const plantPlans = carePlans.filter((cp) => cp.plantId === activePlantId);
+  // Plans and entries are stored newest first.
+  const plans = carePlans.filter((cp) => cp.plantId === activePlantId);
+  const plan = plans[0];
+  const olderPlans = plans.slice(1);
   const plantEntries = entries.filter((e) => e.plantId === activePlantId);
+  const withPhotos = plantEntries.filter((e) => e.photoUrl);
+  const first = withPhotos[withPhotos.length - 1];
+  const latest = withPhotos[0];
 
-  const entryIdsKey = plantEntries.map((e) => e.id).join(',');
-  useEffect(() => {
-    const ids = entryIdsKey ? entryIdsKey.split(',') : [];
-    if (ids.length >= 2) {
-      setCompareLeftId((prev) => (ids.includes(prev) ? prev : ids[ids.length - 1]));
-      setCompareRightId((prev) => (ids.includes(prev) ? prev : ids[0]));
-    } else {
-      setCompareLeftId('');
-      setCompareRightId('');
-    }
-  }, [activePlantId, entryIdsKey]);
+  const latestScanSaved = Boolean(latestScan && entries.some((e) => e.scanId && e.scanId === latestScan.scanId));
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (typeof reader.result !== 'string') return;
-      const rawDataUrl = reader.result;
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 640;
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          setFollowUpPhoto(canvas.toDataURL('image/jpeg', 0.78));
-        } else {
-          setFollowUpPhoto(rawDataUrl);
-        }
-      };
-      img.onerror = () => setFollowUpPhoto(rawDataUrl);
-      img.src = rawDataUrl;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleCreateProfile = (e: React.FormEvent) => {
+  const createPlant = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    const created = onCreateProfile({ name: newName, cropId: newCrop, location: newLocation, notes: '' });
+    const created = onCreateProfile({ name: newName.trim(), cropId: newCrop, location: '', notes: '' });
     onSelectPlant(created.id);
     setNewName('');
-    setNewLocation('');
     setShowNewForm(false);
   };
 
-  const handleAddFollowUp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activePlantId || (!followUpPhoto && !followUpNotes.trim())) return;
-    onAddDiaryEntry({
-      plantId: activePlantId,
-      photoUrl: followUpPhoto || plantEntries[0]?.photoUrl || '',
-      notes: followUpNotes || 'Follow-up observation logged.'
-    });
-    setFollowUpNotes('');
-    setFollowUpPhoto('');
+  const saveFollowUp = () => {
+    if (!activePlantId || (!photo && !note.trim())) return;
+    onAddDiaryEntry({ plantId: activePlantId, photoUrl: photo, notes: note.trim() || 'Follow-up photo' });
+    setPhoto('');
+    setNote('');
   };
 
-  const leftEntry = plantEntries.find((e) => e.id === compareLeftId);
-  const rightEntry = plantEntries.find((e) => e.id === compareRightId);
+  const newPlantForm = (
+    <form onSubmit={createPlant} className={`${card} space-y-4`}>
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold text-ink">New plant</h2>
+        {profiles.length > 0 && (
+          <button type="button" onClick={() => setShowNewForm(false)} aria-label="Close" className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:bg-subtle">
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+      <input
+        type="text"
+        required
+        autoFocus
+        placeholder="Name, e.g. Tomatoes by the well"
+        value={newName}
+        onChange={(e) => setNewName(e.target.value)}
+        className="w-full h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+      />
+      <div className="flex flex-wrap gap-2">
+        {SUPPORTED_CROPS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setNewCrop(c.id)}
+            className={`h-9 px-3.5 rounded-full text-[13px] font-semibold border transition-colors ${
+              newCrop === c.id ? 'bg-brand border-brand text-white' : 'bg-surface border-line text-ink hover:border-brand/40'
+            }`}
+          >
+            {cropName(c.id)}
+          </button>
+        ))}
+      </div>
+      <button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>Save plant</button>
+    </form>
+  );
 
   return (
-    <div className="max-w-5xl mx-auto px-5 pt-8 sm:pt-12 space-y-6 animate-fade-up">
-      {/* Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4 mb-2">
-        <div className="min-w-0 max-w-2xl">
+    <div className="max-w-2xl mx-auto px-5 pt-8 sm:pt-12 space-y-5 animate-fade-up">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-[28px] sm:text-[34px] leading-[1.1] font-bold text-ink">Plant diary</h1>
-          <p className="mt-2 text-[15px] text-ink-2">
-            Track each plant or plot, tick off care steps, and compare photos over time to see if it is getting better.
-          </p>
+          <p className="mt-2 text-[15px] text-ink-2">Follow each plant's care steps and see if it is getting better.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {latestScan && (
-            <button
-              type="button"
-              onClick={() => onCreateFromScan(latestScan, activePlantId || undefined)}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-surface border border-line text-ink text-[13px] font-semibold hover:border-brand/40 max-w-full"
-            >
-              <Plus className="w-4 h-4 shrink-0" />
-              <span className="truncate">Add latest scan · {latestScan.disease.name}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setShowNewForm((s) => !s)}
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New plant</span>
+        {profiles.length > 0 && !showNewForm && (
+          <button type="button" onClick={() => setShowNewForm(true)} className={btnSecondary}>
+            <Plus className="w-4 h-4" /> New plant
           </button>
-        </div>
+        )}
       </header>
 
-      {/* Storage Warning */}
       {storageError && (
-        <div className="rounded-xl border border-transparent bg-warn-soft p-3 text-sm text-warn flex items-center gap-2">
+        <div className="rounded-xl bg-warn-soft p-3 text-sm text-warn flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{storageError}</span>
         </div>
       )}
 
-      {/* Create Plant Profile Form */}
-      {showNewForm && (
-        <form onSubmit={handleCreateProfile} className="rounded-3xl border border-line bg-surface p-5 sm:p-6 space-y-4">
-          <h2 className="text-base font-bold text-ink">New plant</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input
-              type="text"
-              required
-              placeholder="Plant / Plot Name (e.g. Bed A Tomato)"
-              value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              className="h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
-            />
-            <select
-              value={newCrop}
-              onChange={(e) => setNewCrop(e.target.value as CropId)}
-              className="h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
-            >
-              {CROPS_DATA.filter((c) => c.supported).map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            <input
-              type="text"
-              placeholder="Location (e.g. North Greenhouse)"
-              value={newLocation}
-              onChange={(e) => setNewLocation(e.target.value)}
-              className="h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowNewForm(false)}
-              className="h-10 px-4 rounded-xl text-[13px] font-medium text-ink-2 hover:bg-subtle"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
-            >
-              Save plant
-            </button>
-          </div>
-        </form>
+      {latestScan && !latestScanSaved && (
+        <button
+          type="button"
+          onClick={() => onCreateFromScan(latestScan, activePlantId || undefined)}
+          className="w-full flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 pr-4 text-left hover:border-brand/40"
+        >
+          <img src={latestScan.imageUrl} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] text-ink-3">Latest scan</span>
+            <span className="block text-sm font-semibold text-ink truncate">{latestScan.disease.name}</span>
+          </span>
+          <span className="text-[13px] font-semibold text-brand shrink-0">
+            {activePlant ? `Add to ${activePlant.name}` : 'Start care plan'}
+          </span>
+        </button>
       )}
 
-      {/* Profile Selector Tabs */}
-      {profiles.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line-strong p-10 text-center text-sm text-ink-2">
-          No plants yet. Add one above, or tap &ldquo;Start care plan&rdquo; after checking a leaf.
+      {(showNewForm || profiles.length === 0) && newPlantForm}
+
+      {profiles.length === 0 && !latestScan && (
+        <p className="text-center text-sm text-ink-2">Or check a leaf first, then tap &ldquo;Start care plan&rdquo; on the result.</p>
+      )}
+
+      {profiles.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+          {profiles.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => onSelectPlant(p.id)}
+              className={`h-9 px-4 rounded-full text-[13px] font-semibold border whitespace-nowrap transition-colors ${
+                p.id === activePlantId ? 'bg-brand border-brand text-white' : 'bg-surface text-ink border-line hover:border-brand/40'
+              }`}
+            >
+              {p.name}
+            </button>
+          ))}
         </div>
-      ) : (
-        <div className="space-y-6">
-          <div className="flex flex-wrap gap-2">
-            {profiles.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => onSelectPlant(p.id)}
-                className={`h-10 px-4 rounded-full text-[13px] font-semibold border transition-colors ${
-                  p.id === activePlantId
-                    ? 'bg-brand border-brand text-white'
-                    : 'bg-surface text-ink border-line hover:border-brand/40'
-                }`}
-              >
-                {p.name} · <span className="opacity-75 capitalize">{p.cropId}</span>
-              </button>
-            ))}
-          </div>
+      )}
 
-          {activePlant && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Care Plans Column */}
-              <div className="space-y-4">
-                <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                  <CalendarClock className="w-4 h-4 text-brand" />
-                  <span>Care plans for {activePlant.name}</span>
-                </h2>
-                {plantPlans.length === 0 ? (
-                  <div className="rounded-3xl border border-line bg-surface p-5 text-sm text-ink-2">
-                    No care plan for this plant yet. Check a leaf and tap &ldquo;Start care plan&rdquo; to add guided steps.
-                  </div>
-                ) : (
-                  plantPlans.map((cp) => {
-                    const reminder = getReminderStatus(cp.nextCheckAt);
-                    return (
-                      <div key={cp.id} className="rounded-3xl border border-line bg-surface p-5 sm:p-6 space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-                          <div>
-                            <h3 className="text-sm font-bold text-ink">{cp.diseaseName}</h3>
-                            <p className="text-[11px] text-ink-2">
-                              Created {new Date(cp.createdAt).toLocaleDateString()}
-                            </p>
-                          </div>
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                              reminder.isDue
-                                ? 'bg-warn-soft text-warn border-transparent'
-                                : 'bg-brand-soft text-brand-ink border-transparent'
-                            }`}
-                          >
-                            {reminder.label}
-                          </span>
-                        </div>
-
-                        {cp.isUncertain && (
-                          <div className="p-2.5 rounded-xl bg-warn-soft text-[12px] text-warn flex items-start gap-2">
-                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                            <span>Linked scan was flagged uncertain. Prioritize re-imaging or expert review before chemical action.</span>
-                          </div>
-                        )}
-
-                        <ul className="space-y-2">
-                          {cp.tasks.map((task) => (
-                            <li key={task.id}>
-                              <button
-                                type="button"
-                                onClick={() => onToggleTask(cp.id, task.id)}
-                                className="w-full text-left flex items-start gap-3 text-sm text-ink py-1"
-                              >
-                                {task.completed ? (
-                                  <CheckSquare className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-                                ) : (
-                                  <Square className="w-4 h-4 text-ink-3 shrink-0 mt-0.5" />
-                                )}
-                                <span className={task.completed ? 'line-through opacity-60' : ''}>
-                                  {task.label}
-                                </span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => downloadReminderIcs(cp, activePlant.name)}
-                            className="h-8 px-3 rounded-lg border border-line bg-surface text-[12px] font-semibold text-ink hover:bg-subtle"
-                          >
-                            Add next check to phone calendar
-                          </button>
-                          {reminder.isDue && (
-                            <button
-                              type="button"
-                              onClick={() => onUpdateReminder(cp.id, cp.reminderIntervalDays)}
-                              className="h-8 px-3 rounded-lg bg-brand text-[12px] font-semibold text-white hover:bg-brand-strong"
-                            >
-                              Checked today, remind me again in {cp.reminderIntervalDays}d
-                            </button>
-                          )}
-                        </div>
-
-                        <div className="pt-2 border-t border-line flex items-center justify-between text-[11px] text-ink-2">
-                          <span>Monitoring reminder:</span>
-                          <div className="flex gap-1.5">
-                            {[2, 3, 7].map((d) => (
-                              <button
-                                key={d}
-                                type="button"
-                                onClick={() => onUpdateReminder(cp.id, d)}
-                                className={`h-7 px-2.5 rounded-lg border text-[12px] font-semibold ${
-                                  cp.reminderIntervalDays === d
-                                    ? 'bg-brand border-brand text-white'
-                                    : 'bg-surface text-ink border-line'
-                                }`}
-                              >
-                                {d}d
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
+      {activePlant && (
+        <>
+          {/* Plant, reminder and care steps */}
+          <section className={`${card} space-y-4`}>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold text-ink truncate">{activePlant.name}</h2>
+                <p className="text-[13px] text-ink-2">
+                  {cropName(activePlant.cropId)}
+                  {plan ? ` · ${plan.diseaseName}` : ''}
+                </p>
               </div>
-
-              {/* Follow-Up Diary & Photo Comparison Column */}
-              <div className="space-y-4">
-                <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                  <Camera className="w-4 h-4 text-brand" />
-                  <span>Follow-ups and photo comparison</span>
-                </h2>
-
-                {/* Log Follow-up Form */}
-                <form onSubmit={handleAddFollowUp} className="rounded-3xl border border-line bg-surface p-5 space-y-3">
-                  <label className="block text-sm font-semibold text-ink">Log a follow-up</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePhotoUpload}
-                    className="block w-full text-[13px] text-ink-2 file:mr-3 file:h-9 file:px-3.5 file:rounded-xl file:border-0 file:bg-subtle file:text-ink file:font-semibold hover:file:bg-line"
-                  />
-                  <textarea
-                    rows={2}
-                    placeholder="Notes (e.g., removed lower leaves, fewer spots on new growth)..."
-                    value={followUpNotes}
-                    onChange={(e) => setFollowUpNotes(e.target.value)}
-                    className="w-full rounded-xl border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
-                  />
-                  <button
-                    type="submit"
-                    className="h-10 px-4 rounded-xl bg-brand text-white text-[13px] font-semibold hover:bg-brand-strong"
-                  >
-                    Save follow-up
-                  </button>
-                </form>
-
-                {/* Side-by-Side Photo Comparison */}
-                {plantEntries.length >= 2 && leftEntry && rightEntry && (
-                  <div className="rounded-3xl border border-line bg-surface p-5 space-y-3">
-                    <div className="flex items-center gap-2 text-sm font-bold text-ink">
-                      <ArrowLeftRight className="w-4 h-4 text-brand" />
-                      <span>Compare two follow-ups side by side</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      {[
-                        { label: 'Earlier', entry: leftEntry, setId: setCompareLeftId, val: compareLeftId },
-                        { label: 'Later', entry: rightEntry, setId: setCompareRightId, val: compareRightId }
-                      ].map((side) => (
-                        <div key={side.label} className="space-y-1.5">
-                          <select
-                            value={side.val}
-                            onChange={(e) => side.setId(e.target.value)}
-                            className="w-full rounded-lg border border-line px-2 py-1 text-[11px]"
-                          >
-                            {plantEntries.map((pe) => (
-                              <option key={pe.id} value={pe.id}>
-                                {new Date(pe.createdAt).toLocaleDateString()} — {pe.assessmentLabel || 'Follow-up'}
-                              </option>
-                            ))}
-                          </select>
-                          {side.entry.photoUrl && (
-                            <img
-                              src={side.entry.photoUrl}
-                              alt={side.label}
-                              className="w-full h-36 object-cover rounded-xl border border-line"
-                            />
-                          )}
-                          <p className="text-[11px] text-ink-2">{side.entry.notes}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Timeline */}
-                <div className="space-y-2.5">
-                  {plantEntries.map((entry) => (
-                    <div key={entry.id} className="rounded-2xl border border-line bg-surface p-3 flex gap-3 items-start">
-                      {entry.photoUrl && (
-                        <img
-                          src={entry.photoUrl}
-                          alt="Diary"
-                          className="w-16 h-16 rounded-lg object-cover border border-line shrink-0"
-                        />
-                      )}
-                      <div className="text-[13px] space-y-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-ink">
-                            {new Date(entry.createdAt).toLocaleString()}
-                          </span>
-                          {entry.assessmentLabel && (
-                            <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand-ink text-[10px] font-semibold flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> {entry.assessmentLabel}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-ink-2">{entry.notes}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <Leaf className="w-5 h-5 text-brand shrink-0 mt-1" />
             </div>
+
+            {!plan ? (
+              <p className="text-sm text-ink-2">
+                No care steps yet. Check a leaf of this plant and tap &ldquo;Start care plan&rdquo;.
+              </p>
+            ) : (
+              <>
+                {(() => {
+                  const reminder = getReminderStatus(plan.nextCheckAt);
+                  return (
+                    <div className={`rounded-2xl p-3 flex flex-wrap items-center gap-x-3 gap-y-2 ${reminder.isDue ? 'bg-warn-soft' : 'bg-brand-soft/60'}`}>
+                      <span className={`text-sm font-semibold flex-1 min-w-[10rem] ${reminder.isDue ? 'text-warn' : 'text-brand-ink'}`}>
+                        {reminder.isDue ? 'Time to check this plant' : reminder.label}
+                      </span>
+                      {reminder.isDue && (
+                        <button type="button" onClick={() => onUpdateReminder(plan.id, plan.reminderIntervalDays)} className="h-8 px-3 rounded-lg bg-brand text-white text-[12px] font-semibold hover:bg-brand-strong">
+                          Checked today
+                        </button>
+                      )}
+                      <label className="flex items-center gap-1.5 text-[12px] text-ink-2">
+                        Every
+                        <select
+                          value={plan.reminderIntervalDays}
+                          onChange={(e) => onUpdateReminder(plan.id, Number(e.target.value))}
+                          className="h-8 rounded-lg border border-line bg-surface px-1.5 text-[12px] font-semibold text-ink"
+                        >
+                          {[2, 3, 7].map((d) => <option key={d} value={d}>{d} days</option>)}
+                        </select>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => downloadReminderIcs(plan, activePlant.name)}
+                        aria-label="Add the next check to your phone calendar"
+                        title="Add to phone calendar"
+                        className="h-8 w-8 rounded-lg border border-line bg-surface flex items-center justify-center text-ink hover:bg-subtle"
+                      >
+                        <CalendarPlus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })()}
+
+                {plan.isUncertain && (
+                  <p className="text-[12.5px] text-warn flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    The scan was not sure. Take a clearer photo or ask your KVK before buying any treatment.
+                  </p>
+                )}
+
+                <div>
+                  <p className="text-[12px] font-semibold text-ink-3 mb-1">
+                    Care steps · {plan.tasks.filter((t) => t.completed).length} of {plan.tasks.length} done
+                  </p>
+                  <ul className="divide-y divide-line">
+                    {plan.tasks.map((task) => (
+                      <li key={task.id}>
+                        <button type="button" onClick={() => onToggleTask(plan.id, task.id)} className="w-full text-left flex items-start gap-3 py-2.5 text-sm text-ink">
+                          {task.completed
+                            ? <CheckCircle2 className="w-5 h-5 text-brand shrink-0" />
+                            : <Circle className="w-5 h-5 text-ink-3 shrink-0" />}
+                          <span className={task.completed ? 'line-through text-ink-3' : ''}>{task.label}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {olderPlans.length > 0 && (
+                  <details className="text-[13px] text-ink-2">
+                    <summary className="cursor-pointer font-semibold">Earlier care plans ({olderPlans.length})</summary>
+                    <ul className="mt-2 space-y-1">
+                      {olderPlans.map((op) => (
+                        <li key={op.id}>
+                          {shortDate(op.createdAt)} · {op.diseaseName} · {op.tasks.filter((t) => t.completed).length}/{op.tasks.length} done
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </>
+            )}
+          </section>
+
+          {/* Progress: first photo next to the latest one */}
+          {first && latest && first.id !== latest.id && (
+            <section className={`${card} space-y-3`}>
+              <h2 className="text-base font-bold text-ink">Is it getting better?</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {[{ label: 'First', e: first }, { label: 'Latest', e: latest }].map(({ label, e }) => (
+                  <figure key={label} className="space-y-1.5">
+                    <img src={e.photoUrl} alt={`${label} photo`} className="w-full aspect-square object-cover rounded-2xl border border-line" />
+                    <figcaption className="text-[12px] text-ink-2">
+                      <span className="font-semibold text-ink">{label}</span> · {shortDate(e.createdAt)}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
           )}
-        </div>
+
+          {/* Add a follow-up */}
+          <section className={`${card} space-y-3`}>
+            <h2 className="text-base font-bold text-ink">Add a follow-up</h2>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) readPhoto(file, setPhoto);
+                e.target.value = '';
+              }}
+            />
+            <div className="flex gap-3 items-start">
+              {photo ? (
+                <div className="relative shrink-0">
+                  <img src={photo} alt="New follow-up" className="w-20 h-20 rounded-xl object-cover border border-line" />
+                  <button type="button" onClick={() => setPhoto('')} aria-label="Remove photo" className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => fileRef.current?.click()} className="w-20 h-20 shrink-0 rounded-xl border border-dashed border-line-strong flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-2 hover:border-brand/40">
+                  <Camera className="w-5 h-5" />
+                  Photo
+                </button>
+              )}
+              <textarea
+                rows={3}
+                placeholder="What changed? e.g. fewer spots on new leaves"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="flex-1 min-w-0 rounded-xl border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+              />
+            </div>
+            <button type="button" onClick={saveFollowUp} disabled={!photo && !note.trim()} className={btnPrimary}>
+              Save follow-up
+            </button>
+          </section>
+
+          {/* History */}
+          {plantEntries.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="text-[13px] font-semibold text-ink-3 px-1">History</h2>
+              {plantEntries.map((entry) => (
+                <div key={entry.id} className="rounded-2xl border border-line bg-surface p-3 flex gap-3 items-center">
+                  {entry.photoUrl ? (
+                    <img src={entry.photoUrl} alt="" className="w-14 h-14 rounded-xl object-cover border border-line shrink-0" />
+                  ) : (
+                    <div className="w-14 h-14 rounded-xl bg-subtle shrink-0" />
+                  )}
+                  <div className="min-w-0 text-[13px]">
+                    <p className="font-semibold text-ink">
+                      {shortDate(entry.createdAt)}
+                      {entry.assessmentLabel ? ` · ${entry.assessmentLabel}` : ''}
+                    </p>
+                    <p className="text-ink-2 line-clamp-2">{entry.notes}</p>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+        </>
       )}
     </div>
   );
