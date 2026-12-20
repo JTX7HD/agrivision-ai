@@ -36,16 +36,16 @@ export interface AgriChatUiStrings {
 
 const EN_STRINGS: AgriChatUiStrings = {
   title: 'AgriChat AI',
-  subtitle: 'Curated crop pathology & IPM guidance grounded in the AgriVision knowledge base.',
-  offlineBadge: 'Guide mode · answers from the AgriVision guide',
-  liveBadge: 'Live AI + Curated KB',
-  attachScanLabel: 'Include latest scan context',
-  placeholder: 'Ask about symptoms, management steps, or your latest scan...',
+  subtitle: 'Ask about leaf diseases, care steps or your latest scan.',
+  offlineBadge: 'Guide mode',
+  liveBadge: 'Live AI',
+  attachScanLabel: 'Ask about my latest scan',
+  placeholder: 'Ask a question…',
   sendLabel: 'Send',
   retryLabel: 'Retry',
-  clearLabel: 'Clear history',
+  clearLabel: 'Clear chat',
   disclaimer:
-    'AgriChat AI provides educational decision support only — no chemical dosages or confirmed diagnoses. Consult a local agricultural extension officer for treatment approvals.'
+    'AgriChat gives general guidance only. It never names products or doses: ask your local agriculture officer (KVK) before using any treatment.'
 };
 
 /**
@@ -87,34 +87,62 @@ export function buildScanContextFromResult(result: FullAnalysisResult | null | u
 
 export function generateLocalOfflineReply(
   query: string,
-  scanContext: AgriChatScanContext | null
+  scanContext: AgriChatScanContext | null,
+  history: string[] = []
 ): AgriChatResponse {
-  const { reply, citations } = buildGroundedReply(query, scanContext);
+  const { reply, citations } = buildGroundedReply(query, scanContext, history);
   return { mode: 'offline-kb', reply, citations, providerConfigured: false };
 }
 
+/**
+ * Set once the server says no AI service is connected (or there is no server, as on a static preview).
+ * After that, answers come straight from the in-app guide, with no network wait. Reloading the page
+ * checks the server again.
+ */
+let guideOnly = false;
+
 export async function sendAgriChatMessage(params: {
-  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  messages: Array<{ role: 'user' | 'assistant'; content: string; mode?: 'live-api' | 'offline-kb'; error?: boolean }>;
   scanContext: AgriChatScanContext | null;
   locale?: Locale;
+  /** Called with the whole answer so far, each time more of a live answer arrives. */
+  onDelta?: (textSoFar: string) => void;
+  signal?: AbortSignal;
 }): Promise<AgriChatResponse> {
-  const lastUser = [...params.messages].reverse().find((m) => m.role === 'user')?.content?.trim() || '';
+  // Only the farmer's questions and real AI answers go to the AI; guide answers and errors would confuse it.
+  const convo = params.messages
+    .filter((m) => !m.error && (m.role === 'user' || m.mode === 'live-api'))
+    .map((m) => ({ role: m.role, content: m.content }));
+  const lastUser = [...convo].reverse().find((m) => m.role === 'user')?.content?.trim() || '';
   if (!lastUser) {
     throw new Error('Please enter a non-empty question.');
   }
+  const userTurns = convo.filter((m) => m.role === 'user').map((m) => m.content);
+  const history = userTurns.slice(0, -1).slice(-3);
+  const local = () => generateLocalOfflineReply(lastUser, params.scanContext, history);
+
+  if (guideOnly || (typeof navigator !== 'undefined' && navigator.onLine === false)) return local();
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  params.signal?.addEventListener('abort', () => controller.abort());
+  // The timer restarts whenever data arrives, so a long answer that keeps streaming is never cut off.
+  let timer = setTimeout(() => controller.abort(), 15000);
+  const bump = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), 15000);
+  };
 
+  let soFar = '';
   try {
     const res = await fetch('/api/agrichat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
       body: JSON.stringify({
-        messages: params.messages.slice(-8),
+        messages: convo.slice(-8),
         scanContext: params.scanContext,
-        locale: params.locale || 'en'
+        locale: params.locale || 'en',
+        stream: true
       })
     });
 
@@ -123,9 +151,44 @@ export async function sendAgriChatMessage(params: {
     }
 
     const contentType = res.headers.get('content-type') || '';
-    // Static/local Vite server returns 404/405 or HTML index.html for /api/agrichat -> transparent offline KB fallback
+
+    if (res.ok && contentType.includes('text/event-stream') && res.body) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let pending = '';
+      let citations: AgriChatCitation[] = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bump();
+        pending += decoder.decode(value, { stream: true });
+        const events = pending.split('\n\n');
+        pending = events.pop() ?? '';
+        for (const ev of events) {
+          const line = ev.trim();
+          if (!line.startsWith('data:')) continue;
+          let data: any;
+          try {
+            data = JSON.parse(line.slice(5));
+          } catch {
+            continue;
+          }
+          if (data.type === 'delta' && typeof data.text === 'string') {
+            soFar += data.text;
+            params.onDelta?.(soFar);
+          } else if (data.type === 'done' && Array.isArray(data.citations)) {
+            citations = data.citations;
+          }
+        }
+      }
+      // The server filters every line; filtering the whole answer again protects against an older server.
+      return { mode: 'live-api', reply: filterUnsafeAdvice(soFar.trim()).text, citations, providerConfigured: true };
+    }
+
+    // Static/local Vite server returns 404/405 or HTML index.html for /api/agrichat -> in-app guide
     if (res.status === 404 || res.status === 405 || !contentType.includes('application/json')) {
-      return generateLocalOfflineReply(lastUser, params.scanContext);
+      guideOnly = true;
+      return local();
     }
 
     const data = await res.json();
@@ -134,6 +197,7 @@ export async function sendAgriChatMessage(params: {
     }
 
     const mode = data.mode === 'live-api' ? 'live-api' : 'offline-kb';
+    if (mode === 'offline-kb' && data.providerConfigured === false) guideOnly = true;
     return {
       mode,
       // The server already filters live answers; filtering again here protects against an older or misconfigured server.
@@ -142,6 +206,11 @@ export async function sendAgriChatMessage(params: {
       providerConfigured: Boolean(data.providerConfigured)
     };
   } catch (err) {
+    if (params.signal?.aborted) {
+      // Stopped by the farmer: keep what had arrived.
+      if (soFar.trim()) return { mode: 'live-api', reply: filterUnsafeAdvice(soFar.trim()).text, citations: [], providerConfigured: true };
+      throw new Error('Stopped.');
+    }
     if (
       err instanceof Error &&
       (err.message.includes('Rate limit') ||
@@ -150,9 +219,17 @@ export async function sendAgriChatMessage(params: {
     ) {
       throw err;
     }
+    if (soFar.trim()) {
+      return {
+        mode: 'live-api',
+        reply: `${filterUnsafeAdvice(soFar.trim()).text}\n\n*The answer was cut off. Please ask again.*`,
+        citations: [],
+        providerConfigured: true
+      };
+    }
     // Network/offline fallback
-    return generateLocalOfflineReply(lastUser, params.scanContext);
+    return local();
   } finally {
-    clearTimeout(timeout);
+    clearTimeout(timer);
   }
 }

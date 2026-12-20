@@ -55,23 +55,74 @@ function splitSentences(line: string): string[] {
   return line.match(/[^.!?।]+(?:[.!?।]+(?=\s|$)|$)/g) ?? [line];
 }
 
+/**
+ * Filters one line: drops every sentence that names a product or gives a dose.
+ * Returns null when nothing is left of the line (or only a list marker).
+ */
+export function filterUnsafeLine(line: string): { text: string | null; removed: number } {
+  if (!containsUnsafeAdvice(line)) return { text: line, removed: 0 };
+  let removed = 0;
+  const kept = splitSentences(line).filter((sentence) => {
+    if (containsUnsafeAdvice(sentence)) {
+      removed += 1;
+      return false;
+    }
+    return true;
+  });
+  const rebuilt = kept.join('').trim();
+  // Drop list items that became empty (just "-" or "1.").
+  return { text: /^([-*•]|\d+[.)])?\s*$/.test(rebuilt) ? null : rebuilt, removed };
+}
+
 export function filterUnsafeAdvice(text: string): { text: string; removed: number } {
   let removed = 0;
   const lines = text.split('\n').map((line) => {
-    if (!containsUnsafeAdvice(line)) return line;
-    const kept = splitSentences(line).filter((sentence) => {
-      if (containsUnsafeAdvice(sentence)) {
-        removed += 1;
-        return false;
-      }
-      return true;
-    });
-    const rebuilt = kept.join('').trim();
-    // Drop list items that became empty (just "-" or "1.").
-    return /^([-*•]|\d+[.)])?\s*$/.test(rebuilt) ? null : rebuilt;
+    const r = filterUnsafeLine(line);
+    removed += r.removed;
+    return r.text;
   });
 
   if (removed === 0) return { text, removed };
   const cleaned = lines.filter((l): l is string => l !== null).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return { text: `${cleaned}\n\n${SAFETY_REMOVAL_NOTICE}`, removed };
+}
+
+/**
+ * Safety filter for a streamed answer. Text is held back until a whole line has arrived, so a
+ * product name or dose split across two chunks is still caught before anything reaches the farmer.
+ * push() returns only text that has passed the filter; end() releases the last line and, if anything
+ * was removed, the safety notice.
+ */
+export class StreamingSafetyFilter {
+  private buffer = '';
+  removed = 0;
+
+  push(chunk: string): string {
+    this.buffer += chunk;
+    const lastBreak = this.buffer.lastIndexOf('\n');
+    if (lastBreak === -1) return '';
+    const complete = this.buffer.slice(0, lastBreak + 1);
+    this.buffer = this.buffer.slice(lastBreak + 1);
+    return this.filterLines(complete);
+  }
+
+  end(): string {
+    const tail = this.buffer;
+    this.buffer = '';
+    let out = tail ? this.filterLines(tail) : '';
+    if (this.removed > 0) out += `\n\n${SAFETY_REMOVAL_NOTICE}`;
+    return out;
+  }
+
+  private filterLines(text: string): string {
+    return text
+      .split(/(\n)/)
+      .map((part) => {
+        if (part === '\n' || part === '') return part;
+        const r = filterUnsafeLine(part);
+        this.removed += r.removed;
+        return r.text ?? '';
+      })
+      .join('');
+  }
 }

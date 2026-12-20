@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MessageSquare, Send, RotateCcw, Trash2, AlertTriangle,
-  BookOpen, Loader2, ShieldAlert
+  BookOpen, ShieldAlert, Square
 } from 'lucide-react';
 import type { FullAnalysisResult } from '../../models/types';
 import { useTranslation } from '../../i18n/i18nContext';
@@ -45,6 +45,9 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lastMode, setLastMode] = useState<'live-api' | 'offline-kb'>('offline-kb');
   const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
+  const [streamText, setStreamText] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const feedRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +72,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
   useEffect(() => {
     const el = feedRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
-  }, [messages, isLoading]);
+  }, [messages, isLoading, streamText]);
 
   const scanContext = attachScan ? buildScanContextFromResult(latestScan) : null;
 
@@ -93,12 +96,17 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
       setMessages(nextMessages);
     }
     setIsLoading(true);
+    setStreamText('');
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       const res = await sendAgriChatMessage({
-        messages: nextMessages.map((m) => ({ role: m.role, content: m.content })),
+        messages: nextMessages,
         scanContext,
-        locale
+        locale,
+        onDelta: setStreamText,
+        signal: controller.signal
       });
 
       setLastMode(res.mode);
@@ -112,23 +120,37 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
       };
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to reach AgriChat.');
-      setLastFailedPrompt(text);
+      if (!controller.signal.aborted) {
+        setErrorMsg(err instanceof Error ? err.message : 'Failed to reach AgriChat.');
+        setLastFailedPrompt(text);
+      }
     } finally {
+      abortRef.current = null;
+      setStreamText('');
       setIsLoading(false);
+      inputRef.current?.focus();
     }
   };
 
+  // Follow-up ideas under the last answer, based on what the farmer was talking about.
+  const lastAnswer = [...messages].reverse().find((m) => m.role === 'assistant');
+  const topic = lastAnswer?.citations?.[0]?.title;
+  const followUps = !isLoading && lastAnswer && messages[messages.length - 1]?.role === 'assistant'
+    ? topic
+      ? [`How do I prevent ${topic}?`, `What does ${topic} look like?`, 'How do I take a better leaf photo?']
+      : ['What diseases affect tomato?', 'Early blight vs late blight?', 'How do I take a better leaf photo?']
+    : [];
+
   const quickPrompts = latestScan
     ? [
-        `What symptoms should I verify for ${latestScan.disease.name}?`,
-        `What safe management and prevention steps apply to ${latestScan.crop.name}?`,
-        'When should I escalate this to an agricultural extension officer?'
+        `What should I do about ${latestScan.disease.name}?`,
+        `How sure is the AI about this result?`,
+        `How do I stop ${latestScan.disease.name} next season?`
       ]
     : [
-        'How do I distinguish Tomato Late Blight from Early Blight?',
-        'What preventative steps reduce Septoria Leaf Spot?',
-        'How do I photograph a leaf for a clearer AI assessment?'
+        'Early blight vs late blight: how do I tell them apart?',
+        'What diseases affect banana?',
+        'How do I take a good leaf photo?'
       ];
 
   return (
@@ -191,7 +213,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
           <div className="py-10 text-center space-y-5">
             <div className="w-12 h-12 mx-auto rounded-2xl bg-brand-soft text-brand flex items-center justify-center"><MessageSquare className="w-5 h-5" /></div>
             <p className="text-sm text-ink-2">
-              Ask a question below or pick a suggested prompt to query the curated AgriVision knowledge base:
+              Ask anything about your crop's leaves, or start with one of these:
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {quickPrompts.map((qp) => (
@@ -257,9 +279,37 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
         )}
 
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs text-ink-2 px-2">
-            <Loader2 className="w-4 h-4 animate-spin text-brand" />
-            <span>Retrieving curated pathology guidance...</span>
+          <div className="flex justify-start">
+            <div className="max-w-[85%] rounded-3xl rounded-bl-lg px-4 py-3 bg-subtle text-ink leading-relaxed text-[14px]">
+              {streamText ? (
+                <ChatMarkdown text={streamText} />
+              ) : (
+                <span className="flex items-center gap-1 h-5" aria-label="AgriChat is typing">
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="w-1.5 h-1.5 rounded-full bg-ink-3 animate-bounce"
+                      style={{ animationDelay: `${i * 120}ms` }}
+                    />
+                  ))}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {followUps.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {followUps.map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => handleSend(f)}
+                className="px-3 py-1.5 rounded-full text-[12.5px] font-medium bg-surface border border-line text-ink hover:border-brand/40 transition-colors"
+              >
+                {f}
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -291,22 +341,41 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
         }}
         className="flex gap-2"
       >
-        <input
-          type="text"
+        <textarea
+          ref={inputRef}
+          rows={1}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter sends; Shift+Enter starts a new line.
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              handleSend();
+            }
+          }}
           placeholder={strings.placeholder}
           maxLength={1200}
-          className="flex-1 min-w-0 h-12 rounded-2xl border border-line bg-surface px-4 text-[15px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
+          className="flex-1 min-w-0 min-h-12 max-h-32 resize-none rounded-2xl border border-line bg-surface px-4 py-3 text-[15px] leading-6 text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
         />
-        <button
-          type="submit"
-          disabled={!input.trim() || isLoading}
-          className="h-12 px-5 rounded-2xl bg-brand hover:bg-brand-strong disabled:opacity-40 text-white font-semibold text-sm flex items-center gap-1.5"
-        >
-          <Send className="w-4 h-4" />
-          <span className="hidden sm:inline">{strings.sendLabel}</span>
-        </button>
+        {isLoading ? (
+          <button
+            type="button"
+            onClick={() => abortRef.current?.abort()}
+            className="h-12 px-5 rounded-2xl bg-surface border border-line hover:bg-subtle text-ink font-semibold text-sm flex items-center gap-1.5 self-end"
+          >
+            <Square className="w-3.5 h-3.5 fill-current" />
+            <span className="hidden sm:inline">Stop</span>
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!input.trim()}
+            className="h-12 px-5 rounded-2xl bg-brand hover:bg-brand-strong disabled:opacity-40 text-white font-semibold text-sm flex items-center gap-1.5 self-end"
+          >
+            <Send className="w-4 h-4" />
+            <span className="hidden sm:inline">{strings.sendLabel}</span>
+          </button>
+        )}
       </form>
 
       {/* Safety Disclaimer */}

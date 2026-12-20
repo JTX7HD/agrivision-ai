@@ -49,6 +49,53 @@ function tokenize(text: string): string[] {
     .filter((w) => w.length > 2 && !STOPWORDS.has(w));
 }
 
+const CROP_WORDS: Array<{ cropId: CropId; re: RegExp }> = [
+  { cropId: 'tomato', re: /\btomato(es)?\b|टमाटर|തക്കാളി/i },
+  { cropId: 'potato', re: /\bpotato(es)?\b|आलू|ഉരുളക്കിഴങ്ങ്/i },
+  { cropId: 'chilli', re: /\bchill?i(es)?\b|\bpepper(s)?\b|\bcapsicum\b|मिर्च|മുളക്/i },
+  { cropId: 'maize', re: /\bmaize\b|\bcorn\b|मक्का|ചോളം/i },
+  { cropId: 'banana', re: /\bbanana(s)?\b|केला|വാഴ/i },
+];
+
+/** The crop the text talks about, if it names exactly one. */
+export function detectCrop(text: string): CropId | null {
+  const hits = CROP_WORDS.filter((c) => c.re.test(text));
+  return hits.length === 1 ? hits[0].cropId : null;
+}
+
+/** The short disease phrase a farmer would type, e.g. "late blight" for "Tomato Late Blight". */
+export function diseasePhrase(entry: DiseaseKnowledge): string {
+  return entry.name
+    .toLowerCase()
+    .replace(/\(.*?\)/g, '')
+    .replace(/^(healthy\s+)?(tomato|potato|chilli|pepper|maize|banana)\s+/, '')
+    .replace(/\s+(leaf|foliage)$/, '')
+    .trim();
+}
+
+/**
+ * Diseases the text names outright ("early blight", "black sigatoka"), one per disease phrase.
+ * When a phrase fits several crops (early blight: tomato and potato), the preferred crop wins.
+ */
+export function namedDiseases(text: string, preferCrop?: CropId | null): DiseaseKnowledge[] {
+  const lower = text.toLowerCase();
+  const byPhrase = new Map<string, DiseaseKnowledge>();
+  for (const entry of Object.values(DISEASES_KNOWLEDGE_BASE)) {
+    if (/-(healthy|others)$/.test(entry.id)) continue;
+    const phrase = diseasePhrase(entry);
+    if (phrase.length < 4 || !lower.includes(phrase)) continue;
+    const current = byPhrase.get(phrase);
+    if (!current || (preferCrop && entry.cropId === preferCrop && current.cropId !== preferCrop)) {
+      byPhrase.set(phrase, entry);
+    }
+  }
+  // "leaf spot" inside "septoria leaf spot": keep only the longest phrases.
+  const phrases = [...byPhrase.keys()];
+  return phrases
+    .filter((p) => !phrases.some((other) => other !== p && other.includes(p)))
+    .map((p) => byPhrase.get(p)!);
+}
+
 /**
  * Retrieves top matching entries from the curated AgriVision AI disease knowledge base.
  * Prioritizes the user's attached scan diseaseId (and runner-up if uncertain) when present.
@@ -59,7 +106,8 @@ export function retrieveCuratedKnowledge(
   maxEntries = 3
 ): RetrievedKnowledge {
   const tokens = tokenize(query);
-  const queryLower = query.toLowerCase();
+  const askedCrop = detectCrop(query);
+  const named = new Set(namedDiseases(query, askedCrop ?? scanContext?.cropId).map((e) => e.id));
   const allEntries = Object.values(DISEASES_KNOWLEDGE_BASE);
 
   const scored = allEntries.map((entry) => {
@@ -67,12 +115,8 @@ export function retrieveCuratedKnowledge(
 
     // If the farmer names a disease outright ("late blight"), answer about that disease,
     // even when the attached scan says something else.
-    const diseasePhrase = entry.name
-      .toLowerCase()
-      .replace(/\(.*?\)/g, '')
-      .replace(/^(tomato|potato|chilli|pepper|maize|banana)\s+/, '')
-      .trim();
-    if (diseasePhrase.length >= 4 && queryLower.includes(diseasePhrase)) score += 40;
+    if (named.has(entry.id)) score += 40;
+    if (askedCrop && entry.cropId === askedCrop) score += 5;
 
     if (scanContext) {
       if (entry.id === scanContext.diseaseId) score += 25;
