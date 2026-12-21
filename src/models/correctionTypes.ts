@@ -1,5 +1,5 @@
 /**
- * AgriVision AI - Correction Learning Types
+ * LeafSight - Correction Learning Types
  */
 
 export interface LeafCorrectionRecord {

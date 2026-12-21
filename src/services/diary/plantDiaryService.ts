@@ -152,7 +152,7 @@ export function buildReminderIcs(plan: CarePlan, plantName: string, nowIso: stri
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//AgriVision AI//Care plan reminder//EN',
+    'PRODID:-//LeafSight//Care plan reminder//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
     `UID:${plan.id}@agrivision`,
@@ -177,7 +177,7 @@ export function downloadReminderIcs(plan: CarePlan, plantName: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `agrivision-check-${plantName.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ics`;
+  a.download = `leafsight-check-${plantName.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.ics`;
   document.body.appendChild(a);
   a.click();
   a.remove();

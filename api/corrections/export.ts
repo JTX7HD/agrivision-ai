@@ -92,7 +92,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     const exportManifest = {
-      datasetName: 'AgriVision-AI-Tomato-Correction-Dataset',
+      datasetName: 'LeafSight-AI-Tomato-Correction-Dataset',
       exportedAt: new Date().toISOString(),
       totalCorrections: filtered.length,
       statusFilter,

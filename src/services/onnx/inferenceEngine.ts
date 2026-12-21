@@ -102,7 +102,7 @@ export async function runONNXInference(
   const durationMs = Math.round(endTime - startTime);
 
   // Step 5: VERBOSE LOGGING
-  console.group('%c[AgriVision AI] ONNX Inference Pipeline Trace', 'color: #10b981; font-weight: bold; font-size: 13px;');
+  console.group('%c[LeafSight] ONNX Inference Pipeline Trace', 'color: #10b981; font-weight: bold; font-size: 13px;');
   console.log('1. Model Path:', modelPath);
   console.log('2. Image Dimensions (Resized Target): 224 x 224');
   console.log('3. Preprocessed Tensor Dimensions: [1, 3, 224, 224], Normalization:', normalization);

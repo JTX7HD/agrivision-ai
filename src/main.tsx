@@ -33,7 +33,7 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('AgriVision AI Uncaught Error:', error, errorInfo);
+    console.error('LeafSight Uncaught Error:', error, errorInfo);
   }
 
   public render() {
@@ -44,9 +44,9 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
             <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', fontSize: '28px' }}>
               ⚠️
             </div>
-            <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '8px', color: '#fff' }}>AgriVision AI Loading Notice</h2>
+            <h2 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '8px', color: '#fff' }}>LeafSight Loading Notice</h2>
             <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '20px', lineHeight: '1.5' }}>
-              {this.state.error?.message || 'A browser cache or initialization issue occurred while loading AgriVision AI.'}
+              {this.state.error?.message || 'A browser cache or initialization issue occurred while loading LeafSight.'}
             </p>
             <button
               onClick={() => {

@@ -62,7 +62,7 @@ function citationFor(e: DiseaseKnowledge): AgriChatCitation {
     cropId: e.cropId,
     source: e.sources && e.sources.length > 0
       ? e.sources.map((src) => `${src.publisher}: ${src.title}`).join('; ')
-      : 'AgriVision guide (source check pending)'
+      : 'LeafSight guide (source check pending)'
   };
 }
 
@@ -153,7 +153,7 @@ export function buildGroundedReply(
     );
     if (list.length > 0) {
       parts.push(
-        `**${CROP_LABEL[askedCrop]} leaf problems in the AgriVision guide:**\n${list
+        `**${CROP_LABEL[askedCrop]} leaf problems in the LeafSight guide:**\n${list
           .map((e) => `- **${e.name}**: ${e.description.split(/(?<=\.)\s/)[0]}`)
           .join('\n')}`
       );
@@ -196,7 +196,7 @@ export function buildGroundedReply(
 
   if (topic.length === 0) {
     parts.push(
-      'I could not find that in the AgriVision guide. Name the crop (tomato, potato, chilli, maize or banana) and what you see on the leaf, for example spots, white powder, curling or yellowing. Or scan the leaf first and ask about the result.'
+      'I could not find that in the LeafSight guide. Name the crop (tomato, potato, chilli, maize or banana) and what you see on the leaf, for example spots, white powder, curling or yellowing. Or scan the leaf first and ask about the result.'
     );
     return done([]);
   }

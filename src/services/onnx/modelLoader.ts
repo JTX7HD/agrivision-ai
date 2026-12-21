@@ -46,7 +46,7 @@ function getCandidateUrls(modelPath: string): string[] {
  * Shown when this open tab is running an older build than the server has: its lazily loaded
  * files (like the ONNX runtime) were replaced by a new deploy and now 404. Only a reload helps.
  */
-export const APP_UPDATED_MESSAGE = 'AgriVision was just updated. Reload the page, then choose your photo again.';
+export const APP_UPDATED_MESSAGE = 'LeafSight was just updated. Reload the page, then choose your photo again.';
 
 /** True when a lazy import failed because its file no longer exists on the server (new deploy). */
 export function isStaleBuildError(error: unknown): boolean {

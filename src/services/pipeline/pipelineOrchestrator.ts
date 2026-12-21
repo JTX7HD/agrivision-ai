@@ -26,7 +26,7 @@ import type {
 } from './types';
 
 /**
- * AgriVision AI Pipeline Orchestrator
+ * LeafSight Pipeline Orchestrator
  * Coordinates:
  * 1. Image Quality Inspection
  * 2. YOLO Leaf Detection & ROI Extraction

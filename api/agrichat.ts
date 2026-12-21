@@ -179,7 +179,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .join('\n\n');
 
     const systemInstruction = [
-      'You are AgriChat, a friendly, knowledgeable assistant inside the AgriVision AI app, used mostly by smallholder farmers in India. Answer any question the user asks, on any topic, helpfully and accurately.',
+      'You are AgriChat, a friendly, knowledgeable assistant inside the LeafSight app, used mostly by smallholder farmers in India. Answer any question the user asks, on any topic, helpfully and accurately.',
       'The app checks leaves of tomato, potato, chilli, maize and banana.',
       'Rules:',
       '1. For facts about a specific disease (its signs, cause, management, prevention), use the Knowledge Base entries below and cite them as [kb-id]. If a disease is not in them, say so and suggest the local agriculture officer (KVK).',
@@ -319,7 +319,7 @@ function buildProviders(opts: {
         headers: {
           Authorization: `Bearer ${openrouterKey}`,
           'HTTP-Referer': 'https://agrivision-sepia.vercel.app',
-          'X-Title': 'AgriVision AI'
+          'X-Title': 'LeafSight'
         },
         body: JSON.stringify({ models, messages: chat, stream: true, temperature: 0.4, max_tokens: 900 }),
         extract: deltaText

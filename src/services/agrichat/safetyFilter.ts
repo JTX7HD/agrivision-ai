@@ -1,7 +1,7 @@
 /**
  * Safety filter for chatbot answers.
  *
- * AgriVision does not recommend specific pesticide products or doses: none of them are backed by a
+ * LeafSight does not recommend specific pesticide products or doses: none of them are backed by a
  * cited, locally approved source in our knowledge base, and a wrong product or dose can harm the farmer,
  * the crop, buyers and the soil. Instructions to the AI model are not enough on their own, so every
  * answer is checked here and any sentence that names an active ingredient or gives a dose is removed.

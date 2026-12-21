@@ -26,7 +26,7 @@ export class CropModelUnavailableError extends Error {
   constructor(cropId: CropId, expectedModelPath: string) {
     super(
       `Dedicated trained model for '${cropId}' (expected at '${expectedModelPath}') is not installed. ` +
-      `Automated routing to another crop's model (e.g. Tomato) is strictly prohibited by AgriVision AI safety boundaries.`
+      `Automated routing to another crop's model (e.g. Tomato) is strictly prohibited by LeafSight safety boundaries.`
     );
     this.name = 'CropModelUnavailableError';
     this.cropId = cropId;
@@ -115,7 +115,7 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
         return check;
       }
     } catch (err) {
-      console.warn('[AgriVision AI] Healthy-leaf check unavailable; using the main tomato model only.', err);
+      console.warn('[LeafSight] Healthy-leaf check unavailable; using the main tomato model only.', err);
     }
 
     // 2. Main disease model.
@@ -135,7 +135,7 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
 }
 
 /**
- * AgriVision potato field model (MobileNetV3-Large, trained 2026-12-03 on Tanzania farm photos + PlantDoc photos;
+ * LeafSight potato field model (MobileNetV3-Large, trained 2026-12-03 on Tanzania farm photos + PlantDoc photos;
  * see docs/eval/potato_tanzania_check.md). Replaces the third-party YOLO26s-cls model, whose file
  * (potato_disease.onnx) is kept but no longer used. Same 3 classes, same order:
  * 0 Potato__Early_Blight
@@ -149,14 +149,14 @@ export const POTATO_DISEASE_CLASSES: ClassMappingEntry[] = [
 ];
 
 export const POTATO_MODEL_METADATA: ClassifierModelInfo = {
-  modelName: 'AgriVision Potato Field Model (MobileNetV3)',
+  modelName: 'LeafSight Potato Field Model (MobileNetV3)',
   version: '2.0-field-mixed',
   checkpoint: 'potato_field_mixed_gradcam.onnx',
   plantVillageAccuracy: null,
   plantDocAccuracy: 67.3,
   evaluationStatus: 'experimental',
   evaluationNote: 'Trained on Tanzania farm photos and PlantDoc photos. Measured in the browser on photos kept out of training: 35 of 52 PlantDoc blight photos (67%, a small test) and 224 of 230 Tanzania photos (97%). Early and late blight can still be confused, and healthy leaves were only tested on Tanzania photos, so confirm with an expert (docs/eval/potato_tanzania_check.md).',
-  description: 'AgriVision MobileNetV3 potato classifier for Early Blight, Late Blight and Healthy leaves, trained on real farm photos.',
+  description: 'LeafSight MobileNetV3 potato classifier for Early Blight, Late Blight and Healthy leaves, trained on real farm photos.',
   executionProvider: 'ONNX Runtime WebAssembly (WASM)',
   inputShape: [1, 3, 224, 224],
   outputShape: [1, 3]
@@ -283,7 +283,7 @@ export const PepperClassifierAdapter = ChilliClassifierAdapter;
 export const PEPPER_DISEASE_CLASSES = CHILLI_DISEASE_CLASSES;
 
 /**
- * AgriVision maize field model (MobileNetV3-Large, trained 2026-12-06 on a PlantDoc-style leaf set and 6 chunks of the
+ * LeafSight maize field model (MobileNetV3-Large, trained 2026-12-06 on a PlantDoc-style leaf set and 6 chunks of the
  * Tanzania maize photos; see docs/eval/maize_china_check.md). Class order is the training label order:
  * 0 Common Rust, 1 Gray Leaf Spot, 2 Healthy, 3 Lethal Necrosis, 4 Northern Leaf Blight, 5 Streak Virus
  */
@@ -297,14 +297,14 @@ export const MAIZE_DISEASE_CLASSES: ClassMappingEntry[] = [
 ];
 
 export const MAIZE_MODEL_METADATA: ClassifierModelInfo = {
-  modelName: 'AgriVision Maize Field Model (MobileNetV3)',
+  modelName: 'LeafSight Maize Field Model (MobileNetV3)',
   version: '1.0-field-mixed',
   checkpoint: 'maize_field_gradcam.onnx',
   plantVillageAccuracy: null,
   plantDocAccuracy: null,
   evaluationStatus: 'experimental',
   evaluationNote: 'Tested once on 600 field photos from China that were kept out of training: 151 of the 200 Common Rust and Northern Leaf Blight photos were right (Common Rust 67 of 100, Northern Leaf Blight 84 of 100), none of the wrong ones above 90% confidence. The other 400 photos showed diseases this model does not know; 15 of them were still answered above 90% (mostly as Common Rust or Northern Leaf Blight). Healthy, Gray Leaf Spot, Lethal Necrosis and Streak Virus were only checked on photos from the same sources as the training photos, which is easier, so treat those results with extra care and confirm with an expert (docs/eval/maize_china_check.md).',
-  description: 'AgriVision MobileNetV3 maize classifier for Common Rust, Gray Leaf Spot, Northern Leaf Blight, Lethal Necrosis, Streak Virus and Healthy leaves.',
+  description: 'LeafSight MobileNetV3 maize classifier for Common Rust, Gray Leaf Spot, Northern Leaf Blight, Lethal Necrosis, Streak Virus and Healthy leaves.',
   executionProvider: 'ONNX Runtime WebAssembly (WASM)',
   inputShape: [1, 3, 224, 224],
   outputShape: [1, 6]
@@ -356,7 +356,7 @@ export class MaizeClassifierAdapter implements ICropClassifierAdapter {
 }
 
 /**
- * AgriVision banana model (MobileNetV3-Large, trained 2026-12-18 on the Tanzania banana photos, Harvard Dataverse
+ * LeafSight banana model (MobileNetV3-Large, trained 2026-12-18 on the Tanzania banana photos, Harvard Dataverse
  * doi:10.7910/DVN/LQUWXW, CC0). Class order is the training label order:
  * 0 Black Sigatoka, 1 Fusarium Wilt, 2 Healthy
  */
@@ -367,14 +367,14 @@ export const BANANA_DISEASE_CLASSES: ClassMappingEntry[] = [
 ];
 
 export const BANANA_MODEL_METADATA: ClassifierModelInfo = {
-  modelName: 'AgriVision Banana Field Model (MobileNetV3)',
+  modelName: 'LeafSight Banana Field Model (MobileNetV3)',
   version: '1.0-tanzania',
   checkpoint: 'banana_field_gradcam.onnx',
   plantVillageAccuracy: null,
   plantDocAccuracy: null,
   evaluationStatus: 'experimental',
   evaluationNote: 'Tested once on 1,241 photos that were kept out of training: 1,232 were right (99.3%), and 2 of the 9 wrong answers were above 90% confidence. Every photo, in training and in the test, comes from one source (farms in Tanzania, 2021, Samsung phones), so the test is easier than real use on other farms, cameras and banana varieties. It has not been checked on any independent banana photos. Fusarium wilt was sometimes called Black Sigatoka (5 of 380). Confirm with an expert before treating or removing plants (docs/eval/banana_tanzania_check.md).',
-  description: 'AgriVision MobileNetV3 banana classifier for Black Sigatoka, Fusarium (Panama) wilt and Healthy leaves.',
+  description: 'LeafSight MobileNetV3 banana classifier for Black Sigatoka, Fusarium (Panama) wilt and Healthy leaves.',
   executionProvider: 'ONNX Runtime WebAssembly (WASM)',
   inputShape: [1, 3, 224, 224],
   outputShape: [1, 3]

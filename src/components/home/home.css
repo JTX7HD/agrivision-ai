@@ -1,4 +1,4 @@
-/* AgriVision story homepage (ported 1:1 from design/agrivision-homepage.html).
+/* LeafSight story homepage (ported 1:1 from design/agrivision-homepage.html).
    VOICE: calm and cinematic. One living leaf carries the page; the sky turns from dawn to monsoon to dusk around it.
    Everything is scoped under .agh so it cannot leak into the rest of the app. */
 .agh {

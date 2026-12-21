@@ -102,10 +102,10 @@ const isActive = (view: View, id: View) => view === id || (id === "scan" && (vie
 --------------------------------------------------------- */
 function Brand({ onClick }: { onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex items-center gap-2.5 shrink-0" aria-label="AgriVision AI home">
+    <button onClick={onClick} className="flex items-center gap-2.5 shrink-0" aria-label="LeafSight home">
       <LeafMark size={30} />
       <span className="font-display font-bold text-[17px] tracking-tight text-ink whitespace-nowrap">
-        AgriVision<span className="text-brand"> AI</span>
+        Leaf<span className="text-brand">Sight</span>
       </span>
     </button>
   );
@@ -259,7 +259,7 @@ function Footer() {
       <div className="max-w-6xl mx-auto px-5 py-8 flex items-center justify-between gap-6 text-sm text-ink-3">
         <div className="flex items-center gap-2.5">
           <LeafMark size={22} />
-          <span>AgriVision AI — decision support for farmers. Not a substitute for an agronomist.</span>
+          <span>LeafSight — decision support for farmers. Not a substitute for an agronomist.</span>
         </div>
         <div className="flex items-center gap-5">
           <a href="#/offline" className="hover:text-ink">Offline, install &amp; updates</a>
@@ -812,7 +812,7 @@ function AnalysisView({
         <div className="w-14 h-14 rounded-2xl bg-warn-soft text-warn flex items-center justify-center mx-auto mb-5">
           <AlertTriangle size={26} />
         </div>
-        <h2 className="text-2xl font-bold text-ink">{appUpdated ? 'AgriVision was just updated' : "We couldn't check this photo"}</h2>
+        <h2 className="text-2xl font-bold text-ink">{appUpdated ? 'LeafSight was just updated' : "We couldn't check this photo"}</h2>
         <p className="mt-3 text-[15px] text-ink-2 leading-relaxed">{appUpdated ? 'Reload the page to get the latest version, then choose your photo again. Your saved scans and diary are not affected.' : analysisError}</p>
         <div className="mt-8 flex flex-col sm:flex-row gap-2.5 justify-center">
           {appUpdated ? (
@@ -1007,7 +1007,7 @@ function legacyResultFromScan(scan: ScanItem): FullAnalysisResult {
   };
 }
 
-function AgriVisionAppContent() {
+function LeafSightAppContent() {
   const [view, setView] = useHashView();
   const [selectedCropId, setSelectedCropId] = useState<CropId>("tomato");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -1160,10 +1160,10 @@ function AgriVisionAppContent() {
   );
 }
 
-export default function AgriVisionAI() {
+export default function LeafSightAI() {
   return (
     <I18nProvider>
-      <AgriVisionAppContent />
+      <LeafSightAppContent />
     </I18nProvider>
   );
 }

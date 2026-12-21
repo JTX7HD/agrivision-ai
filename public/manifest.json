@@ -1,6 +1,6 @@
 {
-  "short_name": "AgriVision",
-  "name": "AgriVision AI - Plant Disease Detection & Farmer Assistance",
+  "short_name": "LeafSight",
+  "name": "LeafSight - Plant Disease Detection & Farmer Assistance",
   "description": "Check crop leaves for disease and get simple care steps.",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
