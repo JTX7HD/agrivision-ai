@@ -19,6 +19,7 @@ import { isCropReadyOffline, offlineSupported, OFFLINE_CROPS } from "./utils/off
 import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { useDevMode, useDevModeHold } from "./utils/devMode";
+import { WeatherRiskCard } from "./components/weather/WeatherRiskCard";
 // Researcher tool: loaded only when developer mode is on, so farmers never download it.
 const TrainingControlPanel = lazy(() =>
   import("./components/dashboard/TrainingControlPanel").then((m) => ({ default: m.TrainingControlPanel }))
@@ -335,7 +336,7 @@ function DashboardView({
     <div className="max-w-5xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
       <PageHeader title={t.dashboard.title} subtitle={t.dashboard.subtitle} />
 
-      <div className="grid md:grid-cols-[1.4fr_1fr] gap-4 mb-10">
+      <div className="grid md:grid-cols-[1.4fr_1fr] gap-4 mb-4">
         <button
           onClick={() => setView("scan")}
           className="group relative overflow-hidden text-left rounded-3xl bg-brand p-6 sm:p-7 min-h-[180px] flex flex-col justify-between text-white transition-transform active:scale-[0.99]"
@@ -375,6 +376,8 @@ function DashboardView({
           </button>
         </div>
       </div>
+
+      <WeatherRiskCard />
 
       <section className="mb-10">
         <SectionTitle title={t.dashboard.selectCropToScan} />
