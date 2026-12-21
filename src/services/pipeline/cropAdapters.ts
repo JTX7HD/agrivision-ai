@@ -4,6 +4,19 @@ import { runONNXInference } from '../onnx/inferenceEngine';
 import { TOMATO_DISEASE_CLASSES, type ClassMappingEntry } from '../onnx/classMapper';
 import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
 import { TOMATO_MAIN_MODEL, TOMATO_HEALTHY_CHECK_MODEL, POTATO_MODEL, CHILLI_MODEL, MAIZE_MODEL, BANANA_MODEL } from './modelPaths';
+import { VIEW_SETS, type ViewKind } from '../onnx/multiView';
+
+/**
+ * Multi-view ("steadier answers"): average the photo with flipped copies of it. Switched on only for crops that passed
+ * the rule written before testing (scripts/evaluate_multiview.py, docs/eval/multiview_check.md): not fewer right answers
+ * and not more wrong answers above 90% on held-out test photos. Potato failed (one more wrong answer above 90%);
+ * chilli has no fair test photos, so both stay single view. Explanations always use the photo only.
+ */
+export const MULTI_VIEW: Partial<Record<CropId, readonly ViewKind[]>> = {
+  tomato: VIEW_SETS.V4,
+  maize: VIEW_SETS.V4,
+  banana: VIEW_SETS.V2,
+};
 export { TOMATO_HEALTHY_CHECK_MODEL };
 
 export class CropModelUnavailableError extends Error {
@@ -72,7 +85,12 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
     outputShape: [1, 10]
   };
 
-  private runModel(imageDataUrl: string, modelPath: string, uncertaintyConfig?: ResultFormatterOptions): Promise<FormattedONNXResult> {
+  private runModel(
+    imageDataUrl: string,
+    modelPath: string,
+    uncertaintyConfig?: ResultFormatterOptions,
+    views?: readonly ViewKind[]
+  ): Promise<FormattedONNXResult> {
     const label = modelPath === TOMATO_HEALTHY_CHECK_MODEL ? 'MobileNetV3 field healthy-leaf check' : this.modelInfo.modelName;
     return runONNXInference(imageDataUrl, modelPath, {
       ...uncertaintyConfig,
@@ -81,7 +99,8 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
       expectedClassCount: 10,
       hasSoftmax: false,
       supportedClasses: this.supportedClasses,
-      mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
+      mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx),
+      views
     });
   }
 
@@ -91,7 +110,7 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
   ): Promise<FormattedONNXResult> {
     // 1. Healthy-leaf check. If its model cannot load (e.g. offline before first download), fall back to the main model.
     try {
-      const check = await this.runModel(imageDataUrl, TOMATO_HEALTHY_CHECK_MODEL, uncertaintyConfig);
+      const check = await this.runModel(imageDataUrl, TOMATO_HEALTHY_CHECK_MODEL, uncertaintyConfig, MULTI_VIEW.tomato);
       if (check.predictedClassIndex === TOMATO_HEALTHY_INDEX && check.topConfidence >= HEALTHY_CHECK_MIN_PERCENT) {
         return check;
       }
@@ -100,7 +119,7 @@ export class TomatoClassifierAdapter implements ICropClassifierAdapter {
     }
 
     // 2. Main disease model.
-    return this.runModel(imageDataUrl, TOMATO_MAIN_MODEL, uncertaintyConfig);
+    return this.runModel(imageDataUrl, TOMATO_MAIN_MODEL, uncertaintyConfig, MULTI_VIEW.tomato);
   }
 
   public classifyWithSameModel(imageDataUrl: string, reference: FormattedONNXResult): Promise<FormattedONNXResult> {
@@ -298,9 +317,19 @@ export class MaizeClassifierAdapter implements ICropClassifierAdapter {
   public readonly expectedModelPath = MAIZE_MODEL;
   public readonly modelInfo: ClassifierModelInfo = MAIZE_MODEL_METADATA;
 
-  public async classify(
+  public classify(imageDataUrl: string, uncertaintyConfig?: ResultFormatterOptions): Promise<FormattedONNXResult> {
+    return this.run(imageDataUrl, uncertaintyConfig, MULTI_VIEW.maize);
+  }
+
+  /** Explanations: the photo only. */
+  public classifyWithSameModel(imageDataUrl: string): Promise<FormattedONNXResult> {
+    return this.run(imageDataUrl);
+  }
+
+  private async run(
     imageDataUrl: string,
-    uncertaintyConfig?: ResultFormatterOptions
+    uncertaintyConfig?: ResultFormatterOptions,
+    views?: readonly ViewKind[]
   ): Promise<FormattedONNXResult> {
     try {
       return await runONNXInference(imageDataUrl, this.expectedModelPath, {
@@ -310,7 +339,8 @@ export class MaizeClassifierAdapter implements ICropClassifierAdapter {
         expectedClassCount: 6,
         hasSoftmax: false,
         supportedClasses: this.supportedClasses,
-        mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
+        mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx),
+        views
       });
     } catch (err) {
       if (err instanceof CropModelUnavailableError) throw err;
@@ -357,9 +387,19 @@ export class BananaClassifierAdapter implements ICropClassifierAdapter {
   public readonly expectedModelPath = BANANA_MODEL;
   public readonly modelInfo: ClassifierModelInfo = BANANA_MODEL_METADATA;
 
-  public async classify(
+  public classify(imageDataUrl: string, uncertaintyConfig?: ResultFormatterOptions): Promise<FormattedONNXResult> {
+    return this.run(imageDataUrl, uncertaintyConfig, MULTI_VIEW.banana);
+  }
+
+  /** Explanations: the photo only. */
+  public classifyWithSameModel(imageDataUrl: string): Promise<FormattedONNXResult> {
+    return this.run(imageDataUrl);
+  }
+
+  private async run(
     imageDataUrl: string,
-    uncertaintyConfig?: ResultFormatterOptions
+    uncertaintyConfig?: ResultFormatterOptions,
+    views?: readonly ViewKind[]
   ): Promise<FormattedONNXResult> {
     try {
       return await runONNXInference(imageDataUrl, this.expectedModelPath, {
@@ -369,7 +409,8 @@ export class BananaClassifierAdapter implements ICropClassifierAdapter {
         expectedClassCount: 3,
         hasSoftmax: false,
         supportedClasses: this.supportedClasses,
-        mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx)
+        mapClassIndexToDisease: (idx) => this.mapClassIndexToDisease(idx),
+        views
       });
     } catch (err) {
       if (err instanceof CropModelUnavailableError) throw err;

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from "react";
 import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
-  ChevronRight, ArrowRight, Menu, X, RotateCcw,
+  ChevronRight, Layers, ArrowRight, Menu, X, RotateCcw,
   MessageSquare, Sprout, Sun, Focus, Leaf, ImagePlus,
   CalendarClock, Cpu, Trash2, AlertTriangle, ArrowLeft, CloudDownload,
 } from "lucide-react";
@@ -20,6 +20,8 @@ import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
 import { useDevMode, useDevModeHold } from "./utils/devMode";
 import { WeatherRiskCard } from "./components/weather/WeatherRiskCard";
+import { FieldCheckView } from "./components/fieldCheck/FieldCheckView";
+import { getFieldCheckCopy } from "./components/fieldCheck/fieldCheckCopy";
 // Researcher tool: loaded only when developer mode is on, so farmers never download it.
 const TrainingControlPanel = lazy(() =>
   import("./components/dashboard/TrainingControlPanel").then((m) => ({ default: m.TrainingControlPanel }))
@@ -47,7 +49,7 @@ import { confidenceWords, shortDiseaseName, statusFromScan } from "./utils/asses
 /* ---------------------------------------------------------
    ROUTING (hash based, so the browser Back button works)
 --------------------------------------------------------- */
-const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "offline", "demo"] as const;
+const VIEWS = ["home", "dashboard", "scan", "analysis", "results", "agrichat", "diary", "history", "offline", "demo", "field"] as const;
 type View = (typeof VIEWS)[number];
 type SetView = (v: View) => void;
 
@@ -507,6 +509,18 @@ function ScanView({
   return (
     <div className="max-w-2xl mx-auto px-5 pt-8 sm:pt-12 animate-fade-up">
       <PageHeader title={t.scan.title} subtitle={t.scan.subtitle} />
+
+      <a
+        href="#/field"
+        className="mb-8 -mt-2 flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 pr-4 hover:border-brand/40"
+      >
+        <span className="w-10 h-10 shrink-0 rounded-xl bg-brand-soft text-brand flex items-center justify-center"><Layers size={18} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold text-ink">{getFieldCheckCopy(locale).entryTitle}</span>
+          <span className="block text-[12.5px] text-ink-2">{getFieldCheckCopy(locale).entryBody}</span>
+        </span>
+        <ChevronRight size={18} className="text-ink-3 shrink-0" />
+      </a>
 
       {/* Step 1 */}
       <section className="mb-8">
@@ -1113,6 +1127,15 @@ function AgriVisionAppContent() {
               if (selectedPlantId === plantId) setSelectedPlantId(null);
             }}
             onDeleteEntry={diary.deleteEntry}
+          />
+        )}
+        {view === "field" && (
+          <FieldCheckView
+            initialCrop={selectedCropId}
+            onAskAgriChat={(res) => {
+              setChatInitialPrompt(`What should I check and do about ${res.disease.name}?`);
+              setView("agrichat");
+            }}
           />
         )}
         {view === "offline" && <OfflinePanel />}
