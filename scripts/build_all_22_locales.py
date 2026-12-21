@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-AgriVision AI — Production Multilingual Dictionary Builder
+LeafSight — Production Multilingual Dictionary Builder
 =========================================================
 Generates all 21 remaining Eighth Schedule Indian language translation dictionaries
 in TypeScript format under src/i18n/locales/.

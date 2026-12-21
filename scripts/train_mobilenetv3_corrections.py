@@ -1,8 +1,8 @@
 """
-AgriVision AI — Direct Correction Learning: MobileNetV3 V2 Retraining Script
+LeafSight — Direct Correction Learning: MobileNetV3 V2 Retraining Script
 =============================================================================
 This script executes Phase 2 of the Direct Correction Learning pipeline:
-1. Fetches verified ground-truth leaf corrections from AgriVision AI (/api/corrections/export).
+1. Fetches verified ground-truth leaf corrections from LeafSight (/api/corrections/export).
 2. Merges corrections into the training split while keeping validation & test splits untouched.
 3. Loads base PyTorch checkpoint (best_tomato_mobilenetv3_v2.pth / MobileNetV3 Large).
 4. Fine-tunes classifier with differential learning rates and early stopping.
@@ -31,7 +31,7 @@ from PIL import Image, ImageFile
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 # -----------------------------------------------------------------------------
-# 1. 10 TOMATO DISEASE CLASSES (Exact match with AgriVision AI classMapper.ts)
+# 1. 10 TOMATO DISEASE CLASSES (Exact match with LeafSight classMapper.ts)
 # -----------------------------------------------------------------------------
 TOMATO_CLASSES = [
     'Tomato___Bacterial_spot',
@@ -156,14 +156,14 @@ def build_mobilenetv3_classifier(num_classes: int = 10, checkpoint_path: str = N
 
 
 # -----------------------------------------------------------------------------
-# 4. Fetch Corrections from AgriVision AI Export API
+# 4. Fetch Corrections from LeafSight Export API
 # -----------------------------------------------------------------------------
 def fetch_corrections_manifest(api_url: str, output_dir: str = './downloaded_corrections') -> str:
     os.makedirs(output_dir, exist_ok=True)
     manifest_url = f"{api_url.rstrip('/')}/api/corrections/export?format=json&status=approved"
 
     print(f"Fetching approved corrections from: {manifest_url}")
-    req = urllib.request.Request(manifest_url, headers={'User-Agent': 'AgriVision-Training-Runner/1.0'})
+    req = urllib.request.Request(manifest_url, headers={'User-Agent': 'LeafSight-Training-Runner/1.0'})
     with urllib.request.urlopen(req) as response:
         manifest = json.loads(response.read().decode('utf-8'))
 
@@ -227,7 +227,7 @@ def train_and_evaluate(
     if len(samples) == 0:
         print("Warning: Zero corrections found to fine-tune.")
 
-    # Image transformations matching AgriVision inference normalization
+    # Image transformations matching LeafSight inference normalization
     train_transform = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.RandomHorizontalFlip(p=0.5),
@@ -346,7 +346,7 @@ def export_candidate_to_onnx(
 
 
 # -----------------------------------------------------------------------------
-# 7. Post Candidate Report back to AgriVision API
+# 7. Post Candidate Report back to LeafSight API
 # -----------------------------------------------------------------------------
 def report_candidate_to_api(api_url: str, report: Dict[str, Any], secret_token: str):
     endpoint = f"{api_url.rstrip('/')}/api/training/status"
@@ -379,8 +379,8 @@ def report_candidate_to_api(api_url: str, report: Dict[str, Any], secret_token: 
 # Main CLI Entrypoint
 # -----------------------------------------------------------------------------
 def main():
-    parser = argparse.ArgumentParser(description="AgriVision AI Direct Correction Learning Trainer")
-    parser.add_argument('--api-url', type=str, default='http://localhost:3000', help='AgriVision AI site URL')
+    parser = argparse.ArgumentParser(description="LeafSight Direct Correction Learning Trainer")
+    parser.add_argument('--api-url', type=str, default='http://localhost:3000', help='LeafSight site URL')
     parser.add_argument('--local-manifest', type=str, default=None, help='Path to local data/corrections/manifest.json to bypass network fetch')
     parser.add_argument('--secret', type=str, default='agrivision_secret_admin_token_change_in_production', help='Training secret key')
     parser.add_argument('--epochs', type=int, default=5, help='Number of fine-tuning epochs')

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Read-only validation of AgriVision AI saved tomato benchmark results. Does NOT run model inference. */
+/** Read-only validation of LeafSight saved tomato benchmark results. Does NOT run model inference. */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -85,7 +85,7 @@ export function auditSavedBenchmark(saved) {
 export function formatAudit(audit) {
   const pv = audit.PlantVillage, pd = audit.PlantDoc;
   return [
-    "AgriVision AI - saved tomato benchmark audit (" + (audit.evaluationTimestamp ?? "date unknown") + ")",
+    "LeafSight - saved tomato benchmark audit (" + (audit.evaluationTimestamp ?? "date unknown") + ")",
     "Model: " + (audit.model ?? "unknown"),
     "PlantVillage: " + pv.correct + "/" + pv.evaluated + " (" + pv.accuracyPercent + "%)",
     "PlantDoc: " + pd.correct + "/" + pd.evaluated + " (" + pd.accuracyPercent + "%)",

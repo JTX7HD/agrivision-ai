@@ -1,5 +1,5 @@
 """
-AgriVision AI — Fine-Tuning Pipeline Smoke Test (Phase C, Task 3.6.2)
+LeafSight — Fine-Tuning Pipeline Smoke Test (Phase C, Task 3.6.2)
 ====================================================================
 Validates that the complete domain-adaptation training pipeline operates
 correctly before committing to a full training run.
@@ -231,7 +231,7 @@ def run_smoke_test() -> Dict[str, Any]:
     results = {}
     
     print("=" * 85)
-    print("AGRIVISION AI — FINE-TUNING PIPELINE SMOKE TEST (PHASE C, TASK 3.6.2)")
+    print("LEAFSIGHT — FINE-TUNING PIPELINE SMOKE TEST (PHASE C, TASK 3.6.2)")
     print("=" * 85)
     
     # -------------------------------------------------------------------------

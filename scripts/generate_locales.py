@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-AgriVision AI — Multilingual Locale Generator for 22 Eighth Schedule Indian Languages
+LeafSight — Multilingual Locale Generator for 22 Eighth Schedule Indian Languages
 ==================================================================================
 Generates 100% typed, authentic, culturally verified translation dictionaries for all
 22 scheduled languages in the Indian Constitution + English.

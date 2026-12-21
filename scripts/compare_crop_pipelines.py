@@ -1,5 +1,5 @@
 """
-AgriVision AI — Read-Only Crop Pipeline Comparison (Phase C, Task 3.4)
+LeafSight — Read-Only Crop Pipeline Comparison (Phase C, Task 3.4)
 =====================================================================
 Evaluates and compares three preprocessing/inference paths on the standardized
 benchmark dataset (PlantVillage + PlantDoc):
@@ -503,7 +503,7 @@ def calculate_method_metrics(results: List[Dict[str, Any]], total_count: int) ->
 def run_comparison():
     t_start = datetime.now(timezone.utc).isoformat()
     print("=" * 85)
-    print("AGRIVISION AI -- PHASE C, TASK 3.4: READ-ONLY CROP PIPELINE COMPARISON")
+    print("LEAFSIGHT -- PHASE C, TASK 3.4: READ-ONLY CROP PIPELINE COMPARISON")
     print("=" * 85)
     print(f"Timestamp UTC:     {t_start}")
     print(f"Classifier Model:  public/models/tomato_mobilenetv3_v2.onnx")

@@ -1,5 +1,5 @@
 /**
- * AgriVision AI — Browser-Faithful Internal Evaluation Harness
+ * LeafSight — Browser-Faithful Internal Evaluation Harness
  * ------------------------------------------------------------
  * Evaluates a frozen ONNX model on a non-benchmark image manifest inside genuine
  * Chromium using the EXACT transpiled production TypeScript pipeline:
@@ -77,7 +77,7 @@ export async function runBrowserEvaluation({ items, onnxPath, timeoutMs = 180000
   }
 
   const html = `<!doctype html>
-<html><head><meta charset="utf-8"><title>AgriVision Browser Eval Harness</title></head>
+<html><head><meta charset="utf-8"><title>LeafSight Browser Eval Harness</title></head>
 <body><script src="/ort/ort.min.js"></script>
 <script type="module">
   try {

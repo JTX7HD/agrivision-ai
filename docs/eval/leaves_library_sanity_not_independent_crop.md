@@ -44,8 +44,8 @@
 |---|---:|---:|
 | PlantVillage Anchor Split | 66 | 66 (100%) |
 | PlantDoc In-Field Split | 34 | 21 (62%) |
-| AgriVision Verified Field Feedback Archive | 5 | 2 (40%) |
-| AgriVision Demo Sample | 1 | 1 (100%) |
+| LeafSight Verified Field Feedback Archive | 5 | 2 (40%) |
+| LeafSight Demo Sample | 1 | 1 (100%) |
 
 ## Potato: 20 / 30 correct (66.7%)
 
@@ -114,7 +114,7 @@
 | Chili Leaf Disease Dataset | 13 | 4 (31%) |
 | Anthracnose Disease in Chilli Plant Mobile Dataset | 10 | 0 (0%) |
 | PlantVillage Anchor Split | 8 | 6 (75%) |
-| AgriVision Field Feedback Archive | 3 | 0 (0%) |
+| LeafSight Field Feedback Archive | 3 | 0 (0%) |
 | KrishokTech Benchmark Anchor Split | 2 | 1 (50%) |
 | KrishokTech Verified Pathology Suite | 1 | 1 (100%) |
 | PlantDoc In-Field Split | 1 | 0 (0%) |

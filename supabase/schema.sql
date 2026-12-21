@@ -1,4 +1,4 @@
--- AgriVision AI - Direct Correction Learning Schema
+-- LeafSight - Direct Correction Learning Schema
 -- Table for persistent tomato leaf corrections
 
 CREATE TABLE IF NOT EXISTS public.leaf_corrections (

@@ -245,11 +245,11 @@
           66,
           66
         ],
-        "AgriVision Verified Field Feedback Archive": [
+        "LeafSight Verified Field Feedback Archive": [
           5,
           2
         ],
-        "AgriVision Demo Sample": [
+        "LeafSight Demo Sample": [
           1,
           1
         ]
@@ -1605,7 +1605,7 @@
       },
       "unmapped_folders": [],
       "by_source": {
-        "AgriVision Field Feedback Archive": [
+        "LeafSight Field Feedback Archive": [
           3,
           0
         ],

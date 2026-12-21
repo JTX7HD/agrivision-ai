@@ -215,7 +215,7 @@ def main():
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print("AgriVision AI browser/Python preprocessing parity (synthetic PNGs; offline ESM)")
+        print("LeafSight browser/Python preprocessing parity (synthetic PNGs; offline ESM)")
         for row in results:
             print(
                 f"  {row['case']:28s} mean_abs={row['mean_abs_error']:.6f} "

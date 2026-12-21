@@ -1,5 +1,5 @@
 /**
- * AgriVision AI — Read-Only Crop Pipeline Comparison Runner (TypeScript / Node)
+ * LeafSight — Read-Only Crop Pipeline Comparison Runner (TypeScript / Node)
  * ==============================================================================
  * Executes the comparison runner scripts/compare_crop_pipelines.py,
  * independently checks cryptographic hashes via Node crypto,
@@ -30,7 +30,7 @@ function computeFileSha256(filePath: string): string {
 
 export async function runCropPipelineComparison(): Promise<any> {
   console.log('='.repeat(85));
-  console.log('AGRIVISION AI -- CROP PIPELINE COMPARISON RUNNER (TypeScript / Node Engine)');
+  console.log('LEAFSIGHT -- CROP PIPELINE COMPARISON RUNNER (TypeScript / Node Engine)');
   console.log('='.repeat(85));
 
   // Step 1: Pre-execution Hash Verification

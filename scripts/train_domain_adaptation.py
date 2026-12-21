@@ -1,5 +1,5 @@
 """
-AgriVision AI — Controlled Domain-Adaptation Trial (Phase C, Task 3.6.3)
+LeafSight — Controlled Domain-Adaptation Trial (Phase C, Task 3.6.3)
 ========================================================================
 Executes the first controlled MobileNetV3 domain adaptation experiment:
 1. Stage 1: Head-only warm-up for 5 epochs (backbone strictly frozen).
@@ -316,7 +316,7 @@ def run_experiment():
     set_deterministic_seed(42)
     
     print("=" * 90)
-    print("AGRIVISION AI — CONTROLLED DOMAIN-ADAPTATION EXPERIMENT (PHASE C, TASK 3.6.3)")
+    print("LEAFSIGHT — CONTROLLED DOMAIN-ADAPTATION EXPERIMENT (PHASE C, TASK 3.6.3)")
     print("=" * 90)
     
     # -------------------------------------------------------------------------

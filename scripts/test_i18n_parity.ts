@@ -3,7 +3,7 @@ import { SUPPORTED_LANGUAGES, type Locale } from '../src/i18n/types';
 import { en } from '../src/i18n/locales/en';
 
 console.log('===========================================================');
-console.log('AgriVision AI — Automated 22 Scheduled Languages Parity Test');
+console.log('LeafSight — Automated 22 Scheduled Languages Parity Test');
 console.log('===========================================================');
 
 let passed = 0;

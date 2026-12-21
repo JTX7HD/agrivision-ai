@@ -1,5 +1,5 @@
 """
-AgriVision AI — Field Misclassification Analysis (Phase C, Task 3.3)
+LeafSight — Field Misclassification Analysis (Phase C, Task 3.3)
 ===================================================================
 Script to extract, categorize, and inspect the 34 field misclassifications
 from the read-only benchmark results.

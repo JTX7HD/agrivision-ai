@@ -1,4 +1,4 @@
-# AgriVision AI — Domain-shift investigation and improvement plan (2026-12-03)
+# LeafSight — Domain-shift investigation and improvement plan (2026-12-03)
 
 **Status: investigation only. No model was trained, no model or dataset was changed, and `data/benchmark/` was not opened.**
 Nothing in the plan (Section 9) will be started until you approve it.

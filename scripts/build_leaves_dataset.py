@@ -1,5 +1,5 @@
 """
-AgriVision AI — Internal Dataset Organizer & ONNX Inference Evaluator
+LeafSight — Internal Dataset Organizer & ONNX Inference Evaluator
 =====================================================================
 Strict Guardrails Enforced:
 1. ZERO access to data/benchmark/ (the 163-image benchmark is strictly air-gapped).
@@ -98,7 +98,7 @@ def main():
     import onnxruntime as ort
 
     print("=" * 80)
-    print(" AGRIVISION AI — INTERNAL LEAVES DATASET CURATION & DIRECT ONNX EVALUATION")
+    print(" LEAFSIGHT — INTERNAL LEAVES DATASET CURATION & DIRECT ONNX EVALUATION")
     print("=" * 80)
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("Execution Mode: 100% INTERNAL ONLY (No browser launch)\n")
@@ -149,8 +149,8 @@ def main():
             'true_class_index': 2,
             'true_class_name': 'Tomato___Late_blight',
             'true_display_name': 'Tomato Late Blight',
-            'source_dataset': 'AgriVision Demo Sample',
-            'license': 'Open Agricultural Sample (KrishokTech / AgriVision AI)'
+            'source_dataset': 'LeafSight Demo Sample',
+            'license': 'Open Agricultural Sample (KrishokTech / LeafSight)'
         })
 
     # B. PlantVillage Anchor Split (5 lab samples per class)
@@ -230,7 +230,7 @@ def main():
                 'true_class_index': c_idx,
                 'true_class_name': c_name,
                 'true_display_name': c_disp,
-                'source_dataset': 'AgriVision Verified Field Feedback Archive',
+                'source_dataset': 'LeafSight Verified Field Feedback Archive',
                 'license': 'Proprietary Project Asset (Internal Agronomic Archive)'
             })
 
@@ -240,9 +240,9 @@ def main():
     print("Curating and evaluating Chilli foliage...")
     chilli_candidates = [
         ("public/samples/chilli_sample.jpg", 0, "Chili__Bacterial_Spot", "Chilli Bacterial Spot", "KrishokTech Verified Pathology Suite", "Apache License 2.0"),
-        ("data/corrections/images/chilli_Chili__Bacterial_Spot_1792840269086_fbd14170.jpg", 0, "Chili__Bacterial_Spot", "Chilli Bacterial Spot", "AgriVision Field Feedback Archive", "Proprietary Project Asset (Internal Archive)"),
-        ("data/corrections/images/chilli_Chili__Nutrition_Deficiency_1792838876721_6703e098.png", 4, "Chili__Nutrition_Deficiency", "Chilli Nutrient Deficiency", "AgriVision Field Feedback Archive", "Proprietary Project Asset (Internal Archive)"),
-        ("data/corrections/images/chilli_Chili__Powdery_Mildew_1792839072467_ba90793e.jpg", 6, "Chili__Powdery_Mildew", "Chilli Powdery Mildew", "AgriVision Field Feedback Archive", "Proprietary Project Asset (Internal Archive)")
+        ("data/corrections/images/chilli_Chili__Bacterial_Spot_1792840269086_fbd14170.jpg", 0, "Chili__Bacterial_Spot", "Chilli Bacterial Spot", "LeafSight Field Feedback Archive", "Proprietary Project Asset (Internal Archive)"),
+        ("data/corrections/images/chilli_Chili__Nutrition_Deficiency_1792838876721_6703e098.png", 4, "Chili__Nutrition_Deficiency", "Chilli Nutrient Deficiency", "LeafSight Field Feedback Archive", "Proprietary Project Asset (Internal Archive)"),
+        ("data/corrections/images/chilli_Chili__Powdery_Mildew_1792839072467_ba90793e.jpg", 6, "Chili__Powdery_Mildew", "Chilli Powdery Mildew", "LeafSight Field Feedback Archive", "Proprietary Project Asset (Internal Archive)")
     ]
 
     for rel_src, c_idx, c_name, c_disp, src_name, lic in chilli_candidates:

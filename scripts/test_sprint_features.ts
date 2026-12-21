@@ -23,7 +23,7 @@ import { getSAMStatus, SAMLeafSegmenter } from '../src/services/pipeline/leafSeg
 
 async function runSprintVerification() {
   console.log('================================================================');
-  console.log('   AGRIVISION AI — SIX-HOUR SPRINT VERIFICATION TEST SUITE');
+  console.log('   LEAFSIGHT — SIX-HOUR SPRINT VERIFICATION TEST SUITE');
   console.log('================================================================\n');
 
   let passedTests = 0;

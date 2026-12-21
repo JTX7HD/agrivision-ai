@@ -40,7 +40,7 @@ function createSyntheticRgba(
 
 async function runTestSuite() {
   console.log('================================================================');
-  console.log('AGRIVISION AI: PHASE C TASK 1 - QUALITY & REJECTION TEST SUITE');
+  console.log('LEAFSIGHT: PHASE C TASK 1 - QUALITY & REJECTION TEST SUITE');
   console.log('================================================================\n');
 
   let passed = 0;

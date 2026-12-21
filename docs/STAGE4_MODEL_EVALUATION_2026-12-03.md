@@ -1,4 +1,4 @@
-# AgriVision AI — Stage 4: Model evaluation (2026-12-03)
+# LeafSight — Stage 4: Model evaluation (2026-12-03)
 
 **No production model or dataset was changed in this stage.** One approved line of app code changed (Section 5). `data/benchmark/` was not opened or used.
 
@@ -48,7 +48,7 @@ About 10 photos per class: **one photo moves a class result by about 10 points.*
 |---|---|
 | PlantVillage (lab photos, plain background) | 66 / 66 (100%) |
 | PlantDoc (real field photos) | 21 / 34 (62%) |
-| AgriVision field feedback | 2 / 5 |
+| LeafSight field feedback | 2 / 5 |
 
 Weakest classes: Healthy 6/11, Mosaic Virus 8/11. The "uncertain" rule caught 10 of 16 wrong answers; 3 wrong answers
 had over 90% confidence.

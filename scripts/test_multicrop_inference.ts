@@ -18,7 +18,7 @@ import { DISEASES_KNOWLEDGE_BASE } from '../src/data/diseasesData';
 
 async function runMultiCropInferenceTests() {
   console.log('================================================================');
-  console.log('   AGRIVISION AI: VERIFIED MULTI-CROP ONNX INFERENCE TEST');
+  console.log('   LEAFSIGHT: VERIFIED MULTI-CROP ONNX INFERENCE TEST');
   console.log('================================================================\n');
 
   let passed = 0;

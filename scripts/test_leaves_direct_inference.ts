@@ -1,5 +1,5 @@
 /**
- * AgriVision AI — Direct Node.js ONNX Runtime Evaluation over Leaves/
+ * LeafSight — Direct Node.js ONNX Runtime Evaluation over Leaves/
  * ====================================================================
  * Invokes project model inference directly in Node.js headless runtime:
  * - Tests Tomato, Chilli, and Potato ONNX models.
@@ -18,7 +18,7 @@ import { formatInferenceResult } from '../src/services/onnx/resultFormatter';
 
 async function runDirectInferenceTest() {
   console.log('================================================================');
-  console.log(' AGRIVISION AI — DIRECT NODE.JS INFERENCE OVER LEAVES/ DATASET');
+  console.log(' LEAFSIGHT — DIRECT NODE.JS INFERENCE OVER LEAVES/ DATASET');
   console.log('================================================================\n');
 
   const manifestPath = path.resolve('Leaves/manifests/leaves_manifest.json');

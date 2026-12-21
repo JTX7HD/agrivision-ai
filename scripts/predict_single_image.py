@@ -1,5 +1,5 @@
 """
-AgriVision AI - Lightweight Single Image Prediction CLI for /predict
+LeafSight - Lightweight Single Image Prediction CLI for /predict
 Takes image file path / base64 and crop name ('Tomato', 'Potato', 'Chilli'),
 loads the dedicated ONNX model, and returns JSON {label, confidence, uncertain}.
 """

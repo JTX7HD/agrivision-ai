@@ -11,7 +11,7 @@ import {
 } from '../api/_lib/storage.ts';
 
 async function runTests() {
-  console.log('=== AGRIVISION AI: DIRECT CORRECTION LEARNING VERIFICATION ===\n');
+  console.log('=== LEAFSIGHT: DIRECT CORRECTION LEARNING VERIFICATION ===\n');
 
   // Test 1: Storage Diagnostics & Location
   const diagnostics = getStorageDiagnostics();
