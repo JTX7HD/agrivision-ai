@@ -36,7 +36,7 @@ export interface AgriChatUiStrings {
 
 const EN_STRINGS: AgriChatUiStrings = {
   title: 'AgriChat AI',
-  subtitle: 'Ask about leaf diseases, care steps or your latest scan.',
+  subtitle: 'Ask anything: your crops, your latest scan, or any other question.',
   offlineBadge: 'Guide mode',
   liveBadge: 'Live AI',
   attachScanLabel: 'Ask about my latest scan',
