@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, Suspense, lazy } from "react";
 import {
   Camera, Upload, Home, LayoutGrid, ScanLine, History as HistoryIcon,
   ChevronRight, ArrowRight, Menu, X, RotateCcw,
@@ -18,7 +18,11 @@ import { prepareImageForAnalysis } from "./utils/resizeImage";
 import { isCropReadyOffline, offlineSupported, OFFLINE_CROPS } from "./utils/offline";
 import { DiseaseResultCard } from "./components/result/DiseaseResultCard";
 import { PipelineVisualizer } from "./components/analysis/PipelineVisualizer";
-import { TrainingControlPanel } from "./components/dashboard/TrainingControlPanel";
+import { useDevMode, useDevModeHold } from "./utils/devMode";
+// Researcher tool: loaded only when developer mode is on, so farmers never download it.
+const TrainingControlPanel = lazy(() =>
+  import("./components/dashboard/TrainingControlPanel").then((m) => ({ default: m.TrainingControlPanel }))
+);
 import { AgriChatPanel } from "./components/chat/AgriChatPanel";
 import { PlantDiaryPanel } from "./components/diary/PlantDiaryPanel";
 import { I18nProvider, useTranslation } from "./i18n/i18nContext";
@@ -109,6 +113,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
   const { t, locale } = useTranslation();
   const navItems = getNavItems(t).filter((i) => i.id !== "scan");
   const secretTap = useSecretDemoTap();
+  const devHold = useDevModeHold();
 
   useEffect(() => setOpen(false), [view]);
 
@@ -183,7 +188,7 @@ function TopNav({ view, setView }: { view: View; setView: SetView }) {
               <CloudDownload size={18} className={view === "offline" ? "text-brand" : "text-ink-3"} />
               {getOfflineCopy(locale).menuLabel}
             </button>
-            <p className="col-span-2 px-3.5 pt-1 text-[11.5px] text-ink-3 select-none" onClick={secretTap}>{getOfflineCopy(locale).version(APP_VERSION)}</p>
+            <p className="col-span-2 px-3.5 pt-1 text-[11.5px] text-ink-3 select-none touch-none" onClick={secretTap} {...devHold}>{getOfflineCopy(locale).version(APP_VERSION)}</p>
           </div>
         </div>
       )}
@@ -245,6 +250,7 @@ function BottomNav({ view, setView }: { view: View; setView: SetView }) {
 
 function Footer() {
   const secretTap = useSecretDemoTap();
+  const devHold = useDevModeHold();
   return (
     <footer className="hidden lg:block border-t border-line mt-8">
       <div className="max-w-6xl mx-auto px-5 py-8 flex items-center justify-between gap-6 text-sm text-ink-3">
@@ -254,7 +260,7 @@ function Footer() {
         </div>
         <div className="flex items-center gap-5">
           <a href="#/offline" className="hover:text-ink">Offline, install &amp; updates</a>
-          <span className="font-mono text-xs select-none" onClick={secretTap}>Version {APP_VERSION}</span>
+          <span className="font-mono text-xs select-none" onClick={secretTap} {...devHold}>Version {APP_VERSION}</span>
         </div>
       </div>
     </footer>
@@ -322,6 +328,7 @@ function DashboardView({
   dueCount: number;
 }) {
   const { t } = useTranslation();
+  const devMode = useDevMode();
   const needsAttention = scans.filter((s) => statusFromScan(s).kind !== "healthy").length;
 
   return (
@@ -409,15 +416,19 @@ function DashboardView({
         )}
       </section>
 
-      <section className="mt-10">
-        <Disclosure
-          icon={Cpu}
-          title="Model training console"
-          subtitle="For researchers: dataset corrections, retraining and model registry"
-        >
-          <TrainingControlPanel />
-        </Disclosure>
-      </section>
+      {devMode && (
+        <section className="mt-10">
+          <Disclosure
+            icon={Cpu}
+            title="Model training console"
+            subtitle="Developer mode · hold the version number for 3 s to hide"
+          >
+            <Suspense fallback={<p className="p-4 text-sm text-ink-3">Loading…</p>}>
+              <TrainingControlPanel />
+            </Suspense>
+          </Disclosure>
+        </section>
+      )}
     </div>
   );
 }
