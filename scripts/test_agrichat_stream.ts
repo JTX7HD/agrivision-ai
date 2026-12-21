@@ -1,7 +1,6 @@
 /**
- * AgriChat server tests with a fake Gemini (no key, no network): streaming answers are safety-filtered
- * even when a product name or dose is split across chunks, and the guide answers comparisons,
- * crop questions and follow-ups.  Run:  npx tsx scripts/test_agrichat_stream.ts
+ * AgriChat server tests with fake AI services (no keys, no network): answers stream through, services
+ * that are out of credit are skipped, and the guide answers comparisons, crop questions and follow-ups.  Run:  npx tsx scripts/test_agrichat_stream.ts
  */
 import assert from 'node:assert/strict';
 import handler from '../api/agrichat';
@@ -79,7 +78,7 @@ console.log('Server, with a fake Gemini');
 process.env.GEMINI_API_KEY = 'test-key';
 delete process.env.OPENAI_API_KEY;
 
-await test('streams a filtered answer and asks Gemini for a current model', async () => {
+await test('streams the answer as written and asks Gemini for a current model', async () => {
   let calledUrl = '';
   globalThis.fetch = (async (url: string) => {
     calledUrl = String(url);
@@ -91,9 +90,8 @@ await test('streams a filtered answer and asks Gemini for a current model', asyn
   assert.equal(out.headers['content-type'], 'text/event-stream; charset=utf-8');
   assert.ok(text.includes('spreads fast'));
   assert.ok(text.includes('Remove infected plants.'));
-  assert.equal(containsUnsafeAdvice(text.replace(SAFETY_REMOVAL_NOTICE, '')), false);
+  assert.ok(text.includes('Mix 2 g per litre'), 'product and dose answers are no longer removed');
   assert.equal(done.mode, 'live-api');
-  assert.equal(done.safetyRemovals, 1);
   assert.ok(done.citations.some((c: any) => c.id === 'tomato-late-blight'));
 });
 
@@ -162,7 +160,7 @@ await test('Gemini out of credit (402): Groq answers, and Gemini is skipped next
   const out = await ask({ messages: [{ role: 'user', content: 'early blight?' }], stream: true });
   const { text, done } = streamedText(out.written);
   assert.ok(text.includes('Keep leaves dry.') && text.includes('Remove spotted leaves.'));
-  assert.ok(!/mancozeb|thinking/.test(out.written), 'hidden reasoning is never sent');
+  assert.ok(!/thinking about/.test(out.written), 'hidden reasoning is never sent');
   assert.equal(done.mode, 'live-api');
   assert.equal(calls.filter((u) => u.includes('googleapis')).length, 1);
   calls.length = 0;
