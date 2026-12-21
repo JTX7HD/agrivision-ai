@@ -91,6 +91,33 @@ function computeScaledDimensions(origW: number, origH: number): {
 }
 
 /**
+ * SAM mask post-processing: the low-resolution mask covers the padded 1024x1024 encoder frame, with the image
+ * in its top-left newW x newH corner. Crop that corner and resize it bilinearly to the original photo size.
+ * Values above 0 are leaf.
+ */
+export function upscaleLowResMask(
+  lowRes: Float32Array, lowH: number, lowW: number, newW: number, newH: number, origW: number, origH: number
+): Float32Array {
+  const cellX = 1024 / lowW;
+  const cellY = 1024 / lowH;
+  const out = new Float32Array(origW * origH);
+  const sx = newW / origW;
+  const sy = newH / origH;
+  for (let y = 0; y < origH; y++) {
+    const fy = Math.min(lowH - 1, Math.max(0, ((y + 0.5) * sy) / cellY - 0.5));
+    const y0 = Math.floor(fy), y1 = Math.min(lowH - 1, y0 + 1), wy = fy - y0;
+    for (let x = 0; x < origW; x++) {
+      const fx = Math.min(lowW - 1, Math.max(0, ((x + 0.5) * sx) / cellX - 0.5));
+      const x0 = Math.floor(fx), x1 = Math.min(lowW - 1, x0 + 1), wx = fx - x0;
+      const top = lowRes[y0 * lowW + x0] * (1 - wx) + lowRes[y0 * lowW + x1] * wx;
+      const bottom = lowRes[y1 * lowW + x0] * (1 - wx) + lowRes[y1 * lowW + x1] * wx;
+      out[y * origW + x] = top * (1 - wy) + bottom * wy;
+    }
+  }
+  return out;
+}
+
+/**
  * Robust Leaf Segmenter Adapter
  * Uses real MobileSAM ONNX checkpoints (TinyViT image encoder + SAM mask decoder)
  * to produce genuine binary leaf masks, emerald overlay geometry, and isolated leaf cutouts.
@@ -264,9 +291,12 @@ export class SAMLeafSegmenter implements ILeafSegmenter {
         orig_im_size: origImSizeTensor
       });
 
-      const masksOutput = decoderOutputs.masks;
       const iouOutput = decoderOutputs.iou_predictions;
-      const maskData = masksOutput.data as Float32Array;
+      // The exported decoder's own full-size 'masks' output is resized wrongly (it comes out stretched and
+      // shifted, so the outline drifts off the leaf). Its 256x256 'low_res_masks' are placed correctly, so we
+      // crop and resize those ourselves, as the original SAM post-processing does.
+      const lowRes = decoderOutputs.low_res_masks;
+      const maskData = upscaleLowResMask(lowRes.data as Float32Array, lowRes.dims[2], lowRes.dims[3], newW, newH, origW, origH);
       const iouScore = Number(iouOutput.data[0]);
 
       // 6. Generate visual segmentation artifacts
