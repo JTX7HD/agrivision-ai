@@ -3,6 +3,8 @@ import { Plus, CheckCircle2, Circle, Camera, AlertTriangle, CalendarPlus, X, Tra
 import type { CropId, FullAnalysisResult } from '../../models/types';
 import { CROPS_DATA } from '../../data/cropsData';
 import { downloadReminderIcs, getReminderStatus, type CarePlan, type DiaryEntry, type PlantProfile } from '../../services/diary/plantDiaryService';
+import { useTranslation } from '../../i18n/i18nContext';
+import { getDiaryCopy } from './diaryCopy';
 
 interface PlantDiaryPanelProps {
   profiles: PlantProfile[];
@@ -24,6 +26,7 @@ interface PlantDiaryPanelProps {
 const SUPPORTED_CROPS = CROPS_DATA.filter((c) => c.supported);
 const cropName = (id: string) => (SUPPORTED_CROPS.find((c) => c.id === id)?.name ?? id).replace(/\s*\(.*\)/, '');
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const daysUntil = (iso: string) => Math.max(1, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
 /** Shrinks a photo to at most 640 px so the diary fits in the phone's storage. */
 function readPhoto(file: File, done: (dataUrl: string) => void) {
@@ -68,6 +71,8 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   onDeletePlant,
   onDeleteEntry
 }) => {
+  const { locale } = useTranslation();
+  const c = getDiaryCopy(locale);
   const [showNewForm, setShowNewForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newCrop, setNewCrop] = useState<CropId>('tomato');
@@ -101,7 +106,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
   const saveFollowUp = () => {
     if (!activePlantId || (!photo && !note.trim())) return;
-    onAddDiaryEntry({ plantId: activePlantId, photoUrl: photo, notes: note.trim() || 'Follow-up photo' });
+    onAddDiaryEntry({ plantId: activePlantId, photoUrl: photo, notes: note.trim() || c.followUpPhoto });
     setPhoto('');
     setNote('');
   };
@@ -109,9 +114,9 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   const newPlantForm = (
     <form onSubmit={createPlant} className={`${card} space-y-4`}>
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-ink">New plant</h2>
+        <h2 className="text-base font-bold text-ink">{c.newPlant}</h2>
         {profiles.length > 0 && (
-          <button type="button" onClick={() => setShowNewForm(false)} aria-label="Close" className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:bg-subtle">
+          <button type="button" onClick={() => setShowNewForm(false)} aria-label={c.close} className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:bg-subtle">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -120,7 +125,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
         type="text"
         required
         autoFocus
-        placeholder="Name, e.g. Tomatoes by the well"
+        placeholder={c.namePlaceholder}
         value={newName}
         onChange={(e) => setNewName(e.target.value)}
         className="w-full h-11 rounded-xl border border-line bg-surface px-3.5 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
@@ -139,7 +144,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
           </button>
         ))}
       </div>
-      <button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>Save plant</button>
+      <button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>{c.savePlant}</button>
     </form>
   );
 
@@ -147,12 +152,12 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
     <div className="max-w-2xl mx-auto px-5 pt-8 sm:pt-12 space-y-5 animate-fade-up">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[28px] sm:text-[34px] leading-[1.1] font-bold text-ink">Plant diary</h1>
-          <p className="mt-2 text-[15px] text-ink-2">Follow each plant's care steps and see if it is getting better.</p>
+          <h1 className="text-[28px] sm:text-[34px] leading-[1.1] font-bold text-ink">{c.title}</h1>
+          <p className="mt-2 text-[15px] text-ink-2">{c.subtitle}</p>
         </div>
         {profiles.length > 0 && !showNewForm && (
           <button type="button" onClick={() => setShowNewForm(true)} className={btnSecondary}>
-            <Plus className="w-4 h-4" /> New plant
+            <Plus className="w-4 h-4" /> {c.newPlant}
           </button>
         )}
       </header>
@@ -172,11 +177,11 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
         >
           <img src={latestScan.imageUrl} alt="" className="w-11 h-11 rounded-xl object-cover shrink-0" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[12px] text-ink-3">Latest scan</span>
+            <span className="block text-[12px] text-ink-3">{c.latestScan}</span>
             <span className="block text-sm font-semibold text-ink truncate">{latestScan.disease.name}</span>
           </span>
           <span className="text-[13px] font-semibold text-brand shrink-0">
-            {activePlant ? `Add to ${activePlant.name}` : 'Start care plan'}
+            {activePlant ? c.addTo(activePlant.name) : c.startCarePlan}
           </span>
         </button>
       )}
@@ -184,7 +189,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
       {(showNewForm || profiles.length === 0) && newPlantForm}
 
       {profiles.length === 0 && !latestScan && (
-        <p className="text-center text-sm text-ink-2">Or check a leaf first, then tap &ldquo;Start care plan&rdquo; on the result.</p>
+        <p className="text-center text-sm text-ink-2">{c.checkFirst}</p>
       )}
 
       {profiles.length > 1 && (
@@ -219,12 +224,12 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (window.confirm(`Delete "${activePlant.name}"? Its care steps and photos will be removed too. This can't be undone.`)) {
+                  if (window.confirm(c.deletePlantConfirm(activePlant.name))) {
                     onDeletePlant(activePlant.id);
                   }
                 }}
-                aria-label={`Delete ${activePlant.name}`}
-                title="Delete plant"
+                aria-label={`${c.deletePlant}: ${activePlant.name}`}
+                title={c.deletePlant}
                 className="w-9 h-9 shrink-0 rounded-xl border border-line flex items-center justify-center text-ink-2 hover:text-danger hover:border-danger/40 hover:bg-danger-soft"
               >
                 <Trash2 className="w-4 h-4" />
@@ -233,7 +238,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
             {!plan ? (
               <p className="text-sm text-ink-2">
-                No care steps yet. Check a leaf of this plant and tap &ldquo;Start care plan&rdquo;.
+                {c.noSteps}
               </p>
             ) : (
               <>
@@ -242,28 +247,28 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                   return (
                     <div className={`rounded-2xl p-3 flex flex-wrap items-center gap-x-3 gap-y-2 ${reminder.isDue ? 'bg-warn-soft' : 'bg-brand-soft/60'}`}>
                       <span className={`text-sm font-semibold flex-1 min-w-[10rem] ${reminder.isDue ? 'text-warn' : 'text-brand-ink'}`}>
-                        {reminder.isDue ? 'Time to check this plant' : reminder.label}
+                        {reminder.isDue ? c.timeToCheck : c.nextCheckIn(daysUntil(plan.nextCheckAt))}
                       </span>
                       {reminder.isDue && (
                         <button type="button" onClick={() => onUpdateReminder(plan.id, plan.reminderIntervalDays)} className="h-8 px-3 rounded-lg bg-brand text-white text-[12px] font-semibold hover:bg-brand-strong">
-                          Checked today
+                          {c.checkedToday}
                         </button>
                       )}
                       <label className="flex items-center gap-1.5 text-[12px] text-ink-2">
-                        Every
+                        {c.every}
                         <select
                           value={plan.reminderIntervalDays}
                           onChange={(e) => onUpdateReminder(plan.id, Number(e.target.value))}
                           className="h-8 rounded-lg border border-line bg-surface px-1.5 text-[12px] font-semibold text-ink"
                         >
-                          {[2, 3, 7].map((d) => <option key={d} value={d}>{d} days</option>)}
+                          {[2, 3, 7].map((d) => <option key={d} value={d}>{c.days(d)}</option>)}
                         </select>
                       </label>
                       <button
                         type="button"
                         onClick={() => downloadReminderIcs(plan, activePlant.name)}
-                        aria-label="Add the next check to your phone calendar"
-                        title="Add to phone calendar"
+                        aria-label={c.addToCalendarLong}
+                        title={c.addToCalendar}
                         className="h-8 w-8 rounded-lg border border-line bg-surface flex items-center justify-center text-ink hover:bg-subtle"
                       >
                         <CalendarPlus className="w-4 h-4" />
@@ -275,13 +280,13 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                 {plan.isUncertain && (
                   <p className="text-[12.5px] text-warn flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                    The scan was not sure. Take a clearer photo or ask your KVK before buying any treatment.
+                    {c.notSure}
                   </p>
                 )}
 
                 <div>
                   <p className="text-[12px] font-semibold text-ink-3 mb-1">
-                    Care steps · {plan.tasks.filter((t) => t.completed).length} of {plan.tasks.length} done
+                    {c.careSteps(plan.tasks.filter((t) => t.completed).length, plan.tasks.length)}
                   </p>
                   <ul className="divide-y divide-line">
                     {plan.tasks.map((task) => (
@@ -299,11 +304,11 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
                 {olderPlans.length > 0 && (
                   <details className="text-[13px] text-ink-2">
-                    <summary className="cursor-pointer font-semibold">Earlier care plans ({olderPlans.length})</summary>
+                    <summary className="cursor-pointer font-semibold">{c.earlierPlans(olderPlans.length)}</summary>
                     <ul className="mt-2 space-y-1">
                       {olderPlans.map((op) => (
                         <li key={op.id}>
-                          {shortDate(op.createdAt)} · {op.diseaseName} · {op.tasks.filter((t) => t.completed).length}/{op.tasks.length} done
+                          {shortDate(op.createdAt)} · {op.diseaseName} · {op.tasks.filter((t) => t.completed).length}/{op.tasks.length} {c.done}
                         </li>
                       ))}
                     </ul>
@@ -316,11 +321,11 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
           {/* Progress: first photo next to the latest one */}
           {first && latest && first.id !== latest.id && (
             <section className={`${card} space-y-3`}>
-              <h2 className="text-base font-bold text-ink">Is it getting better?</h2>
+              <h2 className="text-base font-bold text-ink">{c.gettingBetter}</h2>
               <div className="grid grid-cols-2 gap-3">
-                {[{ label: 'First', e: first }, { label: 'Latest', e: latest }].map(({ label, e }) => (
+                {[{ label: c.first, e: first }, { label: c.latest, e: latest }].map(({ label, e }) => (
                   <figure key={label} className="space-y-1.5">
-                    <img src={e.photoUrl} alt={`${label} photo`} className="w-full aspect-square object-cover rounded-2xl border border-line" />
+                    <img src={e.photoUrl} alt={c.photoOf(label)} className="w-full aspect-square object-cover rounded-2xl border border-line" />
                     <figcaption className="text-[12px] text-ink-2">
                       <span className="font-semibold text-ink">{label}</span> · {shortDate(e.createdAt)}
                     </figcaption>
@@ -332,7 +337,7 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
 
           {/* Add a follow-up */}
           <section className={`${card} space-y-3`}>
-            <h2 className="text-base font-bold text-ink">Add a follow-up</h2>
+            <h2 className="text-base font-bold text-ink">{c.addFollowUp}</h2>
             <input
               ref={fileRef}
               type="file"
@@ -347,34 +352,34 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
             <div className="flex gap-3 items-start">
               {photo ? (
                 <div className="relative shrink-0">
-                  <img src={photo} alt="New follow-up" className="w-20 h-20 rounded-xl object-cover border border-line" />
-                  <button type="button" onClick={() => setPhoto('')} aria-label="Remove photo" className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center">
+                  <img src={photo} alt={c.newFollowUp} className="w-20 h-20 rounded-xl object-cover border border-line" />
+                  <button type="button" onClick={() => setPhoto('')} aria-label={c.removePhoto} className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
                 <button type="button" onClick={() => fileRef.current?.click()} className="w-20 h-20 shrink-0 rounded-xl border border-dashed border-line-strong flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-ink-2 hover:border-brand/40">
                   <Camera className="w-5 h-5" />
-                  Photo
+                  {c.photo}
                 </button>
               )}
               <textarea
                 rows={3}
-                placeholder="What changed? e.g. fewer spots on new leaves"
+                placeholder={c.notePlaceholder}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 className="flex-1 min-w-0 rounded-xl border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-3 focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/10"
               />
             </div>
             <button type="button" onClick={saveFollowUp} disabled={!photo && !note.trim()} className={btnPrimary}>
-              Save follow-up
+              {c.saveFollowUp}
             </button>
           </section>
 
           {/* History */}
           {plantEntries.length > 0 && (
             <section className="space-y-2">
-              <h2 className="text-[13px] font-semibold text-ink-3 px-1">History</h2>
+              <h2 className="text-[13px] font-semibold text-ink-3 px-1">{c.history}</h2>
               {plantEntries.map((entry) => (
                 <div key={entry.id} className="rounded-2xl border border-line bg-surface p-3 flex gap-3 items-center">
                   {entry.photoUrl ? (
@@ -392,10 +397,10 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm('Delete this diary entry? This can\'t be undone.')) onDeleteEntry(entry.id);
+                      if (window.confirm(c.deleteEntryConfirm)) onDeleteEntry(entry.id);
                     }}
-                    aria-label="Delete this entry"
-                    title="Delete entry"
+                    aria-label={c.deleteEntryLong}
+                    title={c.deleteEntry}
                     className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-ink-3 hover:text-danger hover:bg-danger-soft"
                   >
                     <Trash2 className="w-4 h-4" />

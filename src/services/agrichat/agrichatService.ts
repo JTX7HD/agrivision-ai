@@ -31,6 +31,19 @@ export interface AgriChatUiStrings {
   retryLabel: string;
   clearLabel: string;
   disclaimer: string;
+  listen: string;
+  stop: string;
+  readAloud: string;
+  stopReading: string;
+  speak: string;
+  stopListening: string;
+  micBlocked: string;
+  voiceNeedsInternet: string;
+  unreachable: string;
+  scanPrompts: (disease: string) => string[];
+  starterPrompts: string[];
+  topicFollowUps: (topic: string) => string[];
+  generalFollowUps: string[];
 }
 
 const EN_STRINGS: AgriChatUiStrings = {
@@ -44,14 +57,76 @@ const EN_STRINGS: AgriChatUiStrings = {
   retryLabel: 'Retry',
   clearLabel: 'Clear chat',
   disclaimer:
-    'AgriChat can make mistakes. Before spraying anything, follow the product label and check with your local agriculture officer (KVK).'
+    'AgriChat can make mistakes. Before spraying anything, follow the product label and check with your local agriculture officer (KVK).',
+  listen: 'Listen',
+  stop: 'Stop',
+  readAloud: 'Read this answer aloud',
+  stopReading: 'Stop reading',
+  speak: 'Speak your question',
+  stopListening: 'Stop listening',
+  micBlocked: 'Microphone access is blocked. Allow the microphone for this site in your browser settings.',
+  voiceNeedsInternet: 'Voice input needs an internet connection.',
+  unreachable: 'Could not reach AgriChat.',
+  scanPrompts: (d) => [`What should I do about ${d}?`, 'How sure is the AI about this result?', `How do I stop ${d} next season?`],
+  starterPrompts: ['Early blight vs late blight: how do I tell them apart?', 'What diseases affect banana?', 'How do I take a good leaf photo?'],
+  topicFollowUps: (t) => [`How do I prevent ${t}?`, `What does ${t} look like?`, 'How do I take a better leaf photo?'],
+  generalFollowUps: ['What diseases affect tomato?', 'Early blight vs late blight?', 'How do I take a better leaf photo?'],
 };
 
 /**
- * Extensible localization adapter for AgriChat UI strings.
- * Defaults to English ('en') until verified agricultural translations are added per locale.
+ * AgriChat UI text. Hindi and Malayalam are written here; other languages fall back to English.
+ * (The AI itself already answers in the app's language.)
  */
-const VERIFIED_LOCALE_OVERRIDES: Partial<Record<Locale, Partial<AgriChatUiStrings>>> = {};
+const VERIFIED_LOCALE_OVERRIDES: Partial<Record<Locale, Partial<AgriChatUiStrings>>> = {
+  hi: {
+    subtitle: 'कुछ भी पूछें: अपनी फसल, अपना पिछला स्कैन, या कोई और सवाल।',
+    offlineBadge: 'गाइड मोड',
+    liveBadge: 'लाइव AI',
+    attachScanLabel: 'मेरे पिछले स्कैन के बारे में पूछें',
+    placeholder: 'सवाल पूछें…',
+    sendLabel: 'भेजें',
+    retryLabel: 'फिर कोशिश करें',
+    clearLabel: 'चैट साफ़ करें',
+    disclaimer: 'AgriChat गलती कर सकता है। कुछ भी छिड़कने से पहले दवा के लेबल को पढ़ें और अपने स्थानीय कृषि अधिकारी (KVK) से पूछें।',
+    listen: 'सुनें',
+    stop: 'रोकें',
+    readAloud: 'यह जवाब पढ़कर सुनाएँ',
+    stopReading: 'पढ़ना रोकें',
+    speak: 'बोलकर सवाल पूछें',
+    stopListening: 'सुनना रोकें',
+    micBlocked: 'माइक्रोफ़ोन की अनुमति नहीं है। ब्राउज़र सेटिंग में इस साइट के लिए माइक्रोफ़ोन चालू करें।',
+    voiceNeedsInternet: 'बोलकर पूछने के लिए इंटरनेट चाहिए।',
+    unreachable: 'AgriChat से जुड़ नहीं सके।',
+    scanPrompts: (d) => [`${d} के लिए मुझे क्या करना चाहिए?`, 'AI इस नतीजे के बारे में कितना पक्का है?', `अगले मौसम में ${d} को कैसे रोकें?`],
+    starterPrompts: ['अगेती और पछेती झुलसा में फ़र्क कैसे पहचानें?', 'केले में कौन से रोग होते हैं?', 'पत्ती की अच्छी फ़ोटो कैसे लें?'],
+    topicFollowUps: (t) => [`${t} से कैसे बचें?`, `${t} कैसा दिखता है?`, 'पत्ती की बेहतर फ़ोटो कैसे लें?'],
+    generalFollowUps: ['टमाटर में कौन से रोग होते हैं?', 'अगेती बनाम पछेती झुलसा?', 'पत्ती की बेहतर फ़ोटो कैसे लें?'],
+  },
+  ml: {
+    subtitle: 'എന്തും ചോദിക്കാം: നിങ്ങളുടെ വിള, അവസാന സ്കാൻ, അല്ലെങ്കിൽ മറ്റേതെങ്കിലും ചോദ്യം.',
+    offlineBadge: 'ഗൈഡ് മോഡ്',
+    liveBadge: 'ലൈവ് AI',
+    attachScanLabel: 'എന്റെ അവസാന സ്കാനിനെക്കുറിച്ച് ചോദിക്കുക',
+    placeholder: 'ഒരു ചോദ്യം ചോദിക്കൂ…',
+    sendLabel: 'അയയ്ക്കുക',
+    retryLabel: 'വീണ്ടും ശ്രമിക്കുക',
+    clearLabel: 'ചാറ്റ് മായ്ക്കുക',
+    disclaimer: 'AgriChat-ന് തെറ്റുപറ്റാം. എന്തെങ്കിലും തളിക്കും മുമ്പ് ഉൽപ്പന്ന ലേബൽ പാലിക്കുക, പ്രാദേശിക കൃഷി ഓഫീസറോട് (KVK) ചോദിക്കുക.',
+    listen: 'കേൾക്കുക',
+    stop: 'നിർത്തുക',
+    readAloud: 'ഈ മറുപടി ഉറക്കെ വായിക്കുക',
+    stopReading: 'വായന നിർത്തുക',
+    speak: 'ചോദ്യം പറയുക',
+    stopListening: 'കേൾക്കൽ നിർത്തുക',
+    micBlocked: 'മൈക്രോഫോൺ അനുവദിച്ചിട്ടില്ല. ബ്രൗസർ സെറ്റിംഗ്സിൽ ഈ സൈറ്റിന് മൈക്രോഫോൺ അനുവദിക്കുക.',
+    voiceNeedsInternet: 'ശബ്ദത്തിലൂടെ ചോദിക്കാൻ ഇന്റർനെറ്റ് വേണം.',
+    unreachable: 'AgriChat-ലേക്ക് എത്താനായില്ല.',
+    scanPrompts: (d) => [`${d}-ന് ഞാൻ എന്ത് ചെയ്യണം?`, 'ഈ ഫലത്തെക്കുറിച്ച് AI-ക്ക് എത്ര ഉറപ്പുണ്ട്?', `അടുത്ത സീസണിൽ ${d} എങ്ങനെ തടയാം?`],
+    starterPrompts: ['ഏർലി ബ്ലൈറ്റും ലേറ്റ് ബ്ലൈറ്റും എങ്ങനെ തിരിച്ചറിയാം?', 'വാഴയ്ക്ക് വരുന്ന രോഗങ്ങൾ ഏതൊക്കെ?', 'ഇലയുടെ നല്ല ഫോട്ടോ എങ്ങനെ എടുക്കാം?'],
+    topicFollowUps: (t) => [`${t} എങ്ങനെ തടയാം?`, `${t} കാണാൻ എങ്ങനെയിരിക്കും?`, 'ഇലയുടെ നല്ല ഫോട്ടോ എങ്ങനെ എടുക്കാം?'],
+    generalFollowUps: ['തക്കാളിക്ക് വരുന്ന രോഗങ്ങൾ ഏതൊക്കെ?', 'ഏർലി ബ്ലൈറ്റ് vs ലേറ്റ് ബ്ലൈറ്റ്?', 'ഇലയുടെ നല്ല ഫോട്ടോ എങ്ങനെ എടുക്കാം?'],
+  },
+};
 
 export function getAgriChatUiStrings(locale: Locale): AgriChatUiStrings {
   return {

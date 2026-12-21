@@ -16,6 +16,9 @@ import { Button, Card, Disclosure, Eyebrow, Notice, Pill } from '../ui/primitive
 import { cn } from '../ui/styles';
 import { confidenceWords, statusFromResult } from '../../utils/assessmentStatus';
 import { DiagnosisReportButton } from '../report/DiagnosisReport';
+import { ShareResultButton } from '../report/ShareResultButton';
+import { getResultCopy } from './resultCopy';
+import { useDevMode } from '../../utils/devMode';
 
 interface DiseaseResultCardProps {
   result: FullAnalysisResult;
@@ -32,7 +35,9 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
   onAskAgriChat,
   onCreateCarePlan
 }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const rc = getResultCopy(locale);
+  const devMode = useDevMode();
   const {
     crop,
     disease,
@@ -206,15 +211,18 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-2.5">
               {onCreateCarePlan && (
                 <Button size="lg" className="sm:flex-1" onClick={() => onCreateCarePlan(result)}>
-                  <CalendarPlus size={18} /> Start care plan
+                  <CalendarPlus size={18} /> {rc.startCarePlan}
                 </Button>
               )}
               {onAskAgriChat && (
                 <Button size="lg" variant="secondary" className="sm:flex-1" onClick={() => onAskAgriChat(result)}>
-                  <MessageSquare size={18} /> Ask AgriChat
+                  <MessageSquare size={18} /> {rc.askAgriChat}
                 </Button>
               )}
-              <DiagnosisReportButton result={result} className="sm:flex-1" />
+              <div className="flex gap-2.5 sm:flex-1">
+                <DiagnosisReportButton result={result} className="flex-1" />
+                <ShareResultButton result={result} className="flex-1" />
+              </div>
             </div>
           </div>
         </div>
@@ -328,7 +336,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             </span>
             <div>
               <h2 className="text-xl font-bold text-ink">{t.results.management}</h2>
-              <p className="text-sm text-ink-3">General guidance. Ask a local extension officer before using any chemical.</p>
+              <p className="text-sm text-ink-3">{rc.generalGuidance}</p>
             </div>
           </div>
           <ol className="space-y-3">
@@ -367,7 +375,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             <Card as="section" className="p-6">
               <div className="flex items-center gap-2.5 mb-4">
                 <Sprout className="w-[18px] h-[18px] text-ink-2" />
-                <h2 className="text-base font-bold text-ink">Prevent it next season</h2>
+                <h2 className="text-base font-bold text-ink">{rc.preventNextSeason}</h2>
               </div>
               <ul className="space-y-2.5">
                 {disease.preventativeMeasures.map((m, idx) => (
@@ -396,7 +404,7 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
 
       {/* 5. How the AI decided (technical) */}
       {hasTechnical && (
-        <Disclosure icon={Layers} onToggle={handleTechnicalToggle} title="How the AI decided" subtitle="Leaf detection, top matches and visual explanation">
+        <Disclosure icon={Layers} onToggle={handleTechnicalToggle} title={rc.howDecided} subtitle={rc.howDecidedSub}>
           <div className="space-y-8">
             {/* Leaf views */}
             {primaryLeaf && (
@@ -650,32 +658,34 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             <CheckCircle2 className="w-5 h-5 text-brand shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-ink">{t.results.groundTruthCorrected} {savedCorrection.correctedClassName}</p>
-              <p className="text-[13px] text-ink-3">This will help improve the next model update.</p>
+              <p className="text-[13px] text-ink-3">{rc.helpsImprove}</p>
             </div>
           </div>
         ) : (
           <div className="flex items-start gap-3">
             <Edit3 className="w-5 h-5 text-ink-3 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-ink">Does this look wrong?</p>
+              <p className="text-sm font-semibold text-ink">{rc.looksWrong}</p>
               <p className="text-[13px] text-ink-3">{t.results.testingNotice}</p>
             </div>
           </div>
         )}
         <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setIsCorrectionOpen(true)}>
-          {savedCorrection ? 'Edit correction' : t.results.correctLabel}
+          {savedCorrection ? rc.editCorrection : t.results.correctLabel}
         </Button>
       </Card>
 
-      {/* 7. Developer diagnostics */}
-      <Disclosure icon={Terminal} title="Developer diagnostics" subtitle="Model runtime, tensors and dataset export">
-        <div className="space-y-4">
-          <ONNXDebugPanel result={result} />
-          <Button variant="secondary" size="sm" onClick={() => downloadDatasetExport('json')}>
-            <Download className="w-4 h-4" /> {t.results.exportDataset}
-          </Button>
-        </div>
-      </Disclosure>
+      {/* 7. Developer diagnostics (developer mode only) */}
+      {devMode && (
+        <Disclosure icon={Terminal} title="Developer diagnostics" subtitle="Model runtime, tensors and dataset export">
+          <div className="space-y-4">
+            <ONNXDebugPanel result={result} />
+            <Button variant="secondary" size="sm" onClick={() => downloadDatasetExport('json')}>
+              <Download className="w-4 h-4" /> {t.results.exportDataset}
+            </Button>
+          </div>
+        </Disclosure>
+      )}
 
       {/* 8. Navigation */}
       <div className="flex flex-col sm:flex-row gap-2.5 pt-3">
