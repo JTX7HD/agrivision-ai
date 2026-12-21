@@ -56,7 +56,7 @@ const COPY: Partial<Record<Locale, Copy>> = {
   },
 };
 
-export function buildShareText(result: FullAnalysisResult, c: Copy = EN, appUrl = 'https://agrivision-sepia.vercel.app'): string {
+export function buildShareText(result: FullAnalysisResult, c: Copy = EN, appUrl = 'https://leafsight-sepia.vercel.app'): string {
   const lines = [
     `🌿 ${c.heading}`,
     `${c.crop}: ${result.crop.name}`,

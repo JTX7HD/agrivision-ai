@@ -318,7 +318,7 @@ function buildProviders(opts: {
         url: 'https://openrouter.ai/api/v1/chat/completions',
         headers: {
           Authorization: `Bearer ${openrouterKey}`,
-          'HTTP-Referer': 'https://agrivision-sepia.vercel.app',
+          'HTTP-Referer': 'https://leafsight-sepia.vercel.app',
           'X-Title': 'LeafSight'
         },
         body: JSON.stringify({ models, messages: chat, stream: true, temperature: 0.4, max_tokens: 900 }),

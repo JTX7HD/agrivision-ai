@@ -4,7 +4,7 @@
 
 LeafSight (formerly AgriVision AI) is a Progressive Web App for smallholder farmers. Take a close-up photo of a leaf and the app names the likely disease, shows *where on the leaf* it looked (Grad-CAM heatmap), and gives plain-language care steps. The vision models run on the device with ONNX Runtime Web, so a scan needs no server and no data connection once the app is installed.
 
-**Live app:** https://agrivision-sepia.vercel.app
+**Live app:** https://leafsight-sepia.vercel.app
 
 > Built as a final-year B.Tech project (Computer Science & Engineering, Amal Jyothi College of Engineering).
 
