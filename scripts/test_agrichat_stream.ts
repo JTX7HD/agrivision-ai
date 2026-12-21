@@ -129,8 +129,85 @@ await test('guide answers and leading assistant turns are not sent to the AI', a
   assert.ok(sent.systemInstruction.parts[0].text.includes('tomato-early-blight'), 'follow-up still finds the disease');
 });
 
+function openaiSse(chunks: string[], extra: string[] = []): Response {
+  const enc = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(c) {
+      for (const e of extra) c.enqueue(enc.encode(e));
+      for (const t of chunks) {
+        c.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { reasoning: 'thinking about mancozeb', content: t } }] })}\n\n`));
+      }
+      c.enqueue(enc.encode('data: [DONE]\n\n'));
+      c.close();
+    },
+  });
+  return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+}
+
+console.log('Free services: Groq and OpenRouter');
+process.env.GROQ_API_KEY = 'gsk-test';
+process.env.OPENROUTER_API_KEY = 'or-test';
+
+await test('Gemini out of credit (402): Groq answers, and Gemini is skipped next time', async () => {
+  const calls: string[] = [];
+  globalThis.fetch = (async (url: string, init: any) => {
+    calls.push(String(url));
+    if (String(url).includes('googleapis')) return new Response('{"error":"payment required"}', { status: 402 });
+    const sent = JSON.parse(init.body);
+    assert.equal(sent.model, 'openai/gpt-oss-20b');
+    assert.equal(sent.reasoning_effort, 'low');
+    assert.equal(sent.messages[0].role, 'system');
+    return openaiSse(['Keep leaves dry.\n', '- Remove spotted leaves.']);
+  }) as any;
+  const out = await ask({ messages: [{ role: 'user', content: 'early blight?' }], stream: true });
+  const { text, done } = streamedText(out.written);
+  assert.ok(text.includes('Keep leaves dry.') && text.includes('Remove spotted leaves.'));
+  assert.ok(!/mancozeb|thinking/.test(out.written), 'hidden reasoning is never sent');
+  assert.equal(done.mode, 'live-api');
+  assert.equal(calls.filter((u) => u.includes('googleapis')).length, 1);
+  calls.length = 0;
+  await ask({ messages: [{ role: 'user', content: 'late blight?' }], stream: true });
+  assert.equal(calls.filter((u) => u.includes('googleapis')).length, 0, 'Gemini skipped while cooling down');
+});
+
+await test('Groq limit reached on both models: OpenRouter answers with free models only', async () => {
+  const calls: string[] = [];
+  globalThis.fetch = (async (url: string, init: any) => {
+    calls.push(String(url));
+    if (String(url).includes('groq')) return new Response('{"error":"rate limit"}', { status: 429 });
+    const sent = JSON.parse(init.body);
+    assert.ok(sent.models.every((m: string) => m.endsWith(':free') || m === 'openrouter/free'));
+    return openaiSse(['Hello from a free model.'], [': OPENROUTER PROCESSING\n\n']);
+  }) as any;
+  const out = await ask({ messages: [{ role: 'user', content: 'hello' }], stream: true });
+  const { text } = streamedText(out.written);
+  assert.equal(text, 'Hello from a free model.');
+  assert.equal(calls.filter((u) => u.includes('groq')).length, 2, 'both Groq models tried once');
+});
+
+await test('a paid OpenRouter model in the settings is ignored', async () => {
+  process.env.OPENROUTER_MODELS = 'openai/gpt-6-astra,google/gemma-4-31b-it:free';
+  let sent: any = null;
+  globalThis.fetch = (async (url: string, init: any) => {
+    if (!String(url).includes('openrouter')) return new Response('', { status: 429 });
+    sent = JSON.parse(init.body);
+    return openaiSse(['Ok.']);
+  }) as any;
+  await ask({ messages: [{ role: 'user', content: 'hi there' }], stream: true });
+  assert.deepEqual(sent.models, ['google/gemma-4-31b-it:free']);
+  delete process.env.OPENROUTER_MODELS;
+});
+
+await test('every service failing: the guide answers', async () => {
+  globalThis.fetch = (async () => new Response('', { status: 500 })) as any;
+  const out = await ask({ messages: [{ role: 'user', content: 'what does early blight look like' }], stream: true });
+  assert.equal(out.json.mode, 'offline-kb');
+});
+
 globalThis.fetch = realFetch;
 delete process.env.GEMINI_API_KEY;
+delete process.env.GROQ_API_KEY;
+delete process.env.OPENROUTER_API_KEY;
 
 await test('no key: the guide answers', async () => {
   const out = await ask({ messages: [{ role: 'user', content: 'hello' }] });

@@ -126,7 +126,8 @@ export async function sendAgriChatMessage(params: {
   const controller = new AbortController();
   params.signal?.addEventListener('abort', () => controller.abort());
   // The timer restarts whenever data arrives, so a long answer that keeps streaming is never cut off.
-  let timer = setTimeout(() => controller.abort(), 15000);
+  // The first words can take longer: the server may try more than one AI service before one answers.
+  let timer = setTimeout(() => controller.abort(), 30000);
   const bump = () => {
     clearTimeout(timer);
     timer = setTimeout(() => controller.abort(), 15000);

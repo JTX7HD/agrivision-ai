@@ -71,7 +71,7 @@ npm run dev
 
 Open the address Vite prints (default `http://localhost:5173`). The first scan downloads the model files for the chosen crop and caches them for offline use.
 
-To use AgriChat's live LLM and the corrections backend locally, copy `.env.example` to `.env.local` and fill in your own keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`). Without them the app still works, and the chat answers from its built-in knowledge base.
+To use AgriChat's live LLM and the corrections backend locally, copy `.env.example` to `.env.local` and fill in your own keys (`GROQ_API_KEY` and `OPENROUTER_API_KEY` have free plans; also `GEMINI_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`). Without them the app still works, and the chat answers from its built-in knowledge base.
 
 ```bash
 npm run build     # type-check + production build
