@@ -23,7 +23,7 @@ interface Copy {
 
 const EN: Copy = {
   share: 'Share',
-  heading: 'AgriVision AI leaf check',
+  heading: 'LeafSight leaf check',
   crop: 'Crop',
   result: 'Result',
   confidence: 'Confidence',
@@ -36,7 +36,7 @@ const COPY: Partial<Record<Locale, Copy>> = {
   en: EN,
   hi: {
     share: 'शेयर करें',
-    heading: 'AgriVision AI पत्ती जाँच',
+    heading: 'LeafSight पत्ती जाँच',
     crop: 'फसल',
     result: 'नतीजा',
     confidence: 'भरोसा',
@@ -46,7 +46,7 @@ const COPY: Partial<Record<Locale, Copy>> = {
   },
   ml: {
     share: 'ഷെയർ ചെയ്യുക',
-    heading: 'AgriVision AI ഇല പരിശോധന',
+    heading: 'LeafSight ഇല പരിശോധന',
     crop: 'വിള',
     result: 'ഫലം',
     confidence: 'ഉറപ്പ്',

@@ -1,8 +1,8 @@
-# AgriVision AI
+# LeafSight
 
 **Plant disease detection that runs in your browser, works offline, and tells you when it is not sure.**
 
-AgriVision AI is a Progressive Web App for smallholder farmers. Take a close-up photo of a leaf and the app names the likely disease, shows *where on the leaf* it looked (Grad-CAM heatmap), and gives plain-language care steps. The vision models run on the device with ONNX Runtime Web, so a scan needs no server and no data connection once the app is installed.
+LeafSight (formerly AgriVision AI) is a Progressive Web App for smallholder farmers. Take a close-up photo of a leaf and the app names the likely disease, shows *where on the leaf* it looked (Grad-CAM heatmap), and gives plain-language care steps. The vision models run on the device with ONNX Runtime Web, so a scan needs no server and no data connection once the app is installed.
 
 **Live app:** https://agrivision-sepia.vercel.app
 

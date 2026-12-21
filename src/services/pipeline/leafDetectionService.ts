@@ -219,7 +219,7 @@ export class YOLOLeafDetector implements ILeafDetector {
 
     const durationMs = Math.round(performance.now() - startTime);
 
-    console.group('%c[AgriVision AI] YOLO11n Leaf Detection Pipeline Trace', 'color: #10b981; font-weight: bold; font-size: 13px;');
+    console.group('%c[LeafSight] YOLO11n Leaf Detection Pipeline Trace', 'color: #10b981; font-weight: bold; font-size: 13px;');
     console.log('1. Model Path:', modelPath);
     console.log('2. Input Shape: [1, 3, 640, 640]');
     console.log('3. Output Shape: [1, 300, 6]');

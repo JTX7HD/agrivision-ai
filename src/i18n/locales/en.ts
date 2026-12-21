@@ -133,7 +133,7 @@ export const en: TranslationDictionary = {
   home: {
     badge: 'For farmers, by design',
     heroTitle: "Know what's wrong with your crop, right from your phone.",
-    heroDesc: 'Take a photo of an affected leaf and AgriVision AI checks it for disease, tells you how serious it is, and what to do next — in plain language.',
+    heroDesc: 'Take a photo of an affected leaf and LeafSight checks it for disease, tells you how serious it is, and what to do next — in plain language.',
     scanCropBtn: 'Scan your crop',
     howItWorksBtn: 'How it works',
     sampleDetected: 'Early Blight detected — Tomato',
@@ -143,7 +143,7 @@ export const en: TranslationDictionary = {
     step1Title: 'Capture',
     step1Desc: 'Take a clear photo of the affected leaf.',
     step2Title: 'Detect',
-    step2Desc: 'AgriVision finds and isolates the leaf.',
+    step2Desc: 'LeafSight finds and isolates the leaf.',
     step3Title: 'Analyze',
     step3Desc: 'The leaf is checked for signs of disease.',
     step4Title: 'Get guidance',
@@ -159,8 +159,8 @@ export const en: TranslationDictionary = {
     noHistory: 'No crop scans recorded yet.'
   },
   about: {
-    title: 'About AgriVision AI',
-    desc: 'AgriVision AI helps farmers identify crop disease early using computer vision, so problems can be treated before they spread.',
+    title: 'About LeafSight',
+    desc: 'LeafSight helps farmers identify crop disease early using computer vision, so problems can be treated before they spread.',
     howScanWorks: 'How a scan works',
     methodology: 'Methodology',
     researchBasis: 'Research basis (IEEE Access 2025)',

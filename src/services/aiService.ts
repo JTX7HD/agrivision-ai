@@ -4,7 +4,7 @@ import { defaultPipelineOrchestrator } from './pipeline/pipelineOrchestrator';
 export type AIServiceProgressCallback = (stage: PipelineStageStatus) => void;
 
 /**
- * Executes the full modular AgriVision AI pipeline:
+ * Executes the full modular LeafSight pipeline:
  * 1. Image Quality Inspection
  * 2. YOLO Leaf Detection (ROI extraction)
  * 3. SAM Leaf Segmentation

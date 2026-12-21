@@ -17,7 +17,7 @@ export function ChapterHero({ ready, go, onScan }: { ready: boolean; go: Go; onS
     <Chapter id="hero" className="hero">
       <Reveal hold released={ready}>
         <p className="lab">A story from a Kerala field</p>
-        <Split as="h1" text="Every leaf tells a story. AgriVision reads it." />
+        <Split as="h1" text="Every leaf tells a story. LeafSight reads it." />
         <p className="lead">Snap a photo of a sick leaf. Our AI finds it, traces the damage, names the disease, shows you why — and tells you exactly what to do next.</p>
         <div className="row">
           <button type="button" className="btn p mag" onClick={onScan}>Scan your first leaf</button>
@@ -43,7 +43,7 @@ export function ChapterCrops() {
       <Reveal>
         <p className="lab">Chapter one · The field</p>
         <Split text="Five crops. One village. Thousands of leaves to watch." />
-        <p className="lead">From banana groves to chilli beds, AgriVision knows the crops Kerala grows. Tap one to bring its leaf forward.</p>
+        <p className="lead">From banana groves to chilli beds, LeafSight knows the crops Kerala grows. Tap one to bring its leaf forward.</p>
         <div className="crops">
           {CROPS.map((c, i) => (
             <button
@@ -243,7 +243,7 @@ export function ChapterHarvest() {
       <Reveal className="head">
         <p className="lab">Chapter eleven · The harvest</p>
         <Split text="Weeks later, every field is green again." />
-        <p className="lead" style={{ marginInline: 'auto' }}>Tomato, potato, maize, banana and chilli — and AgriVision keeps watch over all of them.</p>
+        <p className="lead" style={{ marginInline: 'auto' }}>Tomato, potato, maize, banana and chilli — and LeafSight keeps watch over all of them.</p>
       </Reveal>
       <div className="grid">
         {FEATURES.map(([title, text, path]) => (
@@ -264,7 +264,7 @@ export function ChapterCta({ onScan, onInstall, installLabel, installHint }: { o
       <Reveal>
         <p className="lab">Epilogue</p>
         <Split text="Dusk falls. Tomorrow, your field tells its story." />
-        <p className="lead" style={{ marginInline: 'auto' }}>Point your camera at a leaf and let AgriVision read the next chapter.</p>
+        <p className="lead" style={{ marginInline: 'auto' }}>Point your camera at a leaf and let LeafSight read the next chapter.</p>
         <div className="row" style={{ justifyContent: 'center' }}>
           <button type="button" className="btn p mag" onClick={onScan}>Scan a leaf now</button>
           <button type="button" className="btn g mag" onClick={onInstall}>{installLabel}</button>

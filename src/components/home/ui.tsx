@@ -70,7 +70,10 @@ export function CountUp({ to }: { to: number }) {
 
 export const LEAF_ICON = (size: number) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="var(--acc)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+    {/* LeafSight mark (outline): leaf-shaped eye with an iris */}
+    <path d="M3 15C6.4 7.5 14.6 4.5 21 6.75C19.1 14.25 11.6 18.75 3 15Z" />
+    <path d="M3 15L1.6 16.4" />
+    <circle cx="12" cy="11.25" r="3.2" />
+    <circle cx="12" cy="11.25" r="1.1" fill="var(--acc)" />
   </svg>
 );

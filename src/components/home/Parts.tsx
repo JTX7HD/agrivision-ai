@@ -27,7 +27,7 @@ export function Loader({ pctRef }: { pctRef: React.RefObject<HTMLSpanElement | n
 export function Nav({ go, onScan }: { go: Go; onScan: () => void }) {
   return (
     <nav className="top" aria-label="Main">
-      <a className="logo" {...link(go, 'hero')}>{LEAF_ICON(26)}AgriVision AI</a>
+      <a className="logo" {...link(go, 'hero')}>{LEAF_ICON(26)}LeafSight</a>
       <div className="links">
         <a {...link(go, 'crops')}>Crops</a>
         <a {...link(go, 'find')}>How the AI works</a>
@@ -77,7 +77,7 @@ export function Footer({ go }: { go: Go }) {
   return (
     <footer>
       <div className="inner">
-        <a className="logo" style={{ color: 'var(--ink)' }} {...link(go, 'hero')}>{LEAF_ICON(24)}AgriVision AI</a>
+        <a className="logo" style={{ color: 'var(--ink)' }} {...link(go, 'hero')}>{LEAF_ICON(24)}LeafSight</a>
         <nav aria-label="Footer">
           <a {...link(go, 'crops')}>Crops</a>
           <a {...link(go, 'find')}>How the AI works</a>

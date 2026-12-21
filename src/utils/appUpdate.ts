@@ -11,7 +11,7 @@ import { useSyncExternalStore } from 'react';
  * one is ignored: nothing was running before it.
  *
  * Notifications come from the service worker (public/sw.js) when a new version installs while no
- * AgriVision window is on screen (the in-app bar covers that case). There is no push server, so a phone
+ * LeafSight window is on screen (the in-app bar covers that case). There is no push server, so a phone
  * only learns about an update when it checks: while the app is open or in the background, or, for
  * installed apps on Android, during the occasional background check the browser allows (periodic sync).
  */

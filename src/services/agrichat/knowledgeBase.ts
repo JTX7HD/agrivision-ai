@@ -97,7 +97,7 @@ export function namedDiseases(text: string, preferCrop?: CropId | null): Disease
 }
 
 /**
- * Retrieves top matching entries from the curated AgriVision AI disease knowledge base.
+ * Retrieves top matching entries from the curated LeafSight disease knowledge base.
  * Prioritizes the user's attached scan diseaseId (and runner-up if uncertain) when present.
  */
 export function retrieveCuratedKnowledge(
@@ -167,7 +167,7 @@ export function retrieveCuratedKnowledge(
     cropId: e.cropId,
     source: e.sources && e.sources.length > 0
       ? e.sources.map((src) => `${src.publisher}: ${src.title}`).join('; ')
-      : 'AgriVision guide (source check pending)'
+      : 'LeafSight guide (source check pending)'
   }));
 
   return { entries: selected, citations };
