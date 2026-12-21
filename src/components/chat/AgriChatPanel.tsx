@@ -129,9 +129,9 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
     };
     rec.onerror = (event: any) => {
       if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
-        setErrorMsg('Microphone access is blocked. Allow the microphone for this site in your browser settings.');
+        setErrorMsg(strings.micBlocked);
       } else if (event?.error === 'network') {
-        setErrorMsg('Voice input needs an internet connection.');
+        setErrorMsg(strings.voiceNeedsInternet);
       }
     };
     rec.onend = () => {
@@ -195,7 +195,7 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
       setMessages((prev) => [...prev, botMsg]);
     } catch (err) {
       if (!controller.signal.aborted) {
-        setErrorMsg(err instanceof Error ? err.message : 'Failed to reach AgriChat.');
+        setErrorMsg(err instanceof Error ? err.message : strings.unreachable);
         setLastFailedPrompt(text);
       }
     } finally {
@@ -216,21 +216,11 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
   const topic = lastAnswer?.citations?.[0]?.title;
   const followUps = !isLoading && lastAnswer && messages[messages.length - 1]?.role === 'assistant'
     ? topic
-      ? [`How do I prevent ${topic}?`, `What does ${topic} look like?`, 'How do I take a better leaf photo?']
-      : ['What diseases affect tomato?', 'Early blight vs late blight?', 'How do I take a better leaf photo?']
+      ? strings.topicFollowUps(topic)
+      : strings.generalFollowUps
     : [];
 
-  const quickPrompts = latestScan
-    ? [
-        `What should I do about ${latestScan.disease.name}?`,
-        `How sure is the AI about this result?`,
-        `How do I stop ${latestScan.disease.name} next season?`
-      ]
-    : [
-        'Early blight vs late blight: how do I tell them apart?',
-        'What diseases affect banana?',
-        'How do I take a good leaf photo?'
-      ];
+  const quickPrompts = latestScan ? strings.scanPrompts(latestScan.disease.name) : strings.starterPrompts;
 
   return (
     <div className="max-w-3xl mx-auto px-5 pt-8 sm:pt-12 space-y-4 animate-fade-up">
@@ -327,13 +317,13 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => toggleSpeak(msg)}
-                    aria-label={speakingId === msg.id ? 'Stop reading' : 'Read this answer aloud'}
+                    aria-label={speakingId === msg.id ? strings.stopReading : strings.readAloud}
                     className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[12px] font-semibold border transition-colors ${
                       speakingId === msg.id ? 'bg-brand border-brand text-white' : 'bg-surface border-line text-ink-2 hover:border-brand/40'
                     }`}
                   >
                     {speakingId === msg.id ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-3.5 h-3.5" />}
-                    {speakingId === msg.id ? 'Stop' : 'Listen'}
+                    {speakingId === msg.id ? strings.stop : strings.listen}
                   </button>
                 )}
                 {msg.citations && msg.citations.length > 0 && (
@@ -438,8 +428,8 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
             type="button"
             onClick={toggleListening}
             disabled={isLoading}
-            aria-label={listening ? 'Stop listening' : 'Speak your question'}
-            title={listening ? 'Stop listening' : 'Speak your question'}
+            aria-label={listening ? strings.stopListening : strings.speak}
+            title={listening ? strings.stopListening : strings.speak}
             className={`h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center self-end border transition-colors disabled:opacity-40 ${
               listening ? 'bg-danger border-danger text-white animate-pulse' : 'bg-surface border-line text-ink hover:border-brand/40'
             }`}
