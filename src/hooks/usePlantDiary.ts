@@ -131,6 +131,17 @@ export function usePlantDiary() {
     return entry;
   };
 
+  /** Removes a plant together with its care plans and diary entries. */
+  const deletePlant = (plantId: string) => {
+    setProfiles((prev) => prev.filter((p) => p.id !== plantId));
+    setCarePlans((prev) => prev.filter((cp) => cp.plantId !== plantId));
+    setEntries((prev) => prev.filter((e) => e.plantId !== plantId));
+  };
+
+  const deleteEntry = (entryId: string) => {
+    setEntries((prev) => prev.filter((e) => e.id !== entryId));
+  };
+
   return {
     profiles,
     carePlans,
@@ -140,6 +151,8 @@ export function usePlantDiary() {
     createFromScan,
     toggleCareTask,
     updateReminderInterval,
-    addDiaryEntry
+    addDiaryEntry,
+    deletePlant,
+    deleteEntry
   };
 }
