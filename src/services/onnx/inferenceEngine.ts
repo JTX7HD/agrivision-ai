@@ -3,12 +3,20 @@ import { preprocessImageToTensor, type PreprocessNormalization } from './imagePr
 import { computeSoftmax } from './softmax';
 import { formatInferenceResult, type FormattedONNXResult, type ResultFormatterOptions } from './resultFormatter';
 import { TOMATO_DISEASE_CLASSES, type ClassMappingEntry } from './classMapper';
+import { averageProbabilities, flipCHW, viewsDisagree, type ViewKind } from './multiView';
 
 export interface ONNXInferenceOptions extends ResultFormatterOptions {
   normalization?: PreprocessNormalization;
   expectedClassCount?: number;
   hasSoftmax?: boolean;
   supportedClasses?: ClassMappingEntry[];
+  /**
+   * Extra flipped copies of the photo to average over (see multiView.ts). Default: the photo only.
+   * Explanations (LIME, classifyWithSameModel) always use the photo only.
+   */
+  views?: readonly ViewKind[];
+  /** With several views: mark the result "not sure" when the views pick different classes. */
+  unsureWhenViewsDisagree?: boolean;
 }
 
 export async function runONNXInference(
@@ -39,35 +47,43 @@ export async function runONNXInference(
   }
 
   const ort = await import('onnxruntime-web/wasm');
-  const inputTensor = new ort.Tensor('float32', float32Data, [1, 3, 224, 224]);
   const inputName = session.inputNames[0] || 'images';
-  const feeds: Record<string, any> = { [inputName]: inputTensor };
-
-  const results = await session.run(feeds);
   // Models with Grad-CAM have a second output named 'gradcam'; the class scores are the other output.
   const outputName = session.outputNames.find((n: string) => n !== 'gradcam') || 'output0';
-  const outputTensor = results[outputName];
+  const views: readonly ViewKind[] = options?.views?.length ? options.views : ['id'];
 
-  if (!outputTensor || !outputTensor.data || outputTensor.data.length !== expectedCount) {
-    const receivedCount = outputTensor?.data?.length ?? 0;
-    throw new Error(
-      `Incompatible ONNX output dimension: expected exactly ${expectedCount} disease logits/probabilities, received ${receivedCount}. Model '${modelPath}' must output shape [1, ${expectedCount}].`
-    );
+  const toProbabilities = (values: number[]): number[] => {
+    // If the model already produced softmax probabilities (e.g. YOLO-cls models with a Softmax head), keep them.
+    const sum = values.reduce((acc, v) => acc + v, 0);
+    const looksLikeProbabilities = Math.abs(sum - 1.0) < 0.05 && values.every((v) => v >= -0.01 && v <= 1.01);
+    return options?.hasSoftmax || looksLikeProbabilities ? [...values] : computeSoftmax(values);
+  };
+
+  const perView: number[][] = [];
+  let camTensor: any;
+  for (const kind of views) {
+    const data = flipCHW(float32Data, 3, 224, 224, kind);
+    const results = await session.run({ [inputName]: new ort.Tensor('float32', data, [1, 3, 224, 224]) });
+    const outputTensor = results[outputName];
+    if (!outputTensor || !outputTensor.data || outputTensor.data.length !== expectedCount) {
+      const receivedCount = outputTensor?.data?.length ?? 0;
+      throw new Error(
+        `Incompatible ONNX output dimension: expected exactly ${expectedCount} disease logits/probabilities, received ${receivedCount}. Model '${modelPath}' must output shape [1, ${expectedCount}].`
+      );
+    }
+    const values = Array.from(outputTensor.data as Float32Array);
+    if (kind === 'id') {
+      // Logged values and the Grad-CAM map come from the unflipped photo, so the heatmap lines up with it.
+      rawLogitsArray = values;
+      camTensor = session.outputNames.includes('gradcam') ? results['gradcam'] : undefined;
+    }
+    perView.push(toProbabilities(values));
   }
+  if (!rawLogitsArray) rawLogitsArray = [];
 
-  rawLogitsArray = Array.from(outputTensor.data as Float32Array);
-
-  // Step 3: Compute Softmax Probabilities from actual logits
-  // If model already produced softmax probabilities (e.g. YOLO-cls models with Softmax head), bypass redundant softmax
-  let probabilities: number[];
-  const sumValues = rawLogitsArray.reduce((acc, v) => acc + v, 0);
-  const looksLikeProbabilities = Math.abs(sumValues - 1.0) < 0.05 && rawLogitsArray.every(v => v >= -0.01 && v <= 1.01);
-
-  if (options?.hasSoftmax || looksLikeProbabilities) {
-    probabilities = [...rawLogitsArray];
-  } else {
-    probabilities = computeSoftmax(rawLogitsArray);
-  }
+  // Step 3: Probabilities (averaged over the views when there are several)
+  const probabilities = perView.length > 1 ? averageProbabilities(perView) : perView[0];
+  const disagree = perView.length > 1 && viewsDisagree(perView);
 
   // Step 4: Find Selected Class Index & Confidence
   let maxProb = -1;
@@ -90,7 +106,7 @@ export async function runONNXInference(
   console.log('1. Model Path:', modelPath);
   console.log('2. Image Dimensions (Resized Target): 224 x 224');
   console.log('3. Preprocessed Tensor Dimensions: [1, 3, 224, 224], Normalization:', normalization);
-  console.log('4. ONNX Input Name:', inputName);
+  console.log('4. ONNX Input Name:', inputName, '· views:', views.join(', '), disagree ? '(views disagree)' : '');
   console.log('5. ONNX Output Name:', outputName);
   console.log('6. Output Class Values Count:', rawLogitsArray.length);
   console.log('7. Raw Model Output Values:', rawLogitsArray);
@@ -108,7 +124,14 @@ export async function runONNXInference(
     modelName: options?.modelName || `MobileNetV3 V2 (${modelPath})`,
     supportedClasses: classes
   });
-  const camTensor = session.outputNames.includes('gradcam') ? results['gradcam'] : undefined;
+  if (disagree && options?.unsureWhenViewsDisagree && !formatted.uncertainty.isUncertain) {
+    formatted.uncertainty = {
+      ...formatted.uncertainty,
+      isUncertain: true,
+      reasons: [...formatted.uncertainty.reasons, 'The photo and its flipped copies gave different answers'],
+      warningMessage: 'The AI gave different answers for the same photo seen in different ways, so this result is not sure. Try another clear photo or ask an agricultural expert.',
+    };
+  }
   if (camTensor?.data && camTensor.data.length === expectedCount * 49) {
     formatted.gradCam = { size: 7, allClasses: Array.from(camTensor.data as Float32Array) };
   }
