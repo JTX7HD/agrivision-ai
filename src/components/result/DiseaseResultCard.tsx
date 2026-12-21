@@ -177,7 +177,8 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
     <div className="space-y-5 animate-fade-up">
       {/* 1. Summary */}
       <Card as="section" className="overflow-hidden">
-        <div className="grid md:grid-cols-[0.85fr_1fr]">
+        {/* grid-cols-1 (minmax(0,1fr)) stops the column growing to the widest button and pushing the card off small phones. */}
+        <div className="grid grid-cols-1 md:grid-cols-[0.85fr_1fr]">
           <div className="relative bg-subtle aspect-[4/3] md:aspect-auto md:min-h-[360px]">
             <img src={imageUrl} alt={`${t.results.imageAnalyzed}: ${crop.name}`} className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white/90 backdrop-blur text-[12px] font-semibold text-ink">
@@ -185,13 +186,13 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 flex flex-col">
+          <div className="min-w-0 p-6 sm:p-8 flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Eyebrow>{isUncertain ? t.results.uncertainCondition : t.results.diseaseClassification}</Eyebrow>
               <Pill tone={status.tone} dot>{status.label}</Pill>
             </div>
 
-            <h1 className="mt-3 text-[30px] sm:text-[36px] leading-[1.08] font-extrabold text-ink tracking-[-0.02em]">
+            <h1 className="mt-3 text-[30px] sm:text-[36px] leading-[1.08] font-extrabold text-ink tracking-[-0.02em] break-words">
               {disease.name}
             </h1>
             {disease.scientificName && <p className="mt-1 text-sm italic text-ink-3">{disease.scientificName}</p>}
@@ -208,21 +209,21 @@ export const DiseaseResultCard: React.FC<DiseaseResultCardProps> = ({
 
             <p className="mt-5 text-[15px] leading-relaxed text-ink-2">{status.hint}</p>
 
-            <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-2.5">
+            {/* Buttons sit side by side when they fit and wrap to the next line when they don't, so none can
+                stick out of the card on any screen width (or in longer Hindi/Malayalam labels). */}
+            <div className="mt-auto pt-6 flex flex-wrap gap-2.5">
               {onCreateCarePlan && (
-                <Button size="lg" className="sm:flex-1" onClick={() => onCreateCarePlan(result)}>
+                <Button size="lg" className="flex-auto" onClick={() => onCreateCarePlan(result)}>
                   <CalendarPlus size={18} /> {rc.startCarePlan}
                 </Button>
               )}
               {onAskAgriChat && (
-                <Button size="lg" variant="secondary" className="sm:flex-1" onClick={() => onAskAgriChat(result)}>
+                <Button size="lg" variant="secondary" className="flex-auto" onClick={() => onAskAgriChat(result)}>
                   <MessageSquare size={18} /> {rc.askAgriChat}
                 </Button>
               )}
-              <div className="flex gap-2.5 sm:flex-1">
-                <DiagnosisReportButton result={result} className="flex-1" />
-                <ShareResultButton result={result} className="flex-1" />
-              </div>
+              <DiagnosisReportButton result={result} className="flex-auto" />
+              <ShareResultButton result={result} className="flex-auto" />
             </div>
           </div>
         </div>
