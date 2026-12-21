@@ -157,7 +157,7 @@ def main():
     if args.json:
         print(json.dumps(report, indent=2))
     else:
-        print("AgriVision tomato ONNX preprocessing sensitivity (SYNTHETIC ONLY)")
+        print("LeafSight tomato ONNX preprocessing sensitivity (SYNTHETIC ONLY)")
         print("Model SHA-256:", model_hash)
         for row in results:
             print(

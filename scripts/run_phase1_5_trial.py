@@ -1,5 +1,5 @@
 """
-AgriVision AI — Phase 1.5: Safe Controlled Correction Fine-Tuning Trial
+LeafSight — Phase 1.5: Safe Controlled Correction Fine-Tuning Trial
 =======================================================================
 This script executes a safe, controlled fine-tuning trial:
 1. Audits all saved correction records (flags synthetic dummy vs real leaf images, reports class distribution).
@@ -197,7 +197,7 @@ def evaluate_model(
 
 def run_experiment():
     print("=" * 80)
-    print("AGRIVISION AI -- PHASE 1.5: CONTROLLED CORRECTION FINE-TUNING TRIAL")
+    print("LEAFSIGHT -- PHASE 1.5: CONTROLLED CORRECTION FINE-TUNING TRIAL")
     print("=" * 80)
 
     os.makedirs(ARTIFACTS_DIR, exist_ok=True)

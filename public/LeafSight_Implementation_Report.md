@@ -1,4 +1,4 @@
-# AgriVision AI: An Explainable Multi-Crop Plant Disease Detection and Farmer Assistance Framework
+# LeafSight: An Explainable Multi-Crop Plant Disease Detection and Farmer Assistance Framework
 
 **Academic Capstone Project & Technical Implementation Report**  
 *Department of Computer Science and Engineering, Amal Jyothi College of Engineering (Autonomous)*  
@@ -12,7 +12,7 @@
 
 Foliar plant diseases pose severe recurring threats to global food security and smallholder farm profitability, reducing commercial crop yields by an estimated 20% to 40% annually across major horticultural staples. In developing agrarian regions, smallholder farmers face critical diagnostic delays due to the scarcity of qualified agricultural extension officers, visual pathogen mimicry, and a lack of accessible laboratory assay facilities. Under-resourced farmers often resort to indiscriminate prophylactic chemical spraying, contaminating rural water tables and accelerating pathogen resistance.
 
-**AgriVision AI** addresses these barriers through an integrated, edge-deployable, multi-crop plant leaf disease classification and farmer assistance platform. Running entirely client-side as an installable Progressive Web Application (PWA) via ONNX Runtime WebAssembly (WASM), the framework delivers sub-200 millisecond deep convolutional inference on standard consumer smartphones without requiring cloud servers, data transmission fees, or active internet connectivity.
+**LeafSight** addresses these barriers through an integrated, edge-deployable, multi-crop plant leaf disease classification and farmer assistance platform. Running entirely client-side as an installable Progressive Web Application (PWA) via ONNX Runtime WebAssembly (WASM), the framework delivers sub-200 millisecond deep convolutional inference on standard consumer smartphones without requiring cloud servers, data transmission fees, or active internet connectivity.
 
 The system features:
 1. **Multi-Crop Isolated Classification**: Dedicated deep neural networks tailored to Tomato (*Solanum lycopersicum*, 10 classes), Potato (*Solanum tuberosum*, 3 classes), and Chilli Pepper (*Capsicum annuum*, 8 classes), encompassing twenty-one distinct foliar pathology and healthy categories.
@@ -183,12 +183,12 @@ The platform provides complete interface translations in `src/i18n/locales/`:
 ## 6. How to Download the Files
 
 1. **Official 56-Page B.Tech Academic Project Report (PDF)**:
-   - File: `public/AgriVision_AI_Project_Report.pdf` (3.76 MB)
-   - Download Link: `/AgriVision_AI_Project_Report.pdf`
+   - File: `public/LeafSight_Project_Report.pdf` (3.76 MB)
+   - Download Link: `/LeafSight_Project_Report.pdf`
 2. **Interactive Academic HTML Report**:
    - File: `public/project_report.html` (viewable and printable in browser)
    - URL: `/project_report.html`
 3. **Technical Implementation Specification (Markdown)**:
-   - File: `public/AgriVision_AI_Implementation_Report.md`
+   - File: `public/LeafSight_Implementation_Report.md`
 4. **Printable HTML Implementation Report**:
-   - File: `public/AgriVision_AI_Implementation_Report.html`
+   - File: `public/LeafSight_Implementation_Report.html`

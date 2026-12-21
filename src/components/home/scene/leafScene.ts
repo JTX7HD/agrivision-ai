@@ -1,6 +1,6 @@
 /**
  * The living leaf: one WebGL scene that follows the scroll story (13 keyframes, one per chapter).
- * Ported from design/agrivision-homepage.html. Shaders and keyframes are unchanged.
+ * Ported from design/leafsight-homepage.html. Shaders and keyframes are unchanged.
  *
  * Colour handling: the design was written for three r128, which did no colour conversion. Colour management
  * is switched off here (and restored on dispose) so every colour matches the design exactly.

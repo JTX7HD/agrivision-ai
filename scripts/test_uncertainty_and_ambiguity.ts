@@ -20,7 +20,7 @@ import { TOMATO_DISEASE_CLASSES } from '../src/services/onnx/classMapper.ts';
 
 async function runUncertaintyTestSuite() {
   console.log('================================================================');
-  console.log('AGRIVISION AI: PHASE C TASK 2 - UNCERTAINTY & AMBIGUITY SUITE');
+  console.log('LEAFSIGHT: PHASE C TASK 2 - UNCERTAINTY & AMBIGUITY SUITE');
   console.log('================================================================\n');
 
   let passed = 0;

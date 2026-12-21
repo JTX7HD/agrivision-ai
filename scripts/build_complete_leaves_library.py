@@ -1,5 +1,5 @@
 """
-AgriVision AI — Comprehensive Disease Classification Image Library Builder
+LeafSight — Comprehensive Disease Classification Image Library Builder
 =============================================================================
 Strict Guardrails Enforced:
 1. ZERO access to data/benchmark/ (the 163-image benchmark is strictly air-gapped).
@@ -106,7 +106,7 @@ def main():
     import onnxruntime as ort
 
     print("=" * 80)
-    print(" AGRIVISION AI — COMPLETE 21-CLASS LEAVES LIBRARY BUILDER & EVALUATOR")
+    print(" LEAFSIGHT — COMPLETE 21-CLASS LEAVES LIBRARY BUILDER & EVALUATOR")
     print("=" * 80)
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print("Execution Mode: 100% INTERNAL HEADLESS RUNTIME (No browser launch)\n")
@@ -170,10 +170,10 @@ def main():
             'true_class_index': 2,
             'true_class_name': 'Tomato___Late_blight',
             'true_display_name': 'Tomato Late Blight',
-            'source_dataset': 'AgriVision Demo Sample',
+            'source_dataset': 'LeafSight Demo Sample',
             'source_url': 'https://github.com/KrishokTech/agrivision-ai/raw/main/public/samples/tomato_sample.jpg',
-            'license': 'Open Agricultural Sample (KrishokTech / AgriVision AI)',
-            'attribution': 'KrishokTech & AgriVision AI Open Diagnostics Suite',
+            'license': 'Open Agricultural Sample (KrishokTech / LeafSight)',
+            'attribution': 'KrishokTech & LeafSight Open Diagnostics Suite',
             'retrieval_date': '2026-10-24'
         })
 
@@ -288,10 +288,10 @@ def main():
                 'true_class_index': c_idx,
                 'true_class_name': c_name,
                 'true_display_name': c_disp,
-                'source_dataset': 'AgriVision Verified Field Feedback Archive',
+                'source_dataset': 'LeafSight Verified Field Feedback Archive',
                 'source_url': f'local://data/corrections/images/{fn}',
                 'license': 'Proprietary Project Asset (Internal Agronomic Archive)',
-                'attribution': 'AgriVision Field Advisory Verification Pipeline',
+                'attribution': 'LeafSight Field Advisory Verification Pipeline',
                 'retrieval_date': '2026-10-24'
             })
 
@@ -410,9 +410,9 @@ def main():
     # 3.1 Local Verified Chilli Assets
     local_chilli = [
         ("public/samples/chilli_sample.jpg", 0, "Chili__Bacterial_Spot", "Chilli Bacterial Spot", "KrishokTech Verified Pathology Suite", "Apache License 2.0", "KrishokTech BARI Diagnostics"),
-        ("data/corrections/images/chilli_Chili__Bacterial_Spot_1792840269086_fbd14170.jpg", 0, "Chili__Bacterial_Spot", "Chilli Bacterial Spot", "AgriVision Field Feedback Archive", "Proprietary Project Asset (Internal Archive)", "AgriVision Agronomic Advisory Team"),
-        ("data/corrections/images/chilli_Chili__Nutrition_Deficiency_1792838876721_6703e098.png", 4, "Chili__Nutrition_Deficiency", "Chilli Nutrient Deficiency", "AgriVision Field Feedback Archive", "Proprietary Project Asset (Internal Archive)", "AgriVision Agronomic Advisory Team"),
-        ("data/corrections/images/chilli_Chili__Powdery_Mildew_1792839072467_ba90793e.jpg", 6, "Chili__Powdery_Mildew", "Chilli Powdery Mildew", "AgriVision Field Feedback Archive", "Proprietary Project Asset (Internal Archive)", "AgriVision Agronomic Advisory Team")
+        ("data/corrections/images/chilli_Chili__Bacterial_Spot_1792840269086_fbd14170.jpg", 0, "Chili__Bacterial_Spot", "Chilli Bacterial Spot", "LeafSight Field Feedback Archive", "Proprietary Project Asset (Internal Archive)", "LeafSight Agronomic Advisory Team"),
+        ("data/corrections/images/chilli_Chili__Nutrition_Deficiency_1792838876721_6703e098.png", 4, "Chili__Nutrition_Deficiency", "Chilli Nutrient Deficiency", "LeafSight Field Feedback Archive", "Proprietary Project Asset (Internal Archive)", "LeafSight Agronomic Advisory Team"),
+        ("data/corrections/images/chilli_Chili__Powdery_Mildew_1792839072467_ba90793e.jpg", 6, "Chili__Powdery_Mildew", "Chilli Powdery Mildew", "LeafSight Field Feedback Archive", "Proprietary Project Asset (Internal Archive)", "LeafSight Agronomic Advisory Team")
     ]
 
     for rel_src, c_idx, c_name, c_disp, src_name, lic, attr in local_chilli:
@@ -810,10 +810,10 @@ def main():
     # 6. GENERATE LEAVES/README.MD
     # =========================================================================
     print("Generating comprehensive Leaves/README.md documentation...")
-    readme_content = f"""# AgriVision AI — Complete Disease Classification Image Library (`Leaves/`)
+    readme_content = f"""# LeafSight — Complete Disease Classification Image Library (`Leaves/`)
 
 ## 1. Overview
-The `Leaves/` directory provides a curated, standardized, and legally traceable foliar pathology image library covering **all 21 classification categories** supported by the AgriVision AI production models:
+The `Leaves/` directory provides a curated, standardized, and legally traceable foliar pathology image library covering **all 21 classification categories** supported by the LeafSight production models:
 - **Tomato (Solanum lycopersicum)**: 10 authoritative classes (`tomato_mobilenetv3_v2.onnx`)
 - **Potato (Solanum tuberosum)**: 3 authoritative classes (`potato_disease.onnx`)
 - **Chilli Pepper (Capsicum annuum)**: 8 authoritative classes (`chilli_disease.onnx`)
@@ -907,7 +907,7 @@ All images within `Leaves/` are accompanied by traceable source URLs, creator at
 | **Chilli Leaf Disease Suite** | CC BY 4.0 | Mendeley Data DOI `10.17632/tf9dtfz9m6.1` & AI-Agriculture Research Group (2025) | Bangladeshi field-collected chilli diseases |
 | **Anthracnose Mobile Suite** | CC BY 4.0 | Prudhvi & Vishnu (2024), *Anthracnose Disease in Chilli Plants Mobile-Captured Pathology Collection* | In-situ mobile photographs of anthracnose |
 | **Chili Leaf Pathology (Ulfa et al.)** | CC BY 4.0 | Ulfa, M. et al. (2024), *Chili Leaf Disease Dataset: Classification and Early Diagnosis* | Real-world smallholder farm conditions |
-| **AgriVision Field Archive** | Proprietary Asset | AgriVision Field Advisory & Farmer Tele-diagnostic System Archive (2026) | Verified field farmer feedback uploads |
+| **LeafSight Field Archive** | Proprietary Asset | LeafSight Field Advisory & Farmer Tele-diagnostic System Archive (2026) | Verified field farmer feedback uploads |
 | **KrishokTech Diagnostics** | Apache License 2.0 | KrishokTech Agricultural Intelligence Open Pathology Benchmark Suite (2025) | Reference anchor specimens |
 
 ---

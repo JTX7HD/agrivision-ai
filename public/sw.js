@@ -1,5 +1,5 @@
 /*
- * AgriVision AI service worker: lets the app open, and scan downloaded crops, without internet.
+ * LeafSight service worker: lets the app open, and scan downloaded crops, without internet.
  *
  * Why the old worker caused blank screens: it served a cached index.html that pointed at
  * build files which no longer existed after a new deploy. This version avoids that:
@@ -44,7 +44,7 @@ function addAll(cache, urls) {
   );
 }
 
-/** Tell open AgriVision windows how far an update download has got (the app shows it as a progress bar). */
+/** Tell open LeafSight windows how far an update download has got (the app shows it as a progress bar). */
 function sendProgress(done, total) {
   self.clients
     .matchAll({ type: 'window', includeUncontrolled: true })
@@ -91,7 +91,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(keys.filter((k) => !KEEP.has(k)).map((k) => caches.delete(k)));
       // Drop build files from older deploys so storage doesn't grow with every update.
-      // (A tab still open on an old deploy gets the "AgriVision was just updated" reload screen.)
+      // (A tab still open on an old deploy gets the "LeafSight was just updated" reload screen.)
       if (BUILD.version !== 'dev') {
         const current = new Set([...BUILD.shell, ...BUILD.engine]);
         const assets = await caches.open(ASSETS_CACHE);
@@ -112,7 +112,7 @@ self.addEventListener('activate', (event) => {
 
 /**
  * Tell the person a new version is out, if they turned update notifications on. Only for updates
- * (not the first install), and only when no AgriVision window is on screen: an open app shows its
+ * (not the first install), and only when no LeafSight window is on screen: an open app shows its
  * own "New version available" bar instead. Never lets a notification problem stop the update.
  */
 async function notifyUpdate() {
@@ -124,8 +124,8 @@ async function notifyUpdate() {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (windows.some((w) => w.visibilityState === 'visible')) return;
     const text = await optIn.json().catch(() => ({}));
-    await self.registration.showNotification(text.title || 'AgriVision update available', {
-      body: text.body || 'A new version is ready. Open AgriVision to start using it.',
+    await self.registration.showNotification(text.title || 'LeafSight update available', {
+      body: text.body || 'A new version is ready. Open LeafSight to start using it.',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
       tag: 'agrivision-update', // a newer update replaces an older notification instead of stacking
@@ -135,7 +135,7 @@ async function notifyUpdate() {
   }
 }
 
-// Tapping the notification opens AgriVision (or brings an open one forward and reloads it).
+// Tapping the notification opens LeafSight (or brings an open one forward and reloads it).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(

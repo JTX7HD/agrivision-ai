@@ -1,5 +1,5 @@
 """
-AgriVision AI — Field Training Data Preparation and Leakage Audit (Phase C, Task 3.6)
+LeafSight — Field Training Data Preparation and Leakage Audit (Phase C, Task 3.6)
 =====================================================================================
 Extracts official PlantDoc tomato training images from the official repository,
 audits readability/corruption, verifies SHA-256 and perceptual hashes, conducts
@@ -348,7 +348,7 @@ def run_leakage_audit(
 
 def main():
     print("=" * 85)
-    print("AGRIVISION AI — FIELD TRAINING DATA PREPARATION & LEAKAGE AUDIT (TASK 3.6)")
+    print("LEAFSIGHT — FIELD TRAINING DATA PREPARATION & LEAKAGE AUDIT (TASK 3.6)")
     print("=" * 85)
     
     start_time = time.time()

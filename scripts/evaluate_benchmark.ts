@@ -1,5 +1,5 @@
 /**
- * AgriVision AI — Standalone Benchmark Evaluation Runner (Phase C, Task 3.2)
+ * LeafSight — Standalone Benchmark Evaluation Runner (Phase C, Task 3.2)
  * =========================================================================
  * Evaluates the production MobileNetV3 V2 ONNX tomato disease classifier
  * on the standardized read-only benchmark dataset (PlantVillage + PlantDoc).
@@ -35,7 +35,7 @@ function computeFileSha256(filePath: string): string {
 
 export async function runBenchmarkEvaluation(): Promise<any> {
   console.log('='.repeat(80));
-  console.log('AGRIVISION AI -- BENCHMARK EVALUATION (TypeScript / Node Engine)');
+  console.log('LEAFSIGHT -- BENCHMARK EVALUATION (TypeScript / Node Engine)');
   console.log('='.repeat(80));
 
   // Step 1: Pre-execution Hash Verification

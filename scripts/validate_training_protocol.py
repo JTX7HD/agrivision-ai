@@ -1,5 +1,5 @@
 """
-AgriVision AI — Training Protocol Validation (Phase C, Task 3.6.1)
+LeafSight — Training Protocol Validation (Phase C, Task 3.6.1)
 ==================================================================
 Validates and prepares the complete ten-class training and validation protocol:
 1. Analyzes clean PlantDoc field images and evaluates stratified split feasibility.
@@ -289,7 +289,7 @@ def step2_acquire_and_audit_plantvillage_anchors(
             encoded_folder = urllib.parse.quote(folder)
             encoded_fname = urllib.parse.quote(fname)
             raw_url = f"https://raw.githubusercontent.com/spMohanty/PlantVillage-Dataset/master/raw/color/{encoded_folder}/{encoded_fname}"
-            req = urllib.request.Request(raw_url, headers={'User-Agent': 'AgriVision-Protocol-Validator/1.0'})
+            req = urllib.request.Request(raw_url, headers={'User-Agent': 'LeafSight-Protocol-Validator/1.0'})
             with urllib.request.urlopen(req, timeout=15) as r:
                 blob_bytes = r.read()
             with open(local_path, 'wb') as f:
@@ -531,7 +531,7 @@ def step4_review_model_compatibility() -> Dict[str, Any]:
 
 def main():
     print("=" * 85)
-    print("AGRIVISION AI — TRAINING PROTOCOL VALIDATION (TASK 3.6.1)")
+    print("LEAFSIGHT — TRAINING PROTOCOL VALIDATION (TASK 3.6.1)")
     print("=" * 85)
     
     # Step 1

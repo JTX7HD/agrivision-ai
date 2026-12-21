@@ -1,5 +1,5 @@
 """
-AgriVision AI - per-class evaluation of the PRODUCTION models on any folder of labelled photos.
+LeafSight - per-class evaluation of the PRODUCTION models on any folder of labelled photos.
 
 Read-only: it never changes models or images, and it checks the model files' SHA-256 before and after.
 It refuses to read data/benchmark/ (protected).

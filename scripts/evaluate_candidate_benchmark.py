@@ -1,5 +1,5 @@
 """
-AgriVision AI — Candidate ONNX Export and Final Benchmark Evaluation (Phase C, Task 3.6.4)
+LeafSight — Candidate ONNX Export and Final Benchmark Evaluation (Phase C, Task 3.6.4)
 ==========================================================================================
 Executes Step 1 through Step 5 of Task 3.6.4:
 1. Verify selected checkpoint identity, SHA-256, fused architecture, and validation epoch selection.
@@ -354,7 +354,7 @@ def calculate_subset_metrics(eval_records: List[Dict[str, Any]], key_prefix: str
 
 def main():
     print("=" * 80)
-    print("AGRIVISION AI — PHASE C, TASK 3.6.4: CANDIDATE ONNX EXPORT & BENCHMARK")
+    print("LEAFSIGHT — PHASE C, TASK 3.6.4: CANDIDATE ONNX EXPORT & BENCHMARK")
     print("=" * 80)
     start_time_utc = datetime.now(timezone.utc).isoformat()
     print(f"Timestamp (UTC): {start_time_utc}")
@@ -901,7 +901,7 @@ def generate_markdown_report(metrics: Dict[str, Any], cand_hash: str, ckpt_hash:
     b_cm_str = format_cm(b_pd['confusion_matrix'])
     c_cm_str = format_cm(c_pd['confusion_matrix'])
 
-    return f"""# AgriVision AI — Phase C, Task 3.6.4: Candidate ONNX Export and Final Benchmark Evaluation Report
+    return f"""# LeafSight — Phase C, Task 3.6.4: Candidate ONNX Export and Final Benchmark Evaluation Report
 
 **Evaluation Timestamp (UTC):** {metrics['meta']['evaluation_completed_utc']}  
 **Status:** Evaluation Completed Successfully (Pre-registered Single-Pass Execution)  

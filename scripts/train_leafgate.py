@@ -1,5 +1,5 @@
 """
-"Is this a leaf?" gate for AgriVision AI: refuses selfies, faces, rooms, objects and any other non-leaf photo BEFORE a
+"Is this a leaf?" gate for LeafSight: refuses selfies, faces, rooms, objects and any other non-leaf photo BEFORE a
 disease model sees it. Two classes: 0 = other, 1 = leaf.  Data: scripts/make_leafgate_dataset.py (D:/agrivision_leafgate/).
 Nothing in public/models is changed here. data/benchmark/ is never read.
 

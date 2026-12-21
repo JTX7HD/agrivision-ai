@@ -11,7 +11,7 @@ const rootDir = path.resolve(__dirname, '..');
 
 async function runSAMTests() {
   console.log('===========================================================');
-  console.log('AgriVision AI — Automated Real SAM Segmentation Verification');
+  console.log('LeafSight — Automated Real SAM Segmentation Verification');
   console.log('===========================================================');
 
   let passed = 0;

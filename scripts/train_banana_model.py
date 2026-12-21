@@ -1,5 +1,5 @@
 """
-Banana leaf classifier (Black Sigatoka / Fusarium Wilt / Healthy) for AgriVision AI.
+Banana leaf classifier (Black Sigatoka / Fusarium Wilt / Healthy) for LeafSight.
 Data: Tanzania banana photos, Harvard Dataverse doi:10.7910/DVN/LQUWXW (CC0 1.0), splits from scripts/make_banana_splits.py.
 Nothing in public/models is changed. data/benchmark/ is never read.
 

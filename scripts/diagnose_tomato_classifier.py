@@ -1,5 +1,5 @@
 """
-AgriVision AI — Urgent Tomato Classifier Failure Diagnosis
+LeafSight — Urgent Tomato Classifier Failure Diagnosis
 ===========================================================
 Strict Safety Guardrails:
 - Production ONNX weights and PyTorch baseline remain completely UNCHANGED.
@@ -122,7 +122,7 @@ def convert_to_fused(module):
 
 def main():
     print("==========================================================================")
-    print(" AGRIVISION AI — TOMATO CLASSIFIER INFERENCE FAILURE ROOT-CAUSE AUDIT")
+    print(" LEAFSIGHT — TOMATO CLASSIFIER INFERENCE FAILURE ROOT-CAUSE AUDIT")
     print("==========================================================================\n")
 
     # --------------------------------------------------------------------------

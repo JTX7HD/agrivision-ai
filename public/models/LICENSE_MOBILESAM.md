@@ -2,7 +2,7 @@
 
 ## Apache License 2.0 Notices
 
-The MobileSAM quantized ONNX models (`public/models/mobile_sam.encoder.quant.onnx` and `public/models/mobile_sam.decoder.quant.onnx`) integrated into AgriVision AI are derived from official MobileSAM and Meta AI Segment Anything Model (SAM) architectures and distributed under the **Apache License, Version 2.0**.
+The MobileSAM quantized ONNX models (`public/models/mobile_sam.encoder.quant.onnx` and `public/models/mobile_sam.decoder.quant.onnx`) integrated into LeafSight are derived from official MobileSAM and Meta AI Segment Anything Model (SAM) architectures and distributed under the **Apache License, Version 2.0**.
 
 ### Attribution & Academic Citations
 

@@ -63,8 +63,8 @@ Evaluation write-ups, with data-leakage checks, per-class F1, confusion matrices
 ## Run it locally
 
 ```bash
-git clone https://github.com/JTX7HD/agrivision-ai.git
-cd agrivision-ai
+git clone https://github.com/JTX7HD/leafsight.git
+cd leafsight
 npm install
 npm run dev
 ```

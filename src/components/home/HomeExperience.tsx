@@ -1,6 +1,6 @@
 /**
  * LeafSight story homepage: one living leaf carries a 13-chapter scroll story (dawn, monsoon, dusk).
- * Ported from design/agrivision-homepage.html.
+ * Ported from design/leafsight-homepage.html.
  *
  * The 3D scene is a lazy chunk, so first paint never waits for three.js. If WebGL or the chunk is
  * unavailable the page still works: the sky gradient, hills and every chapter's text and buttons remain.

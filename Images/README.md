@@ -1,7 +1,7 @@
-# AgriVision AI — Real Plant Disease Image Library (`Images/`)
+# LeafSight — Real Plant Disease Image Library (`Images/`)
 
 ## 1. Overview
-The `Images/` folder contains a verified, genuine collection of real plant-leaf photographs for every disease classification category supported by the production AgriVision AI models for Tomato, Potato, and Chilli.
+The `Images/` folder contains a verified, genuine collection of real plant-leaf photographs for every disease classification category supported by the production LeafSight models for Tomato, Potato, and Chilli.
 
 **Strict Quality & Integrity Guarantees**:
 - **100% Real Photographs**: No synthetic images, AI-generated graphics, web screenshots, or HTML pages.
@@ -60,7 +60,7 @@ It contains 11 genuine non-chilli agricultural crop leaves (e.g., Tomato foliage
 | **Anthracnose Mobile Suite** | CC BY 4.0 | Prudhvi & Vishnu (2024), *Anthracnose Disease in Chilli Plants Mobile-Captured Pathology Collection* |
 | **Chili Leaf Pathology** | CC BY 4.0 | Ulfa, M. et al. (2024), *Chili Leaf Disease Dataset: Classification and Early Diagnosis* |
 | **KrishokTech Pathology** | Apache License 2.0 | KrishokTech Agricultural Intelligence Open Pathology Benchmark Suite (2025) |
-| **AgriVision Field Archive** | Proprietary Asset | AgriVision Field Advisory & Farmer Tele-diagnostic System Archive (2026) |
+| **LeafSight Field Archive** | Proprietary Asset | LeafSight Field Advisory & Farmer Tele-diagnostic System Archive (2026) |
 
 ---
 
@@ -68,7 +68,7 @@ It contains 11 genuine non-chilli agricultural crop leaves (e.g., Tomato foliage
 
 | File Path | Dimensions | Size | License | Source Dataset | Attribution | SHA-256 Checksum |
 |:---|:---:|:---:|:---|:---|:---|:---|
-| `Images/Tomato/Late_Blight/tomato_late_blight_001.jpg` | 400x532 | 35.4 KB | Open Agricultural Sample (KrishokTech / AgriVision AI) | AgriVision Demo Sample | KrishokTech & AgriVision AI Open Diagnostics ... | `40c68d5108a0537e...` |
+| `Images/Tomato/Late_Blight/tomato_late_blight_001.jpg` | 400x532 | 35.4 KB | Open Agricultural Sample (KrishokTech / LeafSight) | LeafSight Demo Sample | KrishokTech & LeafSight Open Diagnostics ... | `40c68d5108a0537e...` |
 | `Images/Tomato/Bacterial_Spot/tomato_bacterial_spot_001.jpg` | 256x256 | 12.1 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). An open acc... | `ce566aba451721f3...` |
 | `Images/Tomato/Bacterial_Spot/tomato_bacterial_spot_002.jpg` | 256x256 | 13.1 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). An open acc... | `66541233edb9a1fe...` |
 | `Images/Tomato/Bacterial_Spot/tomato_bacterial_spot_003.jpg` | 256x256 | 12.4 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). An open acc... | `c415260f47fca40a...` |
@@ -167,11 +167,11 @@ It contains 11 genuine non-chilli agricultural crop leaves (e.g., Tomato foliage
 | `Images/Tomato/Healthy/tomato_healthy_008.jpg` | 997x977 | 214.1 KB | Open Academic Research (PlantDoc Dataset) | PlantDoc In-Field Split (Singh et al., CoDS-COMAD 2020) | Singh, D., Jain, N., Jain, P., Kayal, P., Kum... | `81c48f1873998fb9...` |
 | `Images/Tomato/Healthy/tomato_healthy_009.jpg` | 1932x2576 | 1774.2 KB | Open Academic Research (PlantDoc Dataset) | PlantDoc In-Field Split (Singh et al., CoDS-COMAD 2020) | Singh, D., Jain, N., Jain, P., Kayal, P., Kum... | `2e6dc8d894d71a2b...` |
 | `Images/Tomato/Healthy/tomato_healthy_010.jpg` | 1600x1205 | 169.0 KB | Open Academic Research (PlantDoc Dataset) | PlantDoc In-Field Split (Singh et al., CoDS-COMAD 2020) | Singh, D., Jain, N., Jain, P., Kayal, P., Kum... | `c0edbf21a0c7ab34...` |
-| `Images/Tomato/Late_Blight/tomato_late_blight_012.png` | 394x421 | 296.4 KB | Proprietary Project Asset (Internal Agronomic Archive) | AgriVision Verified Field Feedback Archive | AgriVision Field Advisory Verification Pipeli... | `1b2f7b105ad375ea...` |
-| `Images/Tomato/Septoria_Leaf_Spot/tomato_septoria_leaf_spot_011.png` | 408x400 | 296.6 KB | Proprietary Project Asset (Internal Agronomic Archive) | AgriVision Verified Field Feedback Archive | AgriVision Field Advisory Verification Pipeli... | `f8a092ff25424a7e...` |
-| `Images/Tomato/Yellow_Leaf_Curl_Virus/tomato_yellow_leaf_curl_virus_011.png` | 399x398 | 261.8 KB | Proprietary Project Asset (Internal Agronomic Archive) | AgriVision Verified Field Feedback Archive | AgriVision Field Advisory Verification Pipeli... | `92b6e93366263fcb...` |
-| `Images/Tomato/Mosaic_Virus/tomato_mosaic_virus_011.png` | 163x167 | 57.6 KB | Proprietary Project Asset (Internal Agronomic Archive) | AgriVision Verified Field Feedback Archive | AgriVision Field Advisory Verification Pipeli... | `a29c4243d3652ca5...` |
-| `Images/Tomato/Healthy/tomato_healthy_011.png` | 389x505 | 286.9 KB | Proprietary Project Asset (Internal Agronomic Archive) | AgriVision Verified Field Feedback Archive | AgriVision Field Advisory Verification Pipeli... | `7f1de36ad4dc2b79...` |
+| `Images/Tomato/Late_Blight/tomato_late_blight_012.png` | 394x421 | 296.4 KB | Proprietary Project Asset (Internal Agronomic Archive) | LeafSight Verified Field Feedback Archive | LeafSight Field Advisory Verification Pipeli... | `1b2f7b105ad375ea...` |
+| `Images/Tomato/Septoria_Leaf_Spot/tomato_septoria_leaf_spot_011.png` | 408x400 | 296.6 KB | Proprietary Project Asset (Internal Agronomic Archive) | LeafSight Verified Field Feedback Archive | LeafSight Field Advisory Verification Pipeli... | `f8a092ff25424a7e...` |
+| `Images/Tomato/Yellow_Leaf_Curl_Virus/tomato_yellow_leaf_curl_virus_011.png` | 399x398 | 261.8 KB | Proprietary Project Asset (Internal Agronomic Archive) | LeafSight Verified Field Feedback Archive | LeafSight Field Advisory Verification Pipeli... | `92b6e93366263fcb...` |
+| `Images/Tomato/Mosaic_Virus/tomato_mosaic_virus_011.png` | 163x167 | 57.6 KB | Proprietary Project Asset (Internal Agronomic Archive) | LeafSight Verified Field Feedback Archive | LeafSight Field Advisory Verification Pipeli... | `a29c4243d3652ca5...` |
+| `Images/Tomato/Healthy/tomato_healthy_011.png` | 389x505 | 286.9 KB | Proprietary Project Asset (Internal Agronomic Archive) | LeafSight Verified Field Feedback Archive | LeafSight Field Advisory Verification Pipeli... | `7f1de36ad4dc2b79...` |
 | `Images/Tomato/Spider_Mites/tomato_spider_mites_009.jpg` | 256x256 | 15.9 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). An open acc... | `6721387c4c3c2a7c...` |
 | `Images/Tomato/Spider_Mites/tomato_spider_mites_010.jpg` | 256x256 | 18.9 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). An open acc... | `e1822d0ba6078e16...` |
 | `Images/Potato/Early_Blight/potato_early_blight_001.jpg` | 340x340 | 27.0 KB | Apache License 2.0 | KrishokTech Verified Pathology Suite | KrishokTech Potato Diagnostics | `c581d04503a7e62e...` |
@@ -205,9 +205,9 @@ It contains 11 genuine non-chilli agricultural crop leaves (e.g., Tomato foliage
 | `Images/Potato/Late_Blight/potato_late_blight_009.jpg` | 256x256 | 18.2 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). PlantVillag... | `4975349cb0ed3463...` |
 | `Images/Potato/Late_Blight/potato_late_blight_010.jpg` | 256x256 | 15.8 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | PlantVillage Anchor Split (Hughes & Salathé, 2015) | Hughes, D., & Salathé, M. (2015). PlantVillag... | `4507c053c41176bf...` |
 | `Images/Chilli/Bacterial_Spot/chilli_bacterial_spot_001.jpg` | 1000x1000 | 197.0 KB | Apache License 2.0 | KrishokTech Verified Pathology Suite | KrishokTech BARI Diagnostics | `e62a8ab80ddc0e0a...` |
-| `Images/Chilli/Bacterial_Spot/chilli_bacterial_spot_002.jpg` | 600x450 | 37.2 KB | Proprietary Project Asset (Internal Archive) | AgriVision Field Feedback Archive | AgriVision Agronomic Advisory Team | `fbd1417082eb066f...` |
-| `Images/Chilli/Nutrient_Deficiency/chilli_nutrient_deficiency_001.png` | 543x546 | 559.1 KB | Proprietary Project Asset (Internal Archive) | AgriVision Field Feedback Archive | AgriVision Agronomic Advisory Team | `6703e098880b91c5...` |
-| `Images/Chilli/Powdery_Mildew/chilli_powdery_mildew_001.jpg` | 447x447 | 27.6 KB | Proprietary Project Asset (Internal Archive) | AgriVision Field Feedback Archive | AgriVision Agronomic Advisory Team | `ba90793e1889a42c...` |
+| `Images/Chilli/Bacterial_Spot/chilli_bacterial_spot_002.jpg` | 600x450 | 37.2 KB | Proprietary Project Asset (Internal Archive) | LeafSight Field Feedback Archive | LeafSight Agronomic Advisory Team | `fbd1417082eb066f...` |
+| `Images/Chilli/Nutrient_Deficiency/chilli_nutrient_deficiency_001.png` | 543x546 | 559.1 KB | Proprietary Project Asset (Internal Archive) | LeafSight Field Feedback Archive | LeafSight Agronomic Advisory Team | `6703e098880b91c5...` |
+| `Images/Chilli/Powdery_Mildew/chilli_powdery_mildew_001.jpg` | 447x447 | 27.6 KB | Proprietary Project Asset (Internal Archive) | LeafSight Field Feedback Archive | LeafSight Agronomic Advisory Team | `ba90793e1889a42c...` |
 | `Images/Chilli/Cercospora_Leaf_Spot/chilli_cercospora_leaf_spot_001.jpg` | 4506x2560 | 1661.1 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | Chilli Leaf Disease Classification Dataset (Mendeley Data DOI 10.17632/tf9dtfz9m6.1) | AI-Agriculture Circuits and Systems / Mendele... | `b4bf76a2f8fafc9e...` |
 | `Images/Chilli/Cercospora_Leaf_Spot/chilli_cercospora_leaf_spot_002.jpg` | 1865x3662 | 809.2 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | Chilli Leaf Disease Classification Dataset (Mendeley Data DOI 10.17632/tf9dtfz9m6.1) | AI-Agriculture Circuits and Systems / Mendele... | `d0041032743fc499...` |
 | `Images/Chilli/Cercospora_Leaf_Spot/chilli_cercospora_leaf_spot_003.jpg` | 2507x4055 | 1767.0 KB | Creative Commons Attribution 4.0 International (CC BY 4.0) | Chilli Leaf Disease Classification Dataset (Mendeley Data DOI 10.17632/tf9dtfz9m6.1) | AI-Agriculture Circuits and Systems / Mendele... | `076bfb44241de7a3...` |

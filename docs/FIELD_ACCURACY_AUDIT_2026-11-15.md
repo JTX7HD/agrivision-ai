@@ -1,4 +1,4 @@
-# AgriVision AI — Field Generalization Baseline Audit
+# LeafSight — Field Generalization Baseline Audit
 
 **Review date:** 15 November 2026  
 **Scope:** Read-only inspection of code and saved tomato classification benchmarks on `main`. **This is not a new ONNX inference run.**

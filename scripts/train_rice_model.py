@@ -1,5 +1,5 @@
 """
-Rice leaf classifier (Rice Blast / Leaf Scald / Healthy / Rice Stripes / Rice Tungro) for AgriVision AI.
+Rice leaf classifier (Rice Blast / Leaf Scald / Healthy / Rice Stripes / Rice Tungro) for LeafSight.
 Data: Hugging Face Project-AgML/rice_disease_classification_bangladesh ("raw", CC BY 4.0, Bangladesh), splits from
 scripts/make_rice_splits.py. Nothing in public/models is changed. data/benchmark/ is never read.
 

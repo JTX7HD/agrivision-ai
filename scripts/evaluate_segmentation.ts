@@ -1,5 +1,5 @@
 /**
- * AgriVision AI — Segmentation Feasibility Runner (TypeScript / Node Engine)
+ * LeafSight — Segmentation Feasibility Runner (TypeScript / Node Engine)
  * =========================================================================
  * Executes scripts/evaluate_segmentation.py, independently checks cryptographic
  * hashes via Node crypto, and validates saved evaluation artifacts.
@@ -29,7 +29,7 @@ function computeFileSha256(filePath: string): string {
 
 export async function runSegmentationEvaluation(): Promise<any> {
   console.log('='.repeat(85));
-  console.log('AGRIVISION AI -- SEGMENTATION EVALUATION RUNNER (TypeScript / Node Engine)');
+  console.log('LEAFSIGHT -- SEGMENTATION EVALUATION RUNNER (TypeScript / Node Engine)');
   console.log('='.repeat(85));
 
   // Step 1: Pre-execution Hash Verification

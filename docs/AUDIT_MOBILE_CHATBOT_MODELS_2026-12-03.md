@@ -1,4 +1,4 @@
-# AgriVision AI — Audit: Mobile, Chatbot, Models (2026-12-03)
+# LeafSight — Audit: Mobile, Chatbot, Models (2026-12-03)
 
 This is an inspection report only. **No production model, dataset or chatbot code was changed.**
 `data/benchmark/` was not opened, listed or used.
@@ -60,7 +60,7 @@ Good things already in place:
 | # | Finding | Evidence | Impact |
 |---|---|---|---|
 | C1 | **Unsourced pesticide doses in the knowledge base**, e.g. "copper oxychloride (2 g/L)", "carbendazim (1 g/L)", "imidacloprid (0.5 mL/L)", "propiconazole (0.5 mL/L)", "thiram (2 g/kg seed)". All are in chilli entries. | Read in code: `diseasesData.ts` lines ~346–504 | Contradicts the app's own safety promise. The doses are not checked against Indian label approvals (CIB&RC). Wrong doses harm crops, people and soil. |
-| C2 | No entry has a real source. Every citation says "AgriVision Curated Pathology Knowledge Base". | Read in code: `knowledgeBase.ts` | Farmers and reviewers can't check the advice |
+| C2 | No entry has a real source. Every citation says "LeafSight Curated Pathology Knowledge Base". | Read in code: `knowledgeBase.ts` | Farmers and reviewers can't check the advice |
 | C3 | The language is sent to the server but **ignored**. Disease information has **no translations** at all (no locale file contains disease text). | Read in code | Non-English farmers get English answers |
 | C4 | Answers contain `**bold**` markers, but the chat shows plain text, so farmers see raw asterisks | Read in code: `api/agrichat.ts` + `AgriChatPanel.tsx` | Looks broken |
 | C5 | When an AI key is used, nothing checks the AI's reply for invented doses or chemicals; the rules exist only as instructions to the AI | Read in code | Instructions alone don't guarantee safety |

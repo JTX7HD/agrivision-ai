@@ -1,5 +1,5 @@
 """
-AgriVision AI — Formal Deployment-Readiness Review (Phase C, Task 3.6.5)
+LeafSight — Formal Deployment-Readiness Review (Phase C, Task 3.6.5)
 ========================================================================
 Compiles and generates the formal Deployment-Readiness Review and Staging Trial Plan
 for the domain-adapted tomato disease classifier candidate:
@@ -56,7 +56,7 @@ def compute_sha256(filepath: str) -> str:
 
 def main():
     print("=" * 80)
-    print("AGRIVISION AI — PHASE C, TASK 3.6.5: FORMAL DEPLOYMENT-READINESS REVIEW")
+    print("LEAFSIGHT — PHASE C, TASK 3.6.5: FORMAL DEPLOYMENT-READINESS REVIEW")
     print("=" * 80)
     os.makedirs(EXP_3_6_5_DIR, exist_ok=True)
 
@@ -283,7 +283,7 @@ def generate_readiness_review_md(summary: Dict[str, Any], metrics: Dict[str, Any
     b_pd = metrics['baseline']['plantdoc_field']
     c_pd = metrics['candidate']['plantdoc_field']
 
-    return f"""# AgriVision AI — Phase C, Task 3.6.5: Formal Deployment-Readiness Review
+    return f"""# LeafSight — Phase C, Task 3.6.5: Formal Deployment-Readiness Review
 
 **Review Timestamp (UTC):** {summary['meta']['review_timestamp_utc']}  
 **Review Status:** **COMPLETED**  
@@ -452,7 +452,7 @@ However, because machine learning safety requires validating cross-class confusi
 
 def generate_staging_plan_md(summary: Dict[str, Any]) -> str:
     artifacts = summary['verified_artifacts']
-    return f"""# AgriVision AI — Staging Trial & Rollback Protocol (Phase C, Task 3.6.5)
+    return f"""# LeafSight — Staging Trial & Rollback Protocol (Phase C, Task 3.6.5)
 
 **Target Candidate:** `tomato_mobilenetv3_candidate.onnx`  
 **Candidate Hash (SHA-256):** `{artifacts['candidate_onnx_model']['sha256']}`  

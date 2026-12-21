@@ -1,5 +1,5 @@
 """
-AgriVision AI — Segmentation Feasibility & Read-Only Evaluation (Phase C, Task 3.5)
+LeafSight — Segmentation Feasibility & Read-Only Evaluation (Phase C, Task 3.5)
 ==================================================================================
 Evaluates whether genuine foreground segmentation inside YOLO-detected leaf crops
 improves tomato disease classification by suppressing soil and background clutter.
@@ -314,7 +314,7 @@ def calculate_metrics(results: List[Dict[str, Any]], total_count: int) -> Dict[s
 def run_evaluation():
     t_start = datetime.now(timezone.utc).isoformat()
     print("=" * 85)
-    print("AGRIVISION AI -- PHASE C, TASK 3.5: SEGMENTATION FEASIBILITY & EVALUATION")
+    print("LEAFSIGHT -- PHASE C, TASK 3.5: SEGMENTATION FEASIBILITY & EVALUATION")
     print("=" * 85)
     print(f"Timestamp UTC:     {t_start}")
     print(f"Classifier Model:  public/models/tomato_mobilenetv3_v2.onnx")

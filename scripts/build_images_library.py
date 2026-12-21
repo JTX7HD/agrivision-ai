@@ -1,5 +1,5 @@
 """
-AgriVision AI — Images/ Folder Builder and Verifier
+LeafSight — Images/ Folder Builder and Verifier
 ====================================================
 Objective:
 Populate the `Images/` directory with genuine, clearly labeled plant disease photographs
@@ -76,7 +76,7 @@ def compute_sha256(path: str) -> str:
 
 def download_file(url: str, dest_path: str) -> bool:
     try:
-        req = urllib.request.Request(url, headers={'User-Agent': 'AgriVision-Images-Library/1.0'})
+        req = urllib.request.Request(url, headers={'User-Agent': 'LeafSight-Images-Library/1.0'})
         with urllib.request.urlopen(req, timeout=20) as resp:
             data = resp.read()
         with open(dest_path, 'wb') as f:
@@ -90,7 +90,7 @@ def download_file(url: str, dest_path: str) -> bool:
 
 def main():
     print("=" * 80)
-    print(" AGRIVISION AI — REAL PLANT DISEASE IMAGE LIBRARY BUILDER (Images/)")
+    print(" LEAFSIGHT — REAL PLANT DISEASE IMAGE LIBRARY BUILDER (Images/)")
     print("=" * 80)
     print(f"Timestamp: {datetime.now(timezone.utc).isoformat()}")
     print(f"Target Directory: {IMAGES_DIR}\n")
@@ -304,10 +304,10 @@ def main():
     print("Generating comprehensive Images/README.md documentation...")
 
     readme_lines = [
-        "# AgriVision AI — Real Plant Disease Image Library (`Images/`)",
+        "# LeafSight — Real Plant Disease Image Library (`Images/`)",
         "",
         "## 1. Overview",
-        "The `Images/` folder contains a verified, genuine collection of real plant-leaf photographs for every disease classification category supported by the production AgriVision AI models for Tomato, Potato, and Chilli.",
+        "The `Images/` folder contains a verified, genuine collection of real plant-leaf photographs for every disease classification category supported by the production LeafSight models for Tomato, Potato, and Chilli.",
         "",
         "**Strict Quality & Integrity Guarantees**:",
         "- **100% Real Photographs**: No synthetic images, AI-generated graphics, web screenshots, or HTML pages.",
@@ -353,7 +353,7 @@ def main():
         "| **Anthracnose Mobile Suite** | CC BY 4.0 | Prudhvi & Vishnu (2024), *Anthracnose Disease in Chilli Plants Mobile-Captured Pathology Collection* |",
         "| **Chili Leaf Pathology** | CC BY 4.0 | Ulfa, M. et al. (2024), *Chili Leaf Disease Dataset: Classification and Early Diagnosis* |",
         "| **KrishokTech Pathology** | Apache License 2.0 | KrishokTech Agricultural Intelligence Open Pathology Benchmark Suite (2025) |",
-        "| **AgriVision Field Archive** | Proprietary Asset | AgriVision Field Advisory & Farmer Tele-diagnostic System Archive (2026) |",
+        "| **LeafSight Field Archive** | Proprietary Asset | LeafSight Field Advisory & Farmer Tele-diagnostic System Archive (2026) |",
         "",
         "---",
         "",

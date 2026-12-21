@@ -1,5 +1,5 @@
 """
-AgriVision AI - B.Tech Project Report HTML Generator
+LeafSight - B.Tech Project Report HTML Generator
 Generates project_report_src/project_report.html matching the 56-page academic structure of Project_Report.pdf.
 """
 

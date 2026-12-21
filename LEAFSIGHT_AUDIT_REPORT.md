@@ -1,15 +1,15 @@
-# AGRIVISION AI — COMPREHENSIVE PROJECT AUDIT & REALITY CHECK
+# LEAFSIGHT — COMPREHENSIVE PROJECT AUDIT & REALITY CHECK
 
 **Audit Date**: October 8, 2026  
 **Auditor**: Antigravity Assistant  
 **Repository**: `c:\Users\joel tom\.gemini\antigravity-ide\scratch\agrivision-ai`  
-**Purpose**: Independent, forensic audit of the AgriVision AI codebase, models, datasets, and pipeline execution.
+**Purpose**: Independent, forensic audit of the LeafSight codebase, models, datasets, and pipeline execution.
 
 ---
 
 ## 1. Executive Summary & Forensic Audit Finding
 
-AgriVision AI is intended to be an AI-powered Progressive Web Application (PWA) assisting smallholder farmers in early tomato crop disease identification and agronomic guidance, following the 2025 IEEE Access research paper (*"Hierarchical Multi-Stage Framework for Robust and Explainable Tomato Leaf Disease Identification"*).
+LeafSight is intended to be an AI-powered Progressive Web Application (PWA) assisting smallholder farmers in early tomato crop disease identification and agronomic guidance, following the 2025 IEEE Access research paper (*"Hierarchical Multi-Stage Framework for Robust and Explainable Tomato Leaf Disease Identification"*).
 
 ### The Critical Takeaway:
 - **The Web Application, UI, and Pipeline Architecture are 100% complete and working cleanly.**
@@ -58,7 +58,7 @@ We ran a binary and protobuf graph inspection using Python's `onnx` library on t
 ### Exact Protobuf Graph Specifications:
 - **File Path**: `public/models/tomato_disease_mobilenetv3.onnx`
 - **File Size**: **22,363 bytes** (~21.8 KB)
-- **Producer Name**: `AgriVision-ONNX-Engine` (not PyTorch)
+- **Producer Name**: `LeafSight-ONNX-Engine` (not PyTorch)
 - **Graph Name**: `MobileNetV3_Tomato_Disease_Classifier`
 - **Inputs**: `[('input_leaf_tensor', [1, 3, 224, 224])]` (Float32)
 - **Outputs**: `[('disease_probabilities', [1, 10])]` (Float32)
@@ -145,7 +145,7 @@ Final UI Render: DiseaseResultCard.tsx + ONNXDebugPanel.tsx
 
 | Item | What Docs / UI Claim | What Code Actually Does |
 | :--- | :--- | :--- |
-| **Classifier Model** | UI and Debug Panel claim *"MobileNetV3 V2 (best_tomato_mobilenetv3_v2.pth)"* with *99.56% PV accuracy*. | Model is a **22KB 2-layer toy network with 5,406 random parameters** (`AgriVision-ONNX-Engine`), with a heuristic color fallback. |
+| **Classifier Model** | UI and Debug Panel claim *"MobileNetV3 V2 (best_tomato_mobilenetv3_v2.pth)"* with *99.56% PV accuracy*. | Model is a **22KB 2-layer toy network with 5,406 random parameters** (`LeafSight-ONNX-Engine`), with a heuristic color fallback. |
 | **YOLO Leaf Detection** | UI claims *"Stage 2: YOLO Leaf Detection & ROI"*. | `PassThroughLeafDetector` simply returns a bounding box covering $100\%$ of the image `[0, 0, 1, 1]`. |
 | **SAM Leaf Segmentation** | UI claims *"Stage 3: SAM Leaf Segmentation"*. | `PassThroughLeafSegmenter` returns the unsegmented leaf image. |
 | **LIME Explainability** | UI claims *"Stage 5: LIME Visual Explainability"*. | `LimeExplainer` returns static dummy values `[0.42, 0.28]`. No superpixels or perturbation heatmaps exist. |

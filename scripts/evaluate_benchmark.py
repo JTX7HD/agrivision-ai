@@ -1,5 +1,5 @@
 """
-AgriVision AI — Benchmark Evaluation Script (Phase C, Task 3.2)
+LeafSight — Benchmark Evaluation Script (Phase C, Task 3.2)
 ==============================================================
 Evaluates the production MobileNetV3 V2 ONNX tomato disease classifier
 on the standardized read-only benchmark dataset (PlantVillage + PlantDoc).
@@ -439,7 +439,7 @@ def print_dataset_summary(title: str, m: Dict[str, Any]):
 def run_benchmark():
     timestamp_start = datetime.now(timezone.utc).isoformat()
     print("=" * 80)
-    print("AGRIVISION AI -- PHASE C, TASK 3.2: READ-ONLY BENCHMARK EVALUATION")
+    print("LEAFSIGHT -- PHASE C, TASK 3.2: READ-ONLY BENCHMARK EVALUATION")
     print("=" * 80)
     print(f"Start Timestamp (UTC): {timestamp_start}")
     print(f"Evaluator Version:    {SCRIPT_VERSION}")

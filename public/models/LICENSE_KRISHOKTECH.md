@@ -4,7 +4,7 @@
 **Source Repository:** [https://huggingface.co/RaiyanKhaan/KrishokTech-Models](https://huggingface.co/RaiyanKhaan/KrishokTech-Models)  
 **Authors:** Raiyaan Reza, Raiyan Khaan, and Collaborators  
 **License:** Apache License, Version 2.0 (January 2004)  
-**Integration Scope in AgriVision AI:**
+**Integration Scope in LeafSight:**
 1. `potato_disease.onnx` (YOLO26s-cls, 21,798,793 bytes, SHA-256: `a71016d001d25cca1d263d33ed284dcf9edecc9636d1ca97f525b80d29563a96`)
 2. `chilli_disease.onnx` (YOLO26n-cls, 6,191,953 bytes, SHA-256: `847674752701490177dc9261ae7b1ccacd30b7489ddca8fe4f9a21cae0b79bce`)
 
@@ -23,9 +23,9 @@
 
 ### Statement of Application / Modifications
 In accordance with Section 4(b) of the Apache License 2.0:
-- The candidate ONNX model checkpoints (`potato_disease.onnx` and `chilli_disease.onnx`) are integrated into AgriVision AI for client-side edge inference via ONNX Runtime WebAssembly (WASM).
+- The candidate ONNX model checkpoints (`potato_disease.onnx` and `chilli_disease.onnx`) are integrated into LeafSight for client-side edge inference via ONNX Runtime WebAssembly (WASM).
 - The neural network weights, topology, input tensor specifications (`[1, 3, 224, 224]`, RGB float32 normalized $[0, 1]$), and output heads remain unmodified.
-- Dedicated crop adapters (`PotatoClassifierAdapter` with 3 classes and `ChilliClassifierAdapter` with 8 classes) were developed to interface these models directly with AgriVision AI's progressive web application.
+- Dedicated crop adapters (`PotatoClassifierAdapter` with 3 classes and `ChilliClassifierAdapter` with 8 classes) were developed to interface these models directly with LeafSight's progressive web application.
 
 ---
 
