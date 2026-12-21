@@ -175,13 +175,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       4
     );
 
-    const geminiKey = process.env.GEMINI_API_KEY;
-    const openaiKey = process.env.OPENAI_API_KEY;
-
-    if (!geminiKey && !openaiKey) {
-      return res.status(200).json(offlineResponse(lastUserMsg, scanContext, earlierQuestions, { providerConfigured: false }));
-    }
-
     const kbSummary = entries
       .map(
         (e) =>
@@ -206,79 +199,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       `Knowledge Base:\n${kbSummary || '(no matching entries)'}`
     ].join('\n');
 
-    const geminiModel = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').replace(/[^a-z0-9.-]/gi, '');
-    const geminiBody = JSON.stringify({
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents: messages.map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      })),
-      generationConfig: { temperature: 0.4, maxOutputTokens: 900 }
-    });
-
-    if (geminiKey && wantsStream) {
-      const streamed = await streamGemini({ res, geminiKey, geminiModel, geminiBody, citations });
-      if (streamed) return;
-      // Nothing was sent yet: fall through to the other provider / the guide as plain JSON.
-    } else if (geminiKey) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 20_000);
-      try {
-        const apiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
-            signal: controller.signal,
-            body: geminiBody
-          }
-        );
-        if (apiRes.ok) {
-          const data = (await apiRes.json()) as any;
-          const text = partsText(data);
-          if (text.trim()) return res.status(200).json(liveResponse(text, citations));
-        } else {
-          console.error(`AgriChat: Gemini returned HTTP ${apiRes.status} for model ${geminiModel}`);
-        }
-      } catch {
-        // timeout or network error: fall through to the next provider / offline answer
-      } finally {
-        clearTimeout(timeout);
-      }
+    const chat = [
+      { role: 'system', content: systemInstruction },
+      ...messages.map((m) => ({ role: m.role, content: m.content }))
+    ];
+    const providers = buildProviders({ systemInstruction, messages, chat });
+    if (providers.length === 0) {
+      return res.status(200).json(offlineResponse(lastUserMsg, scanContext, earlierQuestions, { providerConfigured: false }));
     }
 
-    if (openaiKey) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 20_000);
-      try {
-        const apiRes = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${openaiKey}`
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-            messages: [
-              { role: 'system', content: systemInstruction },
-              ...messages.map((m) => ({ role: m.role, content: m.content }))
-            ],
-            temperature: 0.4
-          })
-        });
-
-        if (apiRes.ok) {
-          const data = (await apiRes.json()) as any;
-          const text = data?.choices?.[0]?.message?.content;
-          if (typeof text === 'string' && text.trim()) {
-            return res.status(200).json(liveResponse(text, citations));
-          }
-        }
-      } catch {
-        // fall through to offline answer
-      } finally {
-        clearTimeout(timeout);
+    for (const provider of providers) {
+      if (isCoolingDown(provider.name)) continue;
+      if (wantsStream) {
+        const sink = sseSink(res, citations);
+        if (await runProvider(provider, sink)) return;
+      } else {
+        const collected = collectSink();
+        if (await runProvider(provider, collected)) return res.status(200).json(liveResponse(collected.text, citations));
       }
     }
 
@@ -301,51 +238,186 @@ function partsText(data: any): string {
     .join('');
 }
 
+/** Text of an OpenAI-style stream chunk (Groq, OpenRouter, OpenAI). Reasoning text is never shown. */
+function deltaText(data: any): string {
+  const content = data?.choices?.[0]?.delta?.content;
+  return typeof content === 'string' ? content : '';
+}
+
+interface Provider {
+  name: string;
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+  extract: (chunk: any) => string;
+}
+
+const cleanModel = (m: string) => m.replace(/[^a-z0-9.:/_-]/gi, '');
+
 /**
- * Streams a Gemini answer to the browser as Server-Sent Events. Every piece passes the safety filter
- * (line by line) before it is written. Returns false, having written nothing, if Gemini fails before
- * its first words, so the caller can still answer with JSON.
+ * The AI services AgriChat can use, in the order it tries them. Each is used only if its key is set.
+ * Groq and OpenRouter have free plans with daily limits; when one runs out the next is tried, and the
+ * in-app guide answers when none is left.
  */
-async function streamGemini(opts: {
-  res: VercelResponse;
-  geminiKey: string;
-  geminiModel: string;
-  geminiBody: string;
-  citations: unknown;
-}): Promise<boolean> {
-  const { res, geminiKey, geminiModel, geminiBody, citations } = opts;
+function buildProviders(opts: {
+  systemInstruction: string;
+  messages: ChatMessageInput[];
+  chat: Array<{ role: string; content: string }>;
+}): Provider[] {
+  const { systemInstruction, messages, chat } = opts;
+  const list: Provider[] = [];
+
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    const model = cleanModel(process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite');
+    list.push({
+      name: `gemini:${model}`,
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+      headers: { 'x-goog-api-key': geminiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: messages.map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: m.content }]
+        })),
+        generationConfig: { temperature: 0.4, maxOutputTokens: 900 }
+      }),
+      extract: partsText
+    });
+  }
+
+  const groqKey = process.env.GROQ_API_KEY;
+  if (groqKey) {
+    // Each Groq model has its own free daily limit, so a second model doubles the free answers.
+    const models = (process.env.GROQ_MODELS || 'openai/gpt-oss-20b,openai/gpt-oss-120b').split(',').map((m) => cleanModel(m.trim())).filter(Boolean);
+    for (const model of models) {
+      const isGptOss = model.startsWith('openai/gpt-oss');
+      list.push({
+        name: `groq:${model}`,
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        headers: { Authorization: `Bearer ${groqKey}` },
+        body: JSON.stringify({
+          model,
+          messages: chat,
+          stream: true,
+          temperature: 0.4,
+          max_completion_tokens: 1200,
+          ...(isGptOss ? { reasoning_effort: 'low', include_reasoning: false } : {})
+        }),
+        extract: deltaText
+      });
+    }
+  }
+
+  const openrouterKey = process.env.OPENROUTER_API_KEY;
+  if (openrouterKey) {
+    // Free models only (":free" or the free router), so this can never run up a bill.
+    const models = (process.env.OPENROUTER_MODELS || 'google/gemma-4-31b-it:free,openrouter/free')
+      .split(',')
+      .map((m) => cleanModel(m.trim()))
+      .filter((m) => m.endsWith(':free') || m === 'openrouter/free');
+    if (models.length > 0) {
+      list.push({
+        name: 'openrouter',
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        headers: {
+          Authorization: `Bearer ${openrouterKey}`,
+          'HTTP-Referer': 'https://agrivision-sepia.vercel.app',
+          'X-Title': 'AgriVision AI'
+        },
+        body: JSON.stringify({ models, messages: chat, stream: true, temperature: 0.4, max_tokens: 900 }),
+        extract: deltaText
+      });
+    }
+  }
+
+  const openaiKey = process.env.OPENAI_API_KEY;
+  if (openaiKey) {
+    list.push({
+      name: 'openai',
+      url: 'https://api.openai.com/v1/chat/completions',
+      headers: { Authorization: `Bearer ${openaiKey}` },
+      body: JSON.stringify({ model: cleanModel(process.env.OPENAI_MODEL || 'gpt-4o-mini'), messages: chat, stream: true, temperature: 0.4 }),
+      extract: deltaText
+    });
+  }
+
+  return list;
+}
+
+// A service that says "out of credit" or "limit reached" is skipped for a while, so every question
+// doesn't wait on it first. Kept per server instance; resets when the instance restarts.
+const COOLDOWN_MS = 10 * 60_000;
+const cooldownUntil = new Map<string, number>();
+const isCoolingDown = (name: string) => (cooldownUntil.get(name) ?? 0) > Date.now();
+
+interface Sink {
+  /** Called once, before the first words. */
+  start(): void;
+  write(text: string): void;
+  finish(removed: number): void;
+  readonly started: boolean;
+}
+
+function sseSink(res: VercelResponse, citations: unknown): Sink {
+  let started = false;
+  const send = (event: Record<string, unknown>) => res.write(`data: ${JSON.stringify(event)}\n\n`);
+  return {
+    get started() { return started; },
+    start() {
+      started = true;
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('X-Accel-Buffering', 'no');
+    },
+    write(text) { send({ type: 'delta', text }); },
+    finish(removed) {
+      send({ type: 'done', mode: 'live-api', citations, safetyRemovals: removed });
+      res.end();
+    }
+  };
+}
+
+function collectSink(): Sink & { text: string } {
+  let started = false;
+  return {
+    text: '',
+    get started() { return started; },
+    start() { started = true; },
+    write(t) { this.text += t; },
+    finish() {}
+  };
+}
+
+/**
+ * Streams one service's answer into the sink. Every piece passes the safety filter (line by line)
+ * before it is written. Returns false, having written nothing, if the service fails before its first
+ * words, so the next service (or the guide) can answer instead.
+ */
+async function runProvider(p: Provider, sink: Sink): Promise<boolean> {
   const controller = new AbortController();
-  // Abort if Gemini goes quiet for 15 s (first words, or between chunks).
-  let idle = setTimeout(() => controller.abort(), 15_000);
+  // Give up if the first words take over 8 s (so the next service still has time), or if the
+  // service goes quiet for 15 s part-way.
+  let idle = setTimeout(() => controller.abort(), 8_000);
   const bump = () => {
     clearTimeout(idle);
     idle = setTimeout(() => controller.abort(), 15_000);
   };
-
-  let started = false;
   const filter = new StreamingSafetyFilter();
-  const send = (event: Record<string, unknown>) => res.write(`data: ${JSON.stringify(event)}\n\n`);
-  const start = () => {
-    if (started) return;
-    started = true;
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('X-Accel-Buffering', 'no');
-  };
 
   try {
-    const apiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:streamGenerateContent?alt=sse`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
-        signal: controller.signal,
-        body: geminiBody
-      }
-    );
+    const apiRes = await fetch(p.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...p.headers },
+      signal: controller.signal,
+      body: p.body
+    });
     if (!apiRes.ok || !apiRes.body) {
-      console.error(`AgriChat: Gemini stream returned HTTP ${apiRes.status} for model ${geminiModel}`);
+      let detail = '';
+      try { detail = (await apiRes.text()).replace(/\s+/g, ' ').slice(0, 200); } catch { /* ignore */ }
+      console.error(`AgriChat: ${p.name} returned HTTP ${apiRes.status} ${detail}`);
+      if ([401, 402, 403, 429].includes(apiRes.status)) cooldownUntil.set(p.name, Date.now() + COOLDOWN_MS);
       return false;
     }
 
@@ -362,35 +434,42 @@ async function streamGemini(opts: {
       pending = lines.pop() ?? '';
       for (const line of lines) {
         const trimmed = line.trim();
-        if (!trimmed.startsWith('data:')) continue;
+        if (!trimmed.startsWith('data:')) continue; // skips keep-alive comments like ": OPENROUTER PROCESSING"
+        const payload = trimmed.slice(5).trim();
+        if (payload === '[DONE]') continue;
         let chunk: any;
         try {
-          chunk = JSON.parse(trimmed.slice(5));
+          chunk = JSON.parse(payload);
         } catch {
           continue;
         }
-        const text = partsText(chunk);
+        if (chunk?.error) throw new Error(`${p.name} stream error`);
+        const text = p.extract(chunk);
         if (!text) continue;
+        if (!gotText) sink.start();
         gotText = true;
-        start();
         const safe = filter.push(text);
-        if (safe) send({ type: 'delta', text: safe });
+        if (safe) sink.write(safe);
       }
     }
-    if (!gotText) return false;
+    if (!gotText) {
+      console.error(`AgriChat: ${p.name} sent no text`);
+      return false;
+    }
     const tail = filter.end();
-    if (tail) send({ type: 'delta', text: tail });
-    send({ type: 'done', mode: 'live-api', citations, safetyRemovals: filter.removed });
-    res.end();
+    if (tail) sink.write(tail);
+    sink.finish(filter.removed);
     return true;
-  } catch {
-    if (!started) return false;
+  } catch (err) {
+    if (!sink.started) {
+      console.error(`AgriChat: ${p.name} failed: ${err instanceof Error ? err.message : 'error'}`);
+      return false;
+    }
     // Cut off part-way: release only what passed the filter, then say so.
     const tail = filter.end();
-    if (tail) send({ type: 'delta', text: tail });
-    send({ type: 'delta', text: '\n\n*The answer was cut off. Please ask again.*' });
-    send({ type: 'done', mode: 'live-api', citations, safetyRemovals: filter.removed });
-    res.end();
+    if (tail) sink.write(tail);
+    sink.write('\n\n*The answer was cut off. Please ask again.*');
+    sink.finish(filter.removed);
     return true;
   } finally {
     clearTimeout(idle);
