@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   MessageSquare, Send, RotateCcw, Trash2, AlertTriangle,
-  BookOpen, ShieldAlert, Square
+  BookOpen, ShieldAlert, Square, Mic, Volume2
 } from 'lucide-react';
 import type { FullAnalysisResult } from '../../models/types';
 import { useTranslation } from '../../i18n/i18nContext';
@@ -11,6 +11,7 @@ import {
   sendAgriChatMessage,
   type AgriChatMessage
 } from '../../services/agrichat/agrichatService';
+import { getSpeechRecognition, pickVoice, speak, speechLang, useVoices } from '../../utils/speech';
 import { ChatMarkdown } from './ChatMarkdown';
 import { DISEASES_KNOWLEDGE_BASE } from '../../data/diseasesData';
 
@@ -76,9 +77,82 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
 
   const scanContext = attachScan ? buildScanContextFromResult(latestScan) : null;
 
+  // Voice: speak a question, and hear answers read aloud (only where the device supports it).
+  const lang = speechLang(locale);
+  const voice = pickVoice(useVoices(), lang);
+  const Recognition = getSpeechRecognition();
+  const [listening, setListening] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const recognitionRef = useRef<any>(null);
+  const stopSpeakingRef = useRef<(() => void) | null>(null);
+  const sendRef = useRef<(text: string) => void>(() => {});
+
+  const stopSpeaking = () => {
+    stopSpeakingRef.current?.();
+    stopSpeakingRef.current = null;
+    setSpeakingId(null);
+  };
+
+  useEffect(() => () => {
+    stopSpeakingRef.current?.();
+    recognitionRef.current?.abort?.();
+  }, []);
+
+  const toggleSpeak = (msg: AgriChatMessage) => {
+    if (speakingId === msg.id) return stopSpeaking();
+    if (!voice) return;
+    stopSpeaking();
+    setSpeakingId(msg.id);
+    stopSpeakingRef.current = speak(msg.content, voice, () => setSpeakingId((id) => (id === msg.id ? null : id)));
+  };
+
+  const toggleListening = () => {
+    if (!Recognition) return;
+    if (listening) {
+      recognitionRef.current?.stop();
+      return;
+    }
+    stopSpeaking();
+    const rec = new Recognition();
+    rec.lang = lang;
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    let finalText = '';
+    rec.onresult = (event: any) => {
+      let heard = '';
+      for (let i = 0; i < event.results.length; i++) {
+        heard += event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText = heard;
+      }
+      setInput(heard);
+    };
+    rec.onerror = (event: any) => {
+      if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
+        setErrorMsg('Microphone access is blocked. Allow the microphone for this site in your browser settings.');
+      } else if (event?.error === 'network') {
+        setErrorMsg('Voice input needs an internet connection.');
+      }
+    };
+    rec.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+      if (finalText.trim()) sendRef.current(finalText.trim());
+    };
+    recognitionRef.current = rec;
+    setErrorMsg(null);
+    setListening(true);
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
+
   const handleSend = async (overrideText?: string, isRetry = false) => {
     const text = (overrideText ?? input).trim();
     if (!text || isLoading) return;
+    stopSpeaking();
 
     setErrorMsg(null);
     setLastFailedPrompt(null);
@@ -130,6 +204,11 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
       setIsLoading(false);
       inputRef.current?.focus();
     }
+  };
+
+  sendRef.current = (text: string) => {
+    setInput('');
+    handleSend(text);
   };
 
   // Follow-up ideas under the last answer, based on what the farmer was talking about.
@@ -244,6 +323,19 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
                 <div className="leading-relaxed text-[14px]">
                   {msg.role === 'assistant' ? <ChatMarkdown text={msg.content} /> : <span className="whitespace-pre-line">{msg.content}</span>}
                 </div>
+                {msg.role === 'assistant' && voice && (
+                  <button
+                    type="button"
+                    onClick={() => toggleSpeak(msg)}
+                    aria-label={speakingId === msg.id ? 'Stop reading' : 'Read this answer aloud'}
+                    className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[12px] font-semibold border transition-colors ${
+                      speakingId === msg.id ? 'bg-brand border-brand text-white' : 'bg-surface border-line text-ink-2 hover:border-brand/40'
+                    }`}
+                  >
+                    {speakingId === msg.id ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-3.5 h-3.5" />}
+                    {speakingId === msg.id ? 'Stop' : 'Listen'}
+                  </button>
+                )}
                 {msg.citations && msg.citations.length > 0 && (
                   <div className="pt-2 border-t border-line space-y-1.5">
                     {msg.citations.map((cit) => {
@@ -341,6 +433,20 @@ export const AgriChatPanel: React.FC<AgriChatPanelProps> = ({
         }}
         className="flex gap-2"
       >
+        {Recognition && (
+          <button
+            type="button"
+            onClick={toggleListening}
+            disabled={isLoading}
+            aria-label={listening ? 'Stop listening' : 'Speak your question'}
+            title={listening ? 'Stop listening' : 'Speak your question'}
+            className={`h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center self-end border transition-colors disabled:opacity-40 ${
+              listening ? 'bg-danger border-danger text-white animate-pulse' : 'bg-surface border-line text-ink hover:border-brand/40'
+            }`}
+          >
+            <Mic className="w-5 h-5" />
+          </button>
+        )}
         <textarea
           ref={inputRef}
           rows={1}
