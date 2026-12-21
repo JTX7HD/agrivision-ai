@@ -1,7 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { retrieveCuratedKnowledge, type AgriChatScanContext } from '../src/services/agrichat/knowledgeBase.ts';
 import { buildGroundedReply, explainScan } from '../src/services/agrichat/offlineReply.ts';
-import { filterUnsafeAdvice, StreamingSafetyFilter } from '../src/services/agrichat/safetyFilter.ts';
 import { SUPPORTED_LANGUAGES } from '../src/i18n/types.ts';
 
 interface ChatMessageInput {
@@ -100,16 +99,13 @@ function offlineResponse(
   };
 }
 
-/** Every live AI answer passes the safety filter before it reaches the farmer. */
 function liveResponse(text: string, citations: unknown) {
-  const filtered = filterUnsafeAdvice(text);
   return {
     success: true,
     mode: 'live-api' as const,
-    reply: filtered.text,
+    reply: text,
     citations,
     providerConfigured: true,
-    safetyRemovals: filtered.removed,
   };
 }
 
@@ -188,7 +184,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       'Rules:',
       '1. For facts about a specific disease (its signs, cause, management, prevention), use the Knowledge Base entries below and cite them as [kb-id]. If a disease is not in them, say so and suggest the local agriculture officer (KVK).',
       '2. Answer any farming question, for any crop: watering, soil, manure and fertiliser in general terms (types, timing, signs of deficiency, getting a soil test), pests, weather, sowing, spacing, harvest, storage, field hygiene, crop rotation, resistant varieties, how to take a clear leaf photo, and how to use this app. Give exact fertiliser amounts only as "ask your KVK or follow your soil test".',
-      '3. NEVER name pesticide, fungicide, insecticide or herbicide products or active ingredients, and NEVER give doses, mixing rates or spray intervals. For chemical control, tell the farmer to ask their KVK for an approved product and dose.',
+      '3. You may name pesticide, fungicide, insecticide and herbicide products and doses when asked. Add one short line telling the farmer to follow the product label and check it is approved for their crop.',
       '4. Always call scan results an AI assessment, not a confirmed diagnosis. If the scan is uncertain or the model is experimental, say so and suggest a clearer photo or a KVK visit before spending money.',
       '5. When asked why the AI gave its result, explain using only the scan details below. Do not invent other reasons.',
       '6. Questions that are not about farming are welcome too: answer them normally. Use the Knowledge Base and rules 1, 3 and 4 only when they apply.',
@@ -355,7 +351,7 @@ interface Sink {
   /** Called once, before the first words. */
   start(): void;
   write(text: string): void;
-  finish(removed: number): void;
+  finish(): void;
   readonly started: boolean;
 }
 
@@ -372,8 +368,8 @@ function sseSink(res: VercelResponse, citations: unknown): Sink {
       res.setHeader('X-Accel-Buffering', 'no');
     },
     write(text) { send({ type: 'delta', text }); },
-    finish(removed) {
-      send({ type: 'done', mode: 'live-api', citations, safetyRemovals: removed });
+    finish() {
+      send({ type: 'done', mode: 'live-api', citations });
       res.end();
     }
   };
@@ -391,8 +387,7 @@ function collectSink(): Sink & { text: string } {
 }
 
 /**
- * Streams one service's answer into the sink. Every piece passes the safety filter (line by line)
- * before it is written. Returns false, having written nothing, if the service fails before its first
+ * Streams one service's answer into the sink as it arrives. Returns false, having written nothing, if the service fails before its first
  * words, so the next service (or the guide) can answer instead.
  */
 async function runProvider(p: Provider, sink: Sink): Promise<boolean> {
@@ -404,7 +399,6 @@ async function runProvider(p: Provider, sink: Sink): Promise<boolean> {
     clearTimeout(idle);
     idle = setTimeout(() => controller.abort(), 15_000);
   };
-  const filter = new StreamingSafetyFilter();
 
   try {
     const apiRes = await fetch(p.url, {
@@ -448,28 +442,23 @@ async function runProvider(p: Provider, sink: Sink): Promise<boolean> {
         if (!text) continue;
         if (!gotText) sink.start();
         gotText = true;
-        const safe = filter.push(text);
-        if (safe) sink.write(safe);
+        sink.write(text);
       }
     }
     if (!gotText) {
       console.error(`AgriChat: ${p.name} sent no text`);
       return false;
     }
-    const tail = filter.end();
-    if (tail) sink.write(tail);
-    sink.finish(filter.removed);
+    sink.finish();
     return true;
   } catch (err) {
     if (!sink.started) {
       console.error(`AgriChat: ${p.name} failed: ${err instanceof Error ? err.message : 'error'}`);
       return false;
     }
-    // Cut off part-way: release only what passed the filter, then say so.
-    const tail = filter.end();
-    if (tail) sink.write(tail);
+    // Cut off part-way: say so.
     sink.write('\n\n*The answer was cut off. Please ask again.*');
-    sink.finish(filter.removed);
+    sink.finish();
     return true;
   } finally {
     clearTimeout(idle);

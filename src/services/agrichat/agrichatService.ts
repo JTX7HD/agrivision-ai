@@ -2,7 +2,6 @@ import type { FullAnalysisResult } from '../../models/types';
 import type { Locale } from '../../i18n/types';
 import type { AgriChatCitation, AgriChatScanContext } from './knowledgeBase';
 import { buildGroundedReply } from './offlineReply';
-import { filterUnsafeAdvice } from './safetyFilter';
 
 export interface AgriChatMessage {
   id: string;
@@ -45,7 +44,7 @@ const EN_STRINGS: AgriChatUiStrings = {
   retryLabel: 'Retry',
   clearLabel: 'Clear chat',
   disclaimer:
-    'AgriChat gives general guidance only. It never names products or doses: ask your local agriculture officer (KVK) before using any treatment.'
+    'AgriChat can make mistakes. Before spraying anything, follow the product label and check with your local agriculture officer (KVK).'
 };
 
 /**
@@ -182,8 +181,7 @@ export async function sendAgriChatMessage(params: {
           }
         }
       }
-      // The server filters every line; filtering the whole answer again protects against an older server.
-      return { mode: 'live-api', reply: filterUnsafeAdvice(soFar.trim()).text, citations, providerConfigured: true };
+      return { mode: 'live-api', reply: soFar.trim(), citations, providerConfigured: true };
     }
 
     // Static/local Vite server returns 404/405 or HTML index.html for /api/agrichat -> in-app guide
@@ -201,15 +199,14 @@ export async function sendAgriChatMessage(params: {
     if (mode === 'offline-kb' && data.providerConfigured === false) guideOnly = true;
     return {
       mode,
-      // The server already filters live answers; filtering again here protects against an older or misconfigured server.
-      reply: mode === 'live-api' ? filterUnsafeAdvice(data.reply).text : data.reply,
+      reply: data.reply,
       citations: Array.isArray(data.citations) ? data.citations : [],
       providerConfigured: Boolean(data.providerConfigured)
     };
   } catch (err) {
     if (params.signal?.aborted) {
       // Stopped by the farmer: keep what had arrived.
-      if (soFar.trim()) return { mode: 'live-api', reply: filterUnsafeAdvice(soFar.trim()).text, citations: [], providerConfigured: true };
+      if (soFar.trim()) return { mode: 'live-api', reply: soFar.trim(), citations: [], providerConfigured: true };
       throw new Error('Stopped.');
     }
     if (
@@ -223,7 +220,7 @@ export async function sendAgriChatMessage(params: {
     if (soFar.trim()) {
       return {
         mode: 'live-api',
-        reply: `${filterUnsafeAdvice(soFar.trim()).text}\n\n*The answer was cut off. Please ask again.*`,
+        reply: `${soFar.trim()}\n\n*The answer was cut off. Please ask again.*`,
         citations: [],
         providerConfigured: true
       };

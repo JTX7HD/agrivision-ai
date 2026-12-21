@@ -48,7 +48,7 @@ A model that scores 100% on lab photos can still fail in the field, so this repo
 
 Evaluation write-ups, with data-leakage checks, per-class F1, confusion matrices and calibration, are in [`docs/`](docs/) (start with [`docs/STAGE4_MODEL_EVALUATION_2026-12-03.md`](docs/STAGE4_MODEL_EVALUATION_2026-12-03.md) and [`docs/DOMAIN_SHIFT_INVESTIGATION_2026-12-03.md`](docs/DOMAIN_SHIFT_INVESTIGATION_2026-12-03.md)). Reproducible training and evaluation scripts are in [`scripts/`](scripts/).
 
-**Limits to know about:** the app is a decision aid, not a diagnosis. It is only as good as its training photos, and it gives no pesticide names or doses; always confirm with a local agriculture officer before treating a crop.
+**Limits to know about:** the app is a decision aid, not a diagnosis. It is only as good as its training photos. AgriChat answers any question, including pesticide names and doses, and those answers are not checked; always confirm with a local agriculture officer and follow the product label before treating a crop.
 
 ## Tech stack
 
