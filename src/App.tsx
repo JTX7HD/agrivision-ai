@@ -1094,6 +1094,11 @@ function AgriVisionAppContent() {
             onToggleTask={diary.toggleCareTask}
             onUpdateReminder={diary.updateReminderInterval}
             onAddDiaryEntry={diary.addDiaryEntry}
+            onDeletePlant={(plantId) => {
+              diary.deletePlant(plantId);
+              if (selectedPlantId === plantId) setSelectedPlantId(null);
+            }}
+            onDeleteEntry={diary.deleteEntry}
           />
         )}
         {view === "offline" && <OfflinePanel />}

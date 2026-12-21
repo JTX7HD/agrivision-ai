@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Plus, CheckCircle2, Circle, Camera, AlertTriangle, CalendarPlus, X, Leaf } from 'lucide-react';
+import { Plus, CheckCircle2, Circle, Camera, AlertTriangle, CalendarPlus, X, Trash2 } from 'lucide-react';
 import type { CropId, FullAnalysisResult } from '../../models/types';
 import { CROPS_DATA } from '../../data/cropsData';
 import { downloadReminderIcs, getReminderStatus, type CarePlan, type DiaryEntry, type PlantProfile } from '../../services/diary/plantDiaryService';
@@ -17,6 +17,8 @@ interface PlantDiaryPanelProps {
   onToggleTask: (planId: string, taskId: string) => void;
   onUpdateReminder: (planId: string, days: number) => void;
   onAddDiaryEntry: (data: { plantId: string; photoUrl: string; notes: string }) => void;
+  onDeletePlant: (plantId: string) => void;
+  onDeleteEntry: (entryId: string) => void;
 }
 
 const SUPPORTED_CROPS = CROPS_DATA.filter((c) => c.supported);
@@ -62,7 +64,9 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
   onCreateFromScan,
   onToggleTask,
   onUpdateReminder,
-  onAddDiaryEntry
+  onAddDiaryEntry,
+  onDeletePlant,
+  onDeleteEntry
 }) => {
   const [showNewForm, setShowNewForm] = useState(false);
   const [newName, setNewName] = useState('');
@@ -212,7 +216,19 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                   {plan ? ` · ${plan.diseaseName}` : ''}
                 </p>
               </div>
-              <Leaf className="w-5 h-5 text-brand shrink-0 mt-1" />
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(`Delete "${activePlant.name}"? Its care steps and photos will be removed too. This can't be undone.`)) {
+                    onDeletePlant(activePlant.id);
+                  }
+                }}
+                aria-label={`Delete ${activePlant.name}`}
+                title="Delete plant"
+                className="w-9 h-9 shrink-0 rounded-xl border border-line flex items-center justify-center text-ink-2 hover:text-danger hover:border-danger/40 hover:bg-danger-soft"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
 
             {!plan ? (
@@ -366,13 +382,24 @@ export const PlantDiaryPanel: React.FC<PlantDiaryPanelProps> = ({
                   ) : (
                     <div className="w-14 h-14 rounded-xl bg-subtle shrink-0" />
                   )}
-                  <div className="min-w-0 text-[13px]">
+                  <div className="min-w-0 flex-1 text-[13px]">
                     <p className="font-semibold text-ink">
                       {shortDate(entry.createdAt)}
                       {entry.assessmentLabel ? ` · ${entry.assessmentLabel}` : ''}
                     </p>
                     <p className="text-ink-2 line-clamp-2">{entry.notes}</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm('Delete this diary entry? This can\'t be undone.')) onDeleteEntry(entry.id);
+                    }}
+                    aria-label="Delete this entry"
+                    title="Delete entry"
+                    className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-ink-3 hover:text-danger hover:bg-danger-soft"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               ))}
             </section>
