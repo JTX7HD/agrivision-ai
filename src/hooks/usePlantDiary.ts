@@ -62,7 +62,7 @@ export function usePlantDiary() {
         name: `${result.crop.name} Plot`,
         cropId: result.crop.id,
         location: 'Field Scan',
-        notes: `Linked from scan ${result.scanId}`
+        notes: `Started from a scan`
       });
     }
 
