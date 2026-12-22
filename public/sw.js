@@ -30,7 +30,10 @@ const PERIODIC_TAG = 'agrivision-update-check';
 const SHELL_FILES = [
   '/', '/manifest.json', '/favicon.svg',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png',
-  '/home3d/tomato.webp', '/home3d/chilli.webp', '/home3d/potato.webp', '/home3d/maize.webp', '/home3d/leaf.webp', '/home3d/leaf-spots.webp',
+  '/home3d/tomato.webp', '/home3d/chilli.webp', '/home3d/potato.webp', '/home3d/maize.webp', '/home3d/leaf.webp',
+  '/home/leaf.webp', '/home/leaf-ai.webp', '/home/leaf3d-s.webp', '/home/leaf-relief.webp', '/home/leaf-data.webp', '/home/leaf-soft.webp',
+  '/home/crop-tomato.webp', '/home/crop-potato.webp', '/home/crop-banana.webp', '/home/crop-chilli.webp', '/home/crop-maize.webp',
+  '/demo/potato/early-blight-02-outdoor.webp',
   '/samples/tomato_sample.jpg', '/samples/potato_sample.jpg', '/samples/chilli_sample.jpg', '/samples/maize_sample.jpg',
 ];
 

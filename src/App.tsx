@@ -1050,7 +1050,17 @@ function LeafSightAppContent() {
       {showSiteBars && <TopNav view={view} setView={setView} />}
 
       <main className={cn("flex-1", view === "home" ? "" : showChrome ? "pb-safe-nav lg:pb-16" : "pb-16")}>
-        {view === "home" && <HomeExperience setView={setView} />}
+        {view === "home" && (
+          <HomeExperience
+            setView={setView}
+            onPickCrop={pickCrop}
+            onTryPhoto={(url, crop) => {
+              setSelectedCropId(crop);
+              setSelectedImage(url);
+              setView("scan");
+            }}
+          />
+        )}
         {view === "dashboard" && (
           <DashboardView
             setView={setView}
